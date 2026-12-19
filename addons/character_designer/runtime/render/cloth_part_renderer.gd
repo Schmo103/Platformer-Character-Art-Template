@@ -2,7 +2,9 @@
 class_name ClothPartRenderer
 extends PosedPartRenderer
 ## Simulates and draws a [ClothPart]. The cloth is simulated in world space, so it trails
-## behind and swings when the character moves, and is drawn as one smooth shape.
+## behind and swings when the character moves, and is drawn as one smooth shape. A cloth
+## that wraps around the body is drawn in two pieces: the front one by a child node with
+## its own draw order.
 
 ## Share of a bone's drawn thickness used as its collision radius.
 const THICKNESS_SHARE: float = 0.85
@@ -11,12 +13,14 @@ var _part: ClothPart
 var _rest_grid: PackedVector2Array = []
 var _cloth: VerletCloth = VerletCloth.new()
 ## Collision bones: name, tip, radius in character pixels, and the side of the bone each
-## side edge stays on, worked out from the rest pose.
+## column stays on, worked out from the rest pose.
 var _colliders: Array[Dictionary] = []
 var _facing: int = 1
 var _last_root_position: Vector2 = Vector2.INF
-var _outline: PackedVector2Array = []
-var _folds: Array[PackedVector2Array] = []
+## Column ranges drawn by this node and by [member _front], as [first, last].
+var _back_columns: Vector2i = Vector2i.ZERO
+var _front_columns: Vector2i = Vector2i(-1, -1)
+var _front: Node2D
 ## The simulated points in this node's space, row by row.
 var _local_points: PackedVector2Array = []
 var _turn: float = 0.0
@@ -35,6 +39,7 @@ func setup(
 	_rest_grid = part.get_rest_grid()
 	_cloth = VerletCloth.new()
 	_colliders.clear()
+	_split_front_and_back()
 	if not rest.has(part.bone_name):
 		return
 	var rest_grid: PackedVector2Array = (
@@ -46,28 +51,46 @@ func setup(
 			continue
 		var start: Vector2 = rest[bone_name].origin
 		var end: Vector2 = rest[bone_name] * bone.tip
+		var radius: float = measure_thickness(definition.parts, bone) * THICKNESS_SHARE
+		var sides: PackedInt32Array = []
+		for column: int in part.columns:
+			sides.append(VerletCloth.side_of(_column(rest_grid, column), start, end, radius))
 		(
 			_colliders
 			. append(
 				{
 					&"name": bone_name,
 					&"tip": bone.tip,
-					&"radius": measure_thickness(definition.parts, bone) * THICKNESS_SHARE,
-					&"sides":
-					Vector2i(
-						VerletCloth.side_of(_edge(rest_grid, 0), start, end),
-						VerletCloth.side_of(_edge(rest_grid, part.columns - 1), start, end)
-					),
+					&"radius": radius,
+					&"sides": sides,
 				}
 			)
 		)
 
 
-func _edge(grid: PackedVector2Array, column: int) -> PackedVector2Array:
-	var edge: PackedVector2Array = []
+## Splits the columns between this node and a front node drawn over the body.
+func _split_front_and_back() -> void:
+	var last: int = _part.columns - 1
+	var wrap: int = _part.get_wrap_column()
+	_back_columns = Vector2i(wrap, last) if wrap < last else Vector2i(-1, -1)
+	_front_columns = Vector2i(0, wrap) if wrap > 0 else Vector2i(-1, -1)
+	if _front != null:
+		_front.queue_free()
+		_front = null
+	if wrap > 0:
+		_front = Node2D.new()
+		_front.name = &"Front"
+		# z_index is relative to this node's own.
+		_front.z_index = _part.front_z_index - _part.z_index
+		_front.draw.connect(_draw_piece.bind(_front, _front_columns))
+		add_child(_front, false, Node.INTERNAL_MODE_FRONT)
+
+
+func _column(grid: PackedVector2Array, column: int) -> PackedVector2Array:
+	var line: PackedVector2Array = []
 	for row: int in range(1, _part.rows):
-		edge.append(grid[row * _part.columns + column])
-	return edge
+		line.append(grid[row * _part.columns + column])
+	return line
 
 
 ## Returns how far the [ShapePart]s on [param bone] reach from the bone's line, in
@@ -106,13 +129,13 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 	var air_velocity: Vector2 = _follow_character(context)
 	if _part.collide_with_ground and context.input.on_floor:
 		floor_y = get_parent().global_position.y
+	_cloth.drag = _part.drag
+	_cloth.stiffness = _part.stiffness
+	_cloth.max_bend = _part.max_bend
 	_cloth.step(
 		context.delta,
 		target,
 		Vector2.DOWN * context.to_world_length(_part.gravity),
-		_part.drag,
-		_part.stiffness,
-		_part.stretch,
 		_capsules(bones, context),
 		floor_y,
 		air_velocity
@@ -158,7 +181,11 @@ func _capsules(
 				collider[&"radius"] + _part.collision_margin
 			)
 			# Turning around mirrors the world, which swaps left and right of every bone.
-			var sides: Vector2i = collider[&"sides"] * context.facing
+			var sides: PackedInt32Array = collider[&"sides"]
+			if context.facing < 0:
+				sides = sides.duplicate()
+				for column: int in sides.size():
+					sides[column] = -sides[column]
 			capsules.append(
 				VerletCloth.Capsule.new(
 					node.global_position, node.global_transform * collider[&"tip"], radius, sides
@@ -168,59 +195,75 @@ func _capsules(
 
 
 func _redraw_from_world(anchor: Node2D) -> void:
-	var local: PackedVector2Array = global_transform.affine_inverse() * _cloth.points
-	_local_points = local
-	var columns: int = _part.columns
-	var rows: int = _cloth.get_rows()
-	var corners: PackedVector2Array = []
-	for row: int in rows:
-		corners.append(local[row * columns])
-	for column: int in range(1, columns):
-		corners.append(local[(rows - 1) * columns + column])
-	for row: int in range(rows - 2, -1, -1):
-		corners.append(local[row * columns + columns - 1])
-	for column: int in range(columns - 2, 0, -1):
-		corners.append(local[column])
-	_outline = ShapeSmoothing.smooth_closed(corners, _part.smoothing)
-	_folds.clear()
-	if _part.folds:
-		for column: int in range(1, columns - 1):
-			var fold: PackedVector2Array = []
-			for row: int in range(1, rows):
-				fold.append(local[row * columns + column])
-			_folds.append(fold)
+	_local_points = global_transform.affine_inverse() * _cloth.points
 	_turn = bone_transform(anchor).get_rotation()
 	queue_redraw()
+	if _front != null:
+		_front.queue_redraw()
 
 
 func _draw() -> void:
-	if Geometry2D.triangulate_polygon(_outline).is_empty():
-		_draw_folded_over()
+	_draw_piece(self, _back_columns)
+
+
+## Draws the columns from [code]columns.x[/code] to [code]columns.y[/code] on
+## [param canvas] as one smooth shape with soft fold lines.
+func _draw_piece(canvas: CanvasItem, columns: Vector2i) -> void:
+	if columns.x < 0 or _local_points.size() != _rest_grid.size():
+		return
+	var outline: PackedVector2Array = ShapeSmoothing.smooth_closed(
+		_piece_outline(columns), _part.smoothing
+	)
+	if Geometry2D.triangulate_polygon(outline).is_empty():
+		_draw_folded_over(canvas, columns, outline)
 	else:
-		_painter.draw(self, _outline, _turn)
+		_painter.draw(canvas, outline, _turn)
+	if not _part.folds:
+		return
 	var fold_color: Color = _painter.shade
 	fold_color.a = 0.55
-	for fold: PackedVector2Array in _folds:
-		draw_polyline(fold, fold_color, 0.8, true)
+	var rows: int = _local_points.size() / _part.columns
+	for column: int in range(columns.x + 1, columns.y):
+		var fold: PackedVector2Array = []
+		for row: int in range(1, rows):
+			fold.append(_local_points[row * _part.columns + column])
+		canvas.draw_polyline(fold, fold_color, 0.8, true)
+
+
+## Returns the corners around the columns from [code]columns.x[/code] to
+## [code]columns.y[/code]: down the first, along the hem, up the last and back along the
+## pinned edge.
+func _piece_outline(columns: Vector2i) -> PackedVector2Array:
+	var width: int = _part.columns
+	var rows: int = _local_points.size() / width
+	var corners: PackedVector2Array = []
+	for row: int in rows:
+		corners.append(_local_points[row * width + columns.x])
+	for column: int in range(columns.x + 1, columns.y + 1):
+		corners.append(_local_points[(rows - 1) * width + column])
+	for row: int in range(rows - 2, -1, -1):
+		corners.append(_local_points[row * width + columns.y])
+	for column: int in range(columns.y - 1, columns.x, -1):
+		corners.append(_local_points[column])
+	return corners
 
 
 ## Draws cloth that has folded over itself, which one outline cannot fill, cell by cell.
-func _draw_folded_over() -> void:
-	var columns: int = _part.columns
-	var rows: int = _local_points.size() / columns
+func _draw_folded_over(canvas: CanvasItem, columns: Vector2i, outline: PackedVector2Array) -> void:
+	var width: int = _part.columns
+	var rows: int = _local_points.size() / width
 	for row: int in rows - 1:
 		var color: Color = _painter.fill.lerp(_painter.shade, float(row) / maxf(rows - 2, 1))
-		for column: int in columns - 1:
-			var top: int = row * columns + column
-			var cell: PackedVector2Array = [
-				_local_points[top],
-				_local_points[top + 1],
-				_local_points[top + columns + 1],
-				_local_points[top + columns],
-			]
-			if not Geometry2D.triangulate_polygon(cell).is_empty():
-				draw_colored_polygon(cell, color)
+		for column: int in range(columns.x, columns.y):
+			var top: int = row * width + column
+			var corner_a: Vector2 = _local_points[top]
+			var corner_b: Vector2 = _local_points[top + 1]
+			var corner_c: Vector2 = _local_points[top + width + 1]
+			var corner_d: Vector2 = _local_points[top + width]
+			# Two triangles always fill a cell, even one twisted into a bow tie.
+			canvas.draw_primitive([corner_a, corner_b, corner_d], [color, color, color], [])
+			canvas.draw_primitive([corner_b, corner_c, corner_d], [color, color, color], [])
 	if _painter.outline_width > 0.0:
-		var loop: PackedVector2Array = _outline.duplicate()
-		loop.append(_outline[0])
-		draw_polyline(loop, _painter.outline, _painter.outline_width * 0.6, true)
+		var loop: PackedVector2Array = outline.duplicate()
+		loop.append(outline[0])
+		canvas.draw_polyline(loop, _painter.outline, _painter.outline_width * 0.6, true)

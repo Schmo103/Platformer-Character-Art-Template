@@ -5,11 +5,13 @@ extends FilledPart
 ## skirts, coat tails, banners.
 ##
 ## The cloth is pinned along a line from [member pin_start] to [member pin_end] and hangs
-## [member length] pixels in [member hang_direction]. It is simulated as one connected
-## sheet and drawn as one smooth shape, so it never splits into pieces.
-## Its two side edges are kept on their own side of the bones in [member collide_with],
-## so a cape stays behind the legs and a skirt wraps around them instead of passing
-## through.
+## [member length] pixels in [member hang_direction]. Each column of the sheet swings like
+## a rope, the way a scarf does, while the columns stay loosely joined, so it is drawn as
+## one smooth shape that can fold and flutter.
+## Columns are kept on their own side of the bones in [member collide_with], so a cape
+## stays behind the legs and a skirt wraps around them instead of passing through.
+## With [member front_share] above 0 the cloth wraps around the body: the part nearest
+## [member pin_start] is drawn over the body and the rest behind it.
 
 @export_group("Shape")
 ## One end of the pinned edge, in the bone's space.
@@ -69,30 +71,30 @@ extends FilledPart
 		emit_changed()
 
 ## How much the cloth feels the character's movement, from 0 (moves as if glued on) to
-## 1 (full real-world inertia). Platformer characters move and fall much faster than
-## real people, so a little under half looks natural.
-@export_range(0.0, 1.0, 0.01) var inertia: float = 0.4:
+## 1 (full real-world inertia, like a scarf). Lower it for heavy or tight clothing.
+@export_range(0.0, 1.0, 0.01) var inertia: float = 0.9:
 	set(value):
 		inertia = value
 		emit_changed()
 
 ## Share of speed lost per 1/60 of a second, from 0 (floaty silk) to 1 (no swing).
-@export_range(0.0, 1.0, 0.005) var drag: float = 0.05:
+@export_range(0.0, 1.0, 0.005) var drag: float = 0.08:
 	set(value):
 		drag = value
 		emit_changed()
 
 ## How strongly the cloth returns to its rest shape, from 0 (limp) to 1 (rigid).
 ## Thin capes want almost none; stiff skirts and coats a little.
-@export_range(0.0, 1.0, 0.005) var stiffness: float = 0.01:
+@export_range(0.0, 1.0, 0.005) var stiffness: float = 0.02:
 	set(value):
 		stiffness = value
 		emit_changed()
 
-## How much the cloth may stretch, from 0 (not at all) to 0.5.
-@export_range(0.0, 0.5, 0.01) var stretch: float = 0.02:
+## Largest bend between two rows of the cloth away from its rest shape. Low values keep
+## the cloth in soft curves; high values let it whip and crumple.
+@export_range(0.0, 180.0, 0.5, "radians_as_degrees") var max_bend: float = deg_to_rad(70.0):
 	set(value):
-		stretch = value
+		max_bend = value
 		emit_changed()
 
 ## If the pinned edge moves this far in one frame, in world pixels, the cloth snaps into
@@ -100,6 +102,23 @@ extends FilledPart
 @export_range(10.0, 2000.0, 1.0, "suffix:px") var snap_distance: float = 300.0:
 	set(value):
 		snap_distance = value
+		emit_changed()
+
+@export_group("Layering")
+## Share of the cloth's width, counted from [member pin_start], drawn over the body at
+## [member front_z_index]. The rest is drawn at the part's own z index. Above 0 lets a
+## cloak wrap over the shoulders and hang down the chest, or a skirt or sash go around
+## the waist.
+@export_range(0.0, 1.0, 0.05) var front_share: float = 0.0:
+	set(value):
+		front_share = value
+		emit_changed()
+
+## Draw order of the part drawn over the body. Above the torso, and below the front arm
+## so the arm can swing over it.
+@export_range(-100, 100) var front_z_index: int = 2:
+	set(value):
+		front_z_index = value
 		emit_changed()
 
 @export_group("Collision")
@@ -138,3 +157,12 @@ func get_rest_grid() -> PackedVector2Array:
 			var top: Vector2 = pin_start.lerp(pin_end, float(column) / (columns - 1))
 			grid.append(middle + (top - middle) * spread + down * length * along)
 	return grid
+
+
+## Returns the column where the cloth passes from over the body to behind it: columns
+## up to it are drawn in front, columns from it on behind. Returns 0 if the whole cloth
+## is behind, and [code]columns - 1[/code] if it is all in front.
+func get_wrap_column() -> int:
+	if front_share <= 0.0:
+		return 0
+	return clampi(roundi(front_share * (columns - 1)), 1, columns - 1)

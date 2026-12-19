@@ -21,7 +21,7 @@ func _simulate(
 	air: Vector2 = Vector2.ZERO
 ) -> void:
 	for _frame: int in frames:
-		cloth.step(1.0 / 60.0, target, Vector2(0, 900), 0.05, 0.0, 0.02, capsules, NAN, air)
+		cloth.step(1.0 / 60.0, target, Vector2(0, 900), capsules, NAN, air)
 
 
 func test_rest_grid_hangs_and_flares() -> void:
@@ -43,13 +43,25 @@ func test_pinned_row_follows_the_target() -> void:
 	assert_eq(cloth.points[2], moved[2])
 
 
-func test_cloth_barely_stretches_under_gravity() -> void:
+func test_columns_keep_their_length_under_gravity() -> void:
 	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
 	var cloth: VerletCloth = VerletCloth.new()
 	cloth.reset(grid, 3)
+	var rest: VerletCloth = VerletCloth.new()
+	rest.reset(grid, 3)
 	_simulate(cloth, grid, [], 120)
-	var hem: float = cloth.points[10].y
-	assert_between(hem, 28.0, 31.0)
+	for column: int in 3:
+		assert_almost_eq(
+			_length_of(cloth.get_column(column)), _length_of(rest.get_column(column)), 0.01
+		)
+	assert_between(cloth.points[10].y, 28.0, 31.0)
+
+
+func _length_of(line: PackedVector2Array) -> float:
+	var total: float = 0.0
+	for index: int in range(1, line.size()):
+		total += line[index].distance_to(line[index - 1])
+	return total
 
 
 func test_air_blows_the_cloth_back() -> void:
@@ -60,17 +72,19 @@ func test_air_blows_the_cloth_back() -> void:
 	assert_lt(cloth.points[10].x, -10.0)
 
 
-func test_side_edge_stays_on_its_side_of_a_limb() -> void:
+func test_columns_stay_on_their_side_of_a_limb() -> void:
 	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
-	var start: Vector2 = Vector2(8, 5)
-	var end: Vector2 = Vector2(8, 40)
-	var sides: Vector2i = Vector2i(
-		VerletCloth.side_of(PackedVector2Array([grid[3], grid[6], grid[9]]), start, end),
-		VerletCloth.side_of(PackedVector2Array([grid[5], grid[8], grid[11]]), start, end)
-	)
 	var cloth: VerletCloth = VerletCloth.new()
 	cloth.reset(grid, 3)
-	# The limb sweeps in from the right, through where the cloth's right edge hung.
+	var sides: PackedInt32Array = []
+	for column: int in 3:
+		sides.append(
+			VerletCloth.side_of(
+				cloth.get_column(column).slice(1), Vector2(8, 5), Vector2(8, 40), 2.0
+			)
+		)
+	assert_eq(sides, PackedInt32Array([1, 1, 1]), "every column hangs on one side")
+	# The limb sweeps in from the right, through where the cloth hung.
 	for frame: int in 30:
 		var x: float = 8.0 - frame * 0.4
 		var capsule: VerletCloth.Capsule = VerletCloth.Capsule.new(
@@ -79,6 +93,37 @@ func test_side_edge_stays_on_its_side_of_a_limb() -> void:
 		_simulate(cloth, grid, [capsule], 1)
 		for row: int in range(1, 4):
 			assert_lt(cloth.points[row * 3 + 2].x, x - 1.9, "the right edge stays left of the limb")
+
+
+func test_columns_over_a_limb_are_left_free() -> void:
+	var line: PackedVector2Array = [Vector2(0, 10), Vector2(1, 20)]
+	assert_eq(VerletCloth.side_of(line, Vector2(0, 0), Vector2(0, 30), 2.0), 0)
+	assert_eq(VerletCloth.side_of(line, Vector2(-6, 0), Vector2(-6, 30), 2.0), -1)
+
+
+func test_joints_bend_no_further_than_the_limit() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.max_bend = deg_to_rad(20.0)
+	cloth.reset(grid, 3)
+	# A hard sideways wind tries to fold the cloth flat.
+	_simulate(cloth, grid, [], 60, Vector2(-3000, 0))
+	var line: PackedVector2Array = cloth.get_column(1)
+	var first: Vector2 = line[1] - line[0]
+	assert_lt(absf(Vector2.DOWN.angle_to(first)), deg_to_rad(20.5))
+	for row: int in range(2, line.size()):
+		var bend: float = (line[row - 1] - line[row - 2]).angle_to(line[row] - line[row - 1])
+		assert_lt(absf(bend), deg_to_rad(20.5))
+
+
+func test_wrapping_cloth_splits_at_the_front_share() -> void:
+	var cloth: ClothPart = _hanging_cloth()
+	cloth.columns = 5
+	assert_eq(cloth.get_wrap_column(), 0, "no wrap by default")
+	cloth.front_share = 0.5
+	assert_eq(cloth.get_wrap_column(), 2)
+	cloth.front_share = 1.0
+	assert_eq(cloth.get_wrap_column(), 4)
 
 
 func test_mirror_flips_around_an_axis() -> void:

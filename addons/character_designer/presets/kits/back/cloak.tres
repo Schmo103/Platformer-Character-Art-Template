@@ -8,15 +8,15 @@
 [sub_resource type="Resource" id="Resource_hgesx"]
 resource_name = "Cloak"
 script = ExtResource("2_ww57h")
-pin_start = Vector2(-6, -23)
-pin_end = Vector2(-13, -20)
-hang_direction = Vector2(-0.25, 1)
-length = 46.0
-hem_width = 2.0
-columns = 5
+pin_start = Vector2(7, -21)
+pin_end = Vector2(-12, -21)
+hang_direction = Vector2(-0.1, 1)
+length = 44.0
+hem_width = 1.4
+columns = 7
 rows = 11
-drag = 0.07
-stiffness = 0.025
+front_share = 0.35
+max_bend = 0.785398
 collide_with = Array[StringName]([&"spine", &"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
 smoothing = 3
 color_slot = &"cloak"

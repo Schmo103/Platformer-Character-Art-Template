@@ -16,7 +16,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `RigDefinition` / `BoneDefinition` | The skeleton. Bones point to their parent by name. Positions are in the parent's space, in pixels; +x is the facing direction, +y is down. |
 | `ShapePart` / `SpritePart` | What is drawn on a bone: a smooth outlined vector shape, or an image. |
 | `BendPart` | A shape that bends smoothly across joints: sleeves, trouser legs, boots. Drawn on its first bone; `bend_bones` lists the bones further down the limb. |
-| `ClothPart` | A sheet of cloth simulated as one piece: capes, cloaks, skirts, coat tails. Pinned along an edge of a bone, it swings and trails with the character. |
+| `ClothPart` | A sheet of cloth whose columns swing like scarf ropes: capes, cloaks, skirts, coat tails. Pinned along an edge of a bone, it swings and trails with the character, and can wrap over the front of the body. |
 | `Palette` | Named colors. Parts use color names, so a recolor is just a new palette file. |
 | `MotionSet` | Walk and run speeds plus an ordered list of motion layers. |
 | `MotionLayer` | One animation behavior (see below). |
@@ -34,8 +34,9 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 ## Clothing, capes and cloaks
 
 - **Sleeves and trousers** are `BendPart`s. Each corner point follows the bones nearest to it and blends between them around the joint, so an elbow or knee bends in one smooth piece instead of two shapes overlapping. Draw the points in the rest pose on the upper bone; `bend_softness` sets how round the bend is.
-- **Capes, cloaks, skirts and coat tails** are `ClothPart`s. Set the pinned edge (`pin_start`, `pin_end`), `hang_direction`, `length` and `hem_width`, or drag the purple handles in Edit mode. `inertia` sets how much the cloth feels the character's movement; `stiffness` how well it keeps its rest shape.
-- **No clipping:** list limbs in `collide_with`. The cloth's two side edges then stay on the side of each limb they hang on at rest, so a cape stays behind the legs and a skirt wraps around them. Limb thickness is measured from the shapes drawn on each bone.
+- **Capes, cloaks, skirts and coat tails** are `ClothPart`s. Set the pinned edge (`pin_start`, `pin_end`), `hang_direction`, `length` and `hem_width`, or drag the purple handles in Edit mode. `inertia` sets how much the cloth feels the character's movement (1 trails like the scarf); `stiffness` how well it keeps its rest shape; `max_bend` how sharply it may curl and whip.
+- **No clipping:** list limbs in `collide_with`. Each column of the cloth then stays on the side of each limb it hangs on at rest, so a cape stays behind the legs and a skirt wraps around them. Columns that hang over a limb at rest are left free. Limb thickness is measured from the shapes drawn on each bone.
+- **Wrapping around the body:** set `front_share` above 0 and run the pinned edge from the front of the body (`pin_start`) to the back. That share of the cloth is drawn over the body at `front_z_index`, the rest behind, so a cloak goes over the shoulders and hangs down the chest. The Cloak kit does this.
 - Kits to start from: **Back** (cape, cloak), **Waist** (skirt, long coat), **Arms** (long sleeves) and **Legs** (trousers, shorts).
 
 Make your own kits with **Save as kit**: it saves the character's parts in the chosen group to `res://characters/kits/<group>/`, and they show up next to the built-in kits.

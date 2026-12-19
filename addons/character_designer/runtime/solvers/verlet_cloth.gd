@@ -1,88 +1,115 @@
 class_name VerletCloth
 extends RefCounted
-## A sheet of cloth: a grid of points joined by links, pinned along its first row.
+## A sheet of cloth made of hanging ropes, one per column, pinned along its first row.
 ##
-## Points are stored row by row. Links along the rows and columns keep the sheet in one
-## piece; diagonal links stop it from shearing flat. Cloth may bunch up sideways into
-## folds but barely stretches. The two side edges are kept on a chosen side of each
-## [Capsule], which stops them from passing through limbs.
+## Each column swings like the rope of a [VerletChain]: it keeps its length exactly and
+## each joint may only bend so far from the rest shape, which gives the soft, whipping
+## follow-through of a scarf. Neighboring columns are held together loosely, so the sheet
+## keeps its width but can bunch up into folds or turn edge-on and overlap itself, as real
+## cloth does seen from the side. Columns are kept on their own side of each [Capsule],
+## which stops cloth from passing through limbs.
 
 
-## A rounded stick that the cloth's side edges stay clear of.
+## A rounded stick that the cloth stays clear of.
 class Capsule:
 	extends RefCounted
 	var start: Vector2
 	var end: Vector2
 	var radius: float
-	## Which side of the line from [member start] to [member end] the first and the last
-	## column must stay on: 1 for the left of the line, -1 for the right, 0 for no limit.
-	var sides: Vector2i
+	## For each column, which side of the line from [member start] to [member end] it
+	## must stay on: 1 for the left of the line, -1 for the right, 0 for no limit.
+	var sides: PackedInt32Array
 
-	func _init(from: Vector2, to: Vector2, thickness: float, edge_sides: Vector2i) -> void:
+	func _init(
+		from: Vector2, to: Vector2, thickness: float, column_sides: PackedInt32Array
+	) -> void:
 		start = from
 		end = to
 		radius = thickness
-		sides = edge_sides
+		sides = column_sides
 
 
-const ITERATIONS: int = 6
-## Shortest a link along a row may get, as a share of its rest length. Lets the sheet fold.
-const ROW_SQUEEZE: float = 0.5
-## Shortest a link down a column may get, as a share of its rest length.
-const COLUMN_SQUEEZE: float = 0.85
-## Shortest a diagonal link may get, as a share of its rest length. Keeps the sheet from
-## shearing into a thin ribbon when air blows it back.
-const DIAGONAL_SQUEEZE: float = 0.75
-const DIAGONAL_STRENGTH: float = 0.6
+## Shortest the gap between two neighboring columns may get, as a share of its rest
+## length. Low values let the sheet fold and turn edge-on.
+const ROW_SQUEEZE: float = 0.3
+## Longest the gap between two neighboring columns may get, as a share of its rest length.
+const ROW_STRETCH: float = 1.8
+## Share of a gap's error fixed per pass. Below 1 keeps the sheet soft sideways.
+const ROW_STRENGTH: float = 0.5
+const ROW_PASSES: int = 3
 
 ## Current point positions, row by row.
 var points: PackedVector2Array = []
 ## Points per row.
 var columns: int = 0
 
+## Share of speed lost per 1/60 of a second, from 0 (swings forever) to 1 (no swing).
+var drag: float = 0.08
+## Share of the way points are pulled toward their rest shape per 1/60 of a second.
+var stiffness: float = 0.02
+## Largest bend at each joint of a column away from the rest shape, in radians.
+var max_bend: float = deg_to_rad(70.0)
+
 var _previous: PackedVector2Array = []
-var _link_ends: PackedInt32Array = []
-var _link_lengths: PackedFloat32Array = []
-var _link_squeeze: PackedFloat32Array = []
-var _link_strength: PackedFloat32Array = []
+## Rest length of each segment, indexed by the point at its lower end.
+var _segment_lengths: PackedFloat32Array = []
+## Rest gap between each point and its right-hand neighbor.
+var _row_gaps: PackedFloat32Array = []
 
 
-## Returns which side of the line from [param start] to [param end] the points mostly
+## Returns which side of the line from [param start] to [param end] the [param points]
 ## lie on: 1 for the left (as [method Vector2.cross] counts it), -1 for the right.
-static func side_of(points: PackedVector2Array, start: Vector2, end: Vector2) -> int:
-	var total: float = 0.0
+## Returns 0 if they lie on both sides, or closer to the stick than [param radius], or
+## nowhere beside it: such a column is left free.
+static func side_of(
+	points: PackedVector2Array, start: Vector2, end: Vector2, radius: float = 0.0
+) -> int:
+	var axis: Vector2 = end - start
+	if axis.length_squared() < 0.0001:
+		return 0
+	var normal: Vector2 = axis.orthogonal().normalized()
+	var side: int = 0
 	for point: Vector2 in points:
-		total += (end - start).cross(point - start)
-	return 1 if total > 0.0 else -1
+		var along: float = (point - start).dot(axis) / axis.length_squared()
+		if along < 0.0 or along > 1.0:
+			continue
+		# orthogonal() points to the right of the axis, which is side -1.
+		var height: float = -(point - start).dot(normal)
+		if absf(height) < radius:
+			return 0
+		var here: int = 1 if height > 0.0 else -1
+		if side != 0 and here != side:
+			return 0
+		side = here
+	return side
 
 
 ## Places the cloth at rest at [param grid] ([param column_count] points per row) and
-## records the link lengths.
+## records its lengths.
 func reset(grid: PackedVector2Array, column_count: int) -> void:
 	points = grid.duplicate()
 	_previous = grid.duplicate()
 	columns = column_count
-	_link_ends.clear()
-	_link_lengths.clear()
-	_link_squeeze.clear()
-	_link_strength.clear()
-	var rows: int = get_rows()
-	for row: int in rows:
-		for column: int in columns:
-			var here: int = row * columns + column
-			if column + 1 < columns:
-				_add_link(here, here + 1, ROW_SQUEEZE, 1.0)
-			if row + 1 < rows:
-				_add_link(here, here + columns, COLUMN_SQUEEZE, 1.0)
-				if column + 1 < columns:
-					_add_link(here, here + columns + 1, DIAGONAL_SQUEEZE, DIAGONAL_STRENGTH)
-				if column > 0:
-					_add_link(here, here + columns - 1, DIAGONAL_SQUEEZE, DIAGONAL_STRENGTH)
+	_segment_lengths.resize(grid.size())
+	_row_gaps.resize(grid.size())
+	for index: int in grid.size():
+		var above: int = index - columns
+		_segment_lengths[index] = grid[index].distance_to(grid[above]) if above >= 0 else 0.0
+		var right_edge: bool = index % columns == columns - 1
+		_row_gaps[index] = 0.0 if right_edge else grid[index].distance_to(grid[index + 1])
 
 
 ## Returns the number of rows.
 func get_rows() -> int:
 	return points.size() / columns if columns > 0 else 0
+
+
+## Returns the points of [param column], from the pinned edge down.
+func get_column(column: int) -> PackedVector2Array:
+	var line: PackedVector2Array = []
+	for row: int in get_rows():
+		line.append(points[row * columns + column])
+	return line
 
 
 ## Moves the whole cloth by [param offset] without changing how it is moving.
@@ -102,18 +129,13 @@ func mirror(axis_x: float) -> void:
 
 ## Advances the cloth by [param delta] seconds.
 ## [param target] is where every point would be with no physics; its first row is where
-## the cloth is pinned. [param stiffness] and [param drag] are shares per 1/60 of a second,
-## as in [VerletChain]. [param stretch] is how much longer than at rest links may get.
-## Points are kept above [param floor_y] unless it is NAN.
+## the cloth is pinned. Points are kept above [param floor_y] unless it is NAN.
 ## [param air_velocity] is how fast the cloth's surroundings move past it on top of real
 ## movement, for a character that runs in place, like in the designer's preview.
 func step(
 	delta: float,
 	target: PackedVector2Array,
 	gravity: Vector2,
-	drag: float,
-	stiffness: float,
-	stretch: float,
 	capsules: Array[Capsule],
 	floor_y: float,
 	air_velocity: Vector2 = Vector2.ZERO
@@ -134,62 +156,72 @@ func step(
 		_previous[index] = points[index]
 		var moved: Vector2 = points[index] + velocity + gravity * delta * delta
 		points[index] = moved.lerp(target[index], pull)
-	for _pass: int in ITERATIONS:
-		_satisfy_links(stretch)
-		_keep_edges_clear(capsules)
-		if not is_nan(floor_y):
-			for index: int in range(columns, points.size()):
-				points[index].y = minf(points[index].y, floor_y)
+	for _pass: int in ROW_PASSES:
+		_hold_rows_together()
+		_keep_clear(capsules)
+	_hang_columns(target)
+	_keep_clear(capsules)
+	if not is_nan(floor_y):
+		for index: int in range(columns, points.size()):
+			points[index].y = minf(points[index].y, floor_y)
 
 
-func _add_link(from: int, to: int, squeeze: float, strength: float) -> void:
-	_link_ends.append(from)
-	_link_ends.append(to)
-	_link_lengths.append(points[from].distance_to(points[to]))
-	_link_squeeze.append(squeeze)
-	_link_strength.append(strength)
-
-
-func _satisfy_links(stretch: float) -> void:
-	for link: int in _link_lengths.size():
-		var a: int = _link_ends[link * 2]
-		var b: int = _link_ends[link * 2 + 1]
-		var between: Vector2 = points[b] - points[a]
+## Loosely keeps neighboring columns at their rest gap.
+func _hold_rows_together() -> void:
+	for index: int in range(columns, points.size()):
+		var rest: float = _row_gaps[index]
+		if rest <= 0.0:
+			continue
+		var between: Vector2 = points[index + 1] - points[index]
 		var distance: float = between.length()
 		if distance < 0.0001:
 			continue
-		var rest: float = _link_lengths[link]
-		var wanted: float = clampf(distance, rest * _link_squeeze[link], rest * (1.0 + stretch))
-		if is_equal_approx(wanted, distance):
-			continue
-		var fix: Vector2 = between * ((distance - wanted) / distance) * _link_strength[link]
-		var a_pinned: bool = a < columns
-		var b_pinned: bool = b < columns
-		if a_pinned and b_pinned:
-			continue
-		if a_pinned:
-			points[b] -= fix
-		elif b_pinned:
-			points[a] += fix
-		else:
-			points[a] += fix * 0.5
-			points[b] -= fix * 0.5
+		var wanted: float = clampf(distance, rest * ROW_SQUEEZE, rest * ROW_STRETCH)
+		var fix: Vector2 = between * ((distance - wanted) / distance) * ROW_STRENGTH * 0.5
+		points[index] += fix
+		points[index + 1] -= fix
 
 
-## Keeps each side edge on its chosen side of every capsule.
-func _keep_edges_clear(capsules: Array[Capsule]) -> void:
+## Lays each column out from the pinned edge down, like a rope: every segment gets its
+## rest length back and bends no further than [member max_bend] from the rest shape.
+func _hang_columns(target: PackedVector2Array) -> void:
+	for index: int in range(columns, points.size()):
+		var above: int = index - columns
+		var direction: Vector2 = points[index] - points[above]
+		if direction.length_squared() < 0.000001:
+			direction = target[index] - target[above]
+		var rest_direction: Vector2 = target[index] - target[above]
+		var bend: float = angle_difference(rest_direction.angle(), direction.angle())
+		if above >= columns:
+			# Measure the bend against the segment above, as a joint does.
+			var parent: Vector2 = points[above] - points[above - columns]
+			var rest_parent: Vector2 = target[above] - target[above - columns]
+			bend = angle_difference(
+				angle_difference(rest_parent.angle(), rest_direction.angle()),
+				angle_difference(parent.angle(), direction.angle())
+			)
+			rest_direction = rest_direction.rotated(
+				angle_difference(rest_parent.angle(), parent.angle())
+			)
+		var limited: float = clampf(bend, -max_bend, max_bend)
+		var aim: Vector2 = Vector2.from_angle(rest_direction.angle() + limited)
+		points[index] = points[above] + aim * _segment_lengths[index]
+
+
+## Keeps each column on its chosen side of every capsule.
+func _keep_clear(capsules: Array[Capsule]) -> void:
 	for capsule: Capsule in capsules:
 		var axis: Vector2 = capsule.end - capsule.start
 		if axis.length_squared() < 0.0001:
 			continue
-		for edge: int in [0, columns - 1]:
-			var side: int = capsule.sides.x if edge == 0 else capsule.sides.y
+		var right: Vector2 = axis.orthogonal().normalized()
+		for column: int in mini(columns, capsule.sides.size()):
+			var side: int = capsule.sides[column]
 			if side == 0:
 				continue
-			# orthogonal() points to the right of the axis, which is side -1.
-			var normal: Vector2 = axis.orthogonal().normalized() * -side
+			var normal: Vector2 = right * -side
 			for row: int in range(1, get_rows()):
-				var index: int = row * columns + edge
+				var index: int = row * columns + column
 				points[index] = _push_out(points[index], capsule, axis, normal)
 
 
