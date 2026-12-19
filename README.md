@@ -2,7 +2,7 @@
 
 A Godot 4.7 addon for designing procedurally animated 2D platformer characters and playing them in your own games.
 
-Open `project.godot` in the Godot project manager. The **Character** tab at the top of the editor (next to 2D, 3D and Script) is the Character Designer.
+Open `project.godot` in the Godot project manager. See [the addon guide](addons/character_designer/README.md) for how characters and animation work and how to write your own motion layer. The **Character** tab at the top of the editor (next to 2D, 3D and Script) is the Character Designer.
 
 ## Layout
 

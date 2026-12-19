@@ -11,6 +11,7 @@
 [sub_resource type="Resource" id="Resource_gywhs"]
 resource_name = "Body"
 script = ExtResource("4_5l21u")
+shade_slot = &"body_shade"
 points = PackedVector2Array(13, -8, 10.5, -1, 4, 3.5, -4, 3.5, -10.5, -1, -13, -8, -10.5, -15, -4, -19.5, 4, -19.5, 10.5, -15)
 color_slot = &"body"
 bone_name = &"body"
@@ -63,6 +64,7 @@ z_index = -1
 [sub_resource type="Resource" id="Resource_q4wrg"]
 resource_name = "Antenna ball"
 script = ExtResource("4_5l21u")
+shade_slot = &"body_shade"
 points = PackedVector2Array(1.5, -7, 0.5, -5, -2, -5, -3.5, -7, -2, -9, 0.5, -9)
 color_slot = &"tip"
 bone_name = &"antenna_2"
