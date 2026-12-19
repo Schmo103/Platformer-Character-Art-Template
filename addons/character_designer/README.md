@@ -19,6 +19,17 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `MotionSet` | Walk and run speeds plus an ordered list of motion layers. |
 | `MotionLayer` | One animation behavior (see below). |
 | `KeyPose` | A hand-made pose (bone angles in degrees, foot offsets) that layers blend toward. |
+| `PartKit` | A swappable set of parts, like a hairstyle or a head. Parts with the same `group` are swapped together. |
+| `ReferenceImage` | A picture shown in the designer to trace or compare against. Games ignore it. |
+
+## Build a character from reference pictures
+
+1. **Reference tab:** press **Add picture...** or drop images from the FileSystem dock onto the preview. Pictures from outside the project are copied to `res://characters/references/`. The first picture goes behind the character; more go beside it. Change **Place**, **Opacity** and **Size** per picture, and Alt+drag a picture to move it.
+2. **Colors:** press **Pick color** and click a picture, or press **Find colors** to list a picture's main colors and click one. Then choose the palette slot it goes into. A slot's `_shade` partner (like `skin_shade`) follows along so the shading keeps its look.
+3. **Build tab:** put on part kits (heads, hair, torsos, scarf), then drag the proportion sliders: head size, torso, arm and leg length, thickness. The feet stay on the ground. Sliders work by bone name (`head`, `spine`, `arm`, `thigh`, `shin`...), so they also work on your own rigs. Any other edit sets them back to 100% from the new shape. Put kits on before changing proportions, since kits come in at their normal size.
+4. **Fine-tune:** tick **Edit** and drag shape points over the picture.
+
+Make your own kits with **Save as kit**: it saves the character's parts in the chosen group to `res://characters/kits/<group>/`, and they show up next to the built-in kits.
 
 ## How animation works
 
@@ -84,5 +95,5 @@ It shows up in the designer's **Add** menu under Motion layers. Anything that ch
 - `data/`: the Resources above. No editor code.
 - `runtime/`: `ProceduralCharacter2D`, poses, solvers and renderers. Used by games; never touches editor code.
 - `editor/`: the Character tab. Only loaded in the editor.
-- `presets/`: starter characters (`humanoid/`, `critter/`).
+- `presets/`: starter characters (`humanoid/`, `critter/`) and part kits (`kits/`).
 - `tests/`: GUT unit tests for the animation math.

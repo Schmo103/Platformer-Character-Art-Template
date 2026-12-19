@@ -6,9 +6,15 @@ extends SubViewportContainer
 ## Scroll to zoom, drag with the middle or right mouse button to pan.
 ## In edit mode the character holds its rest pose and its bones and shapes can be dragged.
 ## In playground mode click the preview, then use the arrow keys, Shift to run and Space to jump.
+## Alt+drag a reference picture to move it. Drop image files from the FileSystem dock to
+## add them as references.
 
 ## Emitted when a shape is clicked in edit mode.
 signal part_clicked(part: BodyPart)
+## Emitted when a reference picture is clicked in pick mode. [param at] is in screen space.
+signal color_picked(color: Color, at: Vector2)
+## Emitted when image files are dropped on the preview.
+signal images_dropped(paths: PackedStringArray)
 
 enum Mode { PUPPET, PLAYGROUND }
 
@@ -27,6 +33,10 @@ const EditGizmos: GDScript = preload(
 const BoneOverlay: GDScript = preload(
 	"res://addons/character_designer/editor/preview/bone_overlay.gd"
 )
+const ReferenceLayer: GDScript = preload(
+	"res://addons/character_designer/editor/preview/reference_layer.gd"
+)
+const IMAGE_EXTENSIONS: PackedStringArray = ["png", "jpg", "jpeg", "webp", "svg", "bmp", "tga"]
 const MIN_ZOOM: float = 0.5
 const MAX_ZOOM: float = 12.0
 const FRAME_TIME: float = 1.0 / 60.0
@@ -49,6 +59,11 @@ var edit_mode: bool = false:
 	set(value):
 		edit_mode = value
 		_apply_mode()
+## The next click on a reference picture picks its color instead of editing.
+var pick_mode: bool = false:
+	set(value):
+		pick_mode = value
+		mouse_default_cursor_shape = CURSOR_CROSS if value else CURSOR_ARROW
 ## Undo history for handle drags.
 var undo_redo: EditorUndoRedoManager:
 	set(value):
@@ -64,6 +79,11 @@ var _terrain: Node2D
 var _character: ProceduralCharacter2D
 var _overlay: Node2D
 var _gizmos: Node2D
+var _references_behind: Node2D
+var _references_in_front: Node2D
+var _dragged_reference: ReferenceImage
+var _drag_offset: Vector2
+var _drag_start: Vector2
 var _playground: RefCounted = PlaygroundDriver.new()
 var _keys: Dictionary[Key, bool] = {}
 var _pan: Vector2 = Vector2(0, -45)
@@ -80,10 +100,17 @@ func _ready() -> void:
 	_terrain = PlaygroundTerrain.new()
 	_terrain.z_index = -100
 	_viewport.add_child(_terrain)
+	_references_behind = ReferenceLayer.new()
+	_references_behind.z_index = -50
+	_viewport.add_child(_references_behind)
 	_character = ProceduralCharacter2D.new()
 	_character.auto_animate = false
 	_character.ground_probe_override = _terrain.probe
 	_viewport.add_child(_character)
+	_references_in_front = ReferenceLayer.new()
+	_references_in_front.front = true
+	_references_in_front.z_index = 99
+	_viewport.add_child(_references_in_front)
 	_overlay = BoneOverlay.new()
 	_overlay.character = _character
 	_overlay.z_index = 100
@@ -104,6 +131,8 @@ func _ready() -> void:
 ## Shows [param definition] in the preview.
 func set_definition(definition: CharacterDefinition) -> void:
 	_character.definition = definition
+	_references_behind.definition = definition
+	_references_in_front.definition = definition
 
 
 ## Highlights [param resource] if it is a bone, or shows its points if it is a shape.
@@ -170,11 +199,30 @@ func _apply_mode() -> void:
 		_camera.position = _playground.position + _pan
 
 
+func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	return not _dropped_images(data).is_empty()
+
+
+func _drop_data(_at: Vector2, data: Variant) -> void:
+	images_dropped.emit(_dropped_images(data))
+
+
+func _dropped_images(data: Variant) -> PackedStringArray:
+	var images: PackedStringArray = []
+	if data is Dictionary and data.get("type") == "files":
+		for path: String in data.get("files", []):
+			if IMAGE_EXTENSIONS.has(path.get_extension().to_lower()):
+				images.append(path)
+	return images
+
+
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse and _handle_reference_mouse(event as InputEventMouse):
+		grab_focus()
+		accept_event()
+		return
 	if edit_mode and event is InputEventMouse:
-		var world: Vector2 = (
-			_viewport.get_canvas_transform().affine_inverse() * (event as InputEventMouse).position
-		)
+		var world: Vector2 = _to_world((event as InputEventMouse).position)
 		if _gizmos.handle_mouse(event, world):
 			grab_focus()
 			accept_event()
@@ -190,6 +238,47 @@ func _gui_input(event: InputEvent) -> void:
 		var key: InputEventKey = event as InputEventKey
 		_keys[key.physical_keycode] = key.pressed
 		accept_event()
+
+
+## Picks colors in pick mode and moves pictures with Alt+drag. Returns true if used.
+func _handle_reference_mouse(event: InputEventMouse) -> bool:
+	var world: Vector2 = _to_world(event.position)
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed and pick_mode:
+			var color: Color = _references_in_front.color_at(world)
+			if color.a > 0.0:
+				pick_mode = false
+				color_picked.emit(color, get_screen_position() + event.position)
+			return true
+		if button.pressed and button.alt_pressed:
+			_dragged_reference = _references_in_front.reference_at(world)
+			if _dragged_reference != null:
+				_drag_start = _dragged_reference.position
+				_drag_offset = _drag_start - world
+			return _dragged_reference != null
+		if not button.pressed and _dragged_reference != null:
+			_commit_reference_move()
+			return true
+	if event is InputEventMouseMotion and _dragged_reference != null:
+		_dragged_reference.position = (world + _drag_offset).round()
+		return true
+	return false
+
+
+func _commit_reference_move() -> void:
+	var moved: ReferenceImage = _dragged_reference
+	_dragged_reference = null
+	if undo_redo == null:
+		return
+	undo_redo.create_action("Move reference picture", UndoRedo.MERGE_DISABLE, moved)
+	undo_redo.add_do_property(moved, &"position", moved.position)
+	undo_redo.add_undo_property(moved, &"position", _drag_start)
+	undo_redo.commit_action()
+
+
+func _to_world(screen: Vector2) -> Vector2:
+	return _viewport.get_canvas_transform().affine_inverse() * screen
 
 
 func _handle_mouse_button(button: InputEventMouseButton) -> void:

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_lrxj1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_rvq6j"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_u3w6o"]
+
+[sub_resource type="Resource" id="Resource_tp3qe"]
+resource_name = "Hair"
+script = ExtResource("2_rvq6j")
+points = PackedVector2Array(-12, -10, -12, -22, -9, -31, -4, -26, 0, -34, 3, -27, 9, -31, 9, -25, 14, -22, 13, -18, 4, -20, -4, -16)
+smoothing = 1
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+bone_name = &"head"
+z_index = 5
+
+[resource]
+script = ExtResource("3_u3w6o")
+display_name = "Spiky"
+group = &"hair"
+parts = Array[ExtResource("1_lrxj1")]([SubResource("Resource_tp3qe")])
+colors = Dictionary[StringName, Color]({
+&"hair": Color(0.3529412, 0.21960784, 0.14509805, 1),
+&"hair_shade": Color(0.25, 0.15, 0.1, 1)
+})

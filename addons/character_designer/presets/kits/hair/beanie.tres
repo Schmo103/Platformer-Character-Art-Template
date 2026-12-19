@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_xgr7i"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_tay17"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_0y0kr"]
+
+[sub_resource type="Resource" id="Resource_km8in"]
+resource_name = "Beanie"
+script = ExtResource("2_tay17")
+points = PackedVector2Array(-12, -15, -12, -24, -4, -31, 6, -30, 13, -23, 14, -16)
+color_slot = &"hat"
+shade_slot = &"hat_shade"
+bone_name = &"head"
+z_index = 5
+
+[sub_resource type="Resource" id="Resource_ux63p"]
+resource_name = "Beanie brim"
+script = ExtResource("2_tay17")
+points = PackedVector2Array(-13, -18, 15, -19, 15, -14, -13, -13)
+smoothing = 2
+color_slot = &"hat_shade"
+bone_name = &"head"
+z_index = 6
+
+[resource]
+script = ExtResource("3_0y0kr")
+display_name = "Beanie"
+group = &"hair"
+parts = Array[ExtResource("1_xgr7i")]([SubResource("Resource_km8in"), SubResource("Resource_ux63p")])
+colors = Dictionary[StringName, Color]({
+&"hat": Color(0.31, 0.56, 0.47, 1),
+&"hat_shade": Color(0.22, 0.42, 0.36, 1)
+})

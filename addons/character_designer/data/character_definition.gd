@@ -5,6 +5,9 @@ extends Resource
 ## and how it moves.
 ## Play it in a game with a [ProceduralCharacter2D] node.
 
+## Emitted when pictures are added to or removed from [member references].
+signal references_changed
+
 ## Name shown in the designer.
 @export var display_name: String = "New Character":
 	set(value):
@@ -38,3 +41,11 @@ extends Resource
 		ChangeRelay.relink(self, [motion_set], [value])
 		motion_set = value
 		emit_changed()
+
+## Pictures shown in the designer's preview to trace over or compare against.
+## Games ignore them. Changing them emits [signal references_changed] instead of
+## [signal Resource.changed], so the character is not rebuilt.
+@export var references: Array[ReferenceImage] = []:
+	set(value):
+		references = value
+		references_changed.emit()

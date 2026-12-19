@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_gne88"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_dwtg1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_r3u2q"]
+
+[sub_resource type="Resource" id="Resource_ghu3u"]
+resource_name = "Hair"
+script = ExtResource("2_dwtg1")
+points = PackedVector2Array(-13, -3, -13, -20, -6, -28, 4, -29, 12, -23, 14, -16, 5, -20, -1, -17, -5, -9, -8, -2)
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+bone_name = &"head"
+z_index = 5
+
+[resource]
+script = ExtResource("3_r3u2q")
+display_name = "Bob"
+group = &"hair"
+parts = Array[ExtResource("1_gne88")]([SubResource("Resource_ghu3u")])
+colors = Dictionary[StringName, Color]({
+&"hair": Color(0.3529412, 0.21960784, 0.14509805, 1),
+&"hair_shade": Color(0.25, 0.15, 0.1, 1)
+})

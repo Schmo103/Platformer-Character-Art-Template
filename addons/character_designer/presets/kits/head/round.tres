@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_wdb35"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_lea4h"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_i54ra"]
+
+[sub_resource type="Resource" id="Resource_43brp"]
+resource_name = "Face"
+script = ExtResource("2_lea4h")
+points = PackedVector2Array(13, -13, 9, -4, 1, 0, -7, -4, -11, -13, -7, -22, 1, -26, 9, -22)
+color_slot = &"skin"
+shade_slot = &"skin_shade"
+bone_name = &"head"
+z_index = 4
+
+[resource]
+script = ExtResource("3_i54ra")
+display_name = "Round"
+group = &"head"
+parts = Array[ExtResource("1_wdb35")]([SubResource("Resource_43brp")])
+colors = Dictionary[StringName, Color]({
+&"skin": Color(0.9490196, 0.7607843, 0.60784316, 1),
+&"skin_shade": Color(0.8392157, 0.61960787, 0.47843137, 1)
+})

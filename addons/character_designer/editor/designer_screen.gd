@@ -3,13 +3,16 @@ extends Control
 ## The Character Designer workspace shown in its own main-screen tab.
 ##
 ## Left: the rig and parts tree. Center: the live preview and its controls.
-## Right: the motion layer stack. Selecting anything opens it in Godot's Inspector,
-## where every setting can be changed while the character keeps moving.
+## Right: tabs for the motion layer stack, proportions and part kits, and reference
+## pictures. Selecting anything opens it in Godot's Inspector, where every setting can be
+## changed while the character keeps moving.
 
 const PRESET_FOLDER: String = "res://addons/character_designer/presets/"
 const STARTING_PRESET: String = PRESET_FOLDER + "humanoid/humanoid.tres"
 ## Where new characters are saved by default. The demo level lists characters found here.
 const SAVE_FOLDER: String = "res://characters"
+## Titles of the tabs on the right, in order.
+const SIDE_TAB_TITLES: PackedStringArray = ["Motion", "Build", "Reference"]
 
 ## Undo history for changes made in the designer's own panels.
 var undo_redo: EditorUndoRedoManager:
@@ -19,6 +22,8 @@ var undo_redo: EditorUndoRedoManager:
 			_motion_stack.undo_redo = value
 			_preview.undo_redo = value
 			_palette_panel.undo_redo = value
+			_build_panel.undo_redo = value
+			_reference_panel.undo_redo = value
 
 var _definition: CharacterDefinition
 var _presets: Dictionary[String, String] = {}
@@ -32,6 +37,9 @@ var _presets: Dictionary[String, String] = {}
 @onready var _motion_bar: HFlowContainer = %MotionBar
 @onready var _motion_stack: VBoxContainer = %MotionStackPanel
 @onready var _palette_panel: VBoxContainer = %PalettePanel
+@onready var _side_tabs: TabContainer = %SideTabs
+@onready var _build_panel: VBoxContainer = %BuildPanel
+@onready var _reference_panel: VBoxContainer = %ReferencePanel
 
 
 func _ready() -> void:
@@ -39,6 +47,14 @@ func _ready() -> void:
 	_motion_stack.undo_redo = undo_redo
 	_preview.undo_redo = undo_redo
 	_palette_panel.undo_redo = undo_redo
+	_build_panel.undo_redo = undo_redo
+	_reference_panel.undo_redo = undo_redo
+	_reference_panel.preview = _preview
+	_reference_panel.palette_panel = _palette_panel
+	_reference_panel.resource_selected.connect(_on_resource_selected)
+	_preview.images_dropped.connect(_on_images_dropped)
+	for index: int in SIDE_TAB_TITLES.size():
+		_side_tabs.set_tab_title(index, SIDE_TAB_TITLES[index])
 	_rig_tree.resource_selected.connect(_on_resource_selected)
 	_motion_stack.resource_selected.connect(_on_resource_selected)
 	_preview.part_clicked.connect(_on_part_clicked)
@@ -60,6 +76,8 @@ func open_definition(definition: CharacterDefinition) -> void:
 	_preview.set_definition(definition)
 	_motion_stack.set_motion_set(definition.motion_set)
 	_palette_panel.set_palette(definition.palette)
+	_build_panel.set_definition(definition)
+	_reference_panel.set_definition(definition)
 	_update_name()
 	_on_resource_selected(definition)
 
@@ -110,6 +128,11 @@ func _on_resource_selected(resource: Resource) -> void:
 func _on_part_clicked(part: BodyPart) -> void:
 	_rig_tree.select_resource(part)
 	_on_resource_selected(part)
+
+
+func _on_images_dropped(paths: PackedStringArray) -> void:
+	_reference_panel.add_pictures(paths)
+	_side_tabs.current_tab = _reference_panel.get_index()
 
 
 func _fill_new_menu() -> void:

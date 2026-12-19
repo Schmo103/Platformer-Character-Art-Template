@@ -3,6 +3,10 @@ extends VBoxContainer
 ## Color swatches for the character's palette. Click a swatch to change a color,
 ## or type a name and press Add to make a new color slot. Changes can be undone.
 
+## Suffix of the slot that holds the shadow color of another slot, as in
+## [code]skin[/code] and [code]skin_shade[/code].
+const SHADE_SUFFIX: String = "_shade"
+
 ## Undo history to record changes in. Without one, changes are made directly.
 var undo_redo: EditorUndoRedoManager
 
@@ -47,6 +51,39 @@ func set_palette(palette: Palette) -> void:
 	_refresh()
 
 
+## Returns the palette's color slots in alphabetical order.
+func get_slots() -> Array[StringName]:
+	var slots: Array[StringName] = []
+	if _palette != null:
+		slots = _palette.colors.keys()
+		slots.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return slots
+
+
+## Sets [param slot] to [param color] as one undo step. If the slot has a matching shade
+## slot, the shade is moved along with it so the light and dark pair keeps its look.
+func assign_color(slot: StringName, color: Color) -> void:
+	if _palette == null or not _palette.colors.has(slot):
+		return
+	var colors: Dictionary[StringName, Color] = _palette.colors.duplicate()
+	var shade_slot: StringName = StringName(String(slot) + SHADE_SUFFIX)
+	if colors.has(shade_slot):
+		colors[shade_slot] = shade_for(color, colors[slot], colors[shade_slot])
+	colors[slot] = color
+	_record("Set %s color" % String(slot).capitalize(), _palette.colors, colors)
+
+
+## Returns a shadow color for [param color] that relates to it the way [param old_shade]
+## related to [param old_color]: the same hue shift and the same drop in brightness.
+static func shade_for(color: Color, old_color: Color, old_shade: Color) -> Color:
+	if old_color.s < 0.01 or old_color.v < 0.01:
+		return color.darkened(0.2)
+	var hue: float = wrapf(color.h + old_shade.h - old_color.h, 0.0, 1.0)
+	var saturation: float = clampf(color.s * old_shade.s / old_color.s, 0.0, 1.0)
+	var value: float = clampf(color.v * old_shade.v / old_color.v, 0.0, 1.0)
+	return Color.from_hsv(hue, saturation, value, color.a)
+
+
 func _refresh() -> void:
 	if not _colors_before_pick.is_empty():
 		return
@@ -55,9 +92,7 @@ func _refresh() -> void:
 		child.queue_free()
 	if _palette == null:
 		return
-	var slots: Array[StringName] = _palette.colors.keys()
-	slots.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	for slot: StringName in slots:
+	for slot: StringName in get_slots():
 		var label: Label = Label.new()
 		label.text = String(slot).capitalize()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

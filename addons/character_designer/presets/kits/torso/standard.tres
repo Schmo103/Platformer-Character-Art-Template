@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_dunaa"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_slrgy"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_fn3uv"]
+
+[sub_resource type="Resource" id="Resource_x6ycm"]
+resource_name = "Torso"
+script = ExtResource("2_slrgy")
+points = PackedVector2Array(-9, 4, 9, 4, 10, -10, 7, -24, -7, -24, -10, -10)
+color_slot = &"shirt"
+shade_slot = &"shirt_shade"
+bone_name = &"spine"
+
+[resource]
+script = ExtResource("3_fn3uv")
+display_name = "Standard"
+group = &"torso"
+parts = Array[ExtResource("1_dunaa")]([SubResource("Resource_x6ycm")])
+colors = Dictionary[StringName, Color]({
+&"shirt": Color(0.8784314, 0.3372549, 0.2901961, 1),
+&"shirt_shade": Color(0.69803923, 0.23921569, 0.21568628, 1)
+})
