@@ -70,6 +70,7 @@ func animate(delta: float) -> void:
 		return
 	var rig_scale: float = absf(global_scale.x)
 	_context.ground_probe = _pick_ground_probe()
+	var previous_facing: int = _context.facing
 	_context.update(definition.motion_set, delta, rig_scale, _rig_root.global_transform)
 	_rig_root.scale = Vector2(_context.facing, 1.0)
 	_context.rig_to_world = _rig_root.global_transform
@@ -79,6 +80,10 @@ func animate(delta: float) -> void:
 		if layer != null and layer.enabled:
 			layer.apply(_pose, _context, _get_layer_state(layer))
 	_apply_pose()
+	if _context.facing != previous_facing:
+		# Turn around in one frame; with physics interpolation on, the flip would
+		# otherwise be drawn squashed flat in between.
+		_rig_root.reset_physics_interpolation()
 
 
 ## Returns the node for the bone called [param bone_name], or null.

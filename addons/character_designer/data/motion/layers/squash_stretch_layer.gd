@@ -73,7 +73,8 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	memory.spring.configure(frequency, damping, 0.0)
 	if context.input.just_landed:
 		var impact: float = context.to_rig_speed(context.input.impact_speed)
-		memory.spring.push_to(-max_squash * clampf(impact / squash_speed, 0.0, 1.0))
+		var squash: float = max_squash * clampf(impact / squash_speed, 0.0, 1.0)
+		memory.spring.kick(-squash * _kick_per_squash())
 	var target: float = 0.0
 	if not context.input.on_floor:
 		target = max_stretch * clampf(absf(context.rig_velocity.y) / stretch_speed, 0.0, 1.0)
@@ -82,3 +83,14 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	pose.body_scale *= Vector2(lerpf(1.0, 1.0 / height, keep_volume), height)
 	if amount < 0.0 and max_squash > 0.0:
 		pose.add_offset(hips_bone, Vector2(0.0, landing_dip * -amount / max_squash))
+
+
+## Spring speed that makes the spring swing out to a squash of exactly 1 from rest.
+## Landing kicks the spring instead of jumping it straight to the squash, so the body
+## squashes over a few frames rather than snapping in one.
+func _kick_per_squash() -> float:
+	var omega: float = TAU * maxf(frequency, 0.001)
+	if damping >= 1.0:
+		return omega * exp(1.0)
+	var ringing: float = sqrt(1.0 - damping * damping)
+	return omega * exp(damping / ringing * atan2(ringing, damping))

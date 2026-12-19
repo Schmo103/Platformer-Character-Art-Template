@@ -6,6 +6,12 @@ extends MotionLayer
 ##
 ## Each foot bone's parent is used as the shin and the shin's parent as the thigh.
 
+
+class State:
+	extends RefCounted
+	var hip_drop: float = 0.0
+
+
 ## Foot bones to solve.
 @export var feet: Array[StringName] = [&"foot_back", &"foot_front"]:
 	set(value):
@@ -22,6 +28,13 @@ extends MotionLayer
 @export_range(0.0, 40.0, 0.5, "suffix:px") var max_hip_drop: float = 12.0:
 	set(value):
 		max_hip_drop = value
+		emit_changed()
+
+## How quickly the hips follow changes in ground height. Higher is snappier; lower hides
+## sudden steps, such as landing on a slope.
+@export_range(1.0, 60.0, 0.5) var hip_smoothing: float = 18.0:
+	set(value):
+		hip_smoothing = value
 		emit_changed()
 
 ## Which way knees bend, in rig space. (1, 0) is forward.
@@ -59,13 +72,20 @@ extends MotionLayer
 		emit_changed()
 
 
-func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+func create_state() -> RefCounted:
+	return State.new()
+
+
+func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
+	var memory: State = state as State
 	var grounds: Dictionary[StringName, Vector3] = _find_grounds(pose, context)
 	var hip_drop: float = 0.0
 	for foot: StringName in grounds:
 		var drop: float = grounds[foot].y - pose.foot_targets[foot].ground_point.y
 		hip_drop = maxf(hip_drop, drop)
-	pose.add_offset(hips_bone, Vector2(0.0, minf(hip_drop, max_hip_drop) * weight))
+	var blend: float = 1.0 - exp(-hip_smoothing * context.delta)
+	memory.hip_drop = lerpf(memory.hip_drop, minf(hip_drop, max_hip_drop), blend)
+	pose.add_offset(hips_bone, Vector2(0.0, memory.hip_drop * weight))
 
 	for foot: StringName in grounds:
 		var ground: Vector3 = grounds[foot]
@@ -82,7 +102,8 @@ func _find_grounds(pose: Pose, context: MotionContext) -> Dictionary[StringName,
 		var point: Vector2 = pose.foot_targets[foot].ground_point
 		var ground: Vector3 = Vector3(point.x, point.y, 0.0)
 		if use_ground_rays and context.ground_probe.is_valid() and context.input.on_floor:
-			ground = _raycast_ground(point, context, ground)
+			# Fade the ground in with the air blend so feet do not snap on landing.
+			ground = ground.lerp(_raycast_ground(point, context, ground), 1.0 - context.air_amount)
 		result[foot] = ground
 	return result
 

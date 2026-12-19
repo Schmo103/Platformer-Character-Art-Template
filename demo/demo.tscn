@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://demo/demo_player.gd" id="1_player"]
+[ext_resource type="Script" path="res://addons/character_designer/runtime/controller/platformer_controller_2d.gd" id="1_player"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/movement/default_movement.tres" id="4_move"]
 [ext_resource type="Script" path="res://addons/character_designer/runtime/procedural_character_2d.gd" id="2_char"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid.tres" id="3_human"]
 
@@ -46,6 +47,7 @@ position = Vector2(500, 640)
 floor_max_angle = 0.872665
 floor_snap_length = 24.0
 script = ExtResource("1_player")
+movement = ExtResource("4_move")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 position = Vector2(0, -90)
@@ -61,4 +63,4 @@ offset_left = 24.0
 offset_top = 20.0
 offset_right = 600.0
 offset_bottom = 60.0
-text = "Arrows or A/D: move    Shift: run    Space: jump"
+text = "Arrows or A/D: move    Shift: run    Space: jump (hold for higher)    Down: fall faster"

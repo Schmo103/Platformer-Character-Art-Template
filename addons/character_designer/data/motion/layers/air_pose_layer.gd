@@ -2,6 +2,16 @@
 class_name AirPoseLayer
 extends MotionLayer
 ## Blends the body toward a rising pose on the way up and a falling pose on the way down.
+##
+## The rise and fall blend is held when the character lands, so the pose fades out with
+## the air blend instead of vanishing the instant vertical speed drops to zero.
+
+
+class State:
+	extends RefCounted
+	var rising: float = 0.0
+	var falling: float = 0.0
+
 
 ## Pose while moving up.
 @export var rise_pose: KeyPose:
@@ -30,17 +40,23 @@ extends MotionLayer
 		emit_changed()
 
 
-func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+func create_state() -> RefCounted:
+	return State.new()
+
+
+func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
+	var memory: State = state as State
+	if not context.input.on_floor:
+		var vertical: float = context.rig_velocity.y
+		var blend: float = clampf(absf(vertical) / full_pose_speed, 0.0, 1.0)
+		if blend_curve != null:
+			blend = blend_curve.sample_baked(blend)
+		memory.rising = blend if vertical < 0.0 else 0.0
+		memory.falling = blend if vertical >= 0.0 else 0.0
 	var amount: float = context.air_amount * weight
 	if amount <= 0.001:
 		return
-	var vertical: float = context.rig_velocity.y
-	var blend: float = clampf(absf(vertical) / full_pose_speed, 0.0, 1.0)
-	if blend_curve != null:
-		blend = blend_curve.sample_baked(blend)
-	var rising: float = blend if vertical < 0.0 else 0.0
-	var falling: float = blend if vertical >= 0.0 else 0.0
 	if rise_pose != null:
-		rise_pose.apply_to(pose, rising * amount)
+		rise_pose.apply_to(pose, memory.rising * amount)
 	if fall_pose != null:
-		fall_pose.apply_to(pose, falling * amount)
+		fall_pose.apply_to(pose, memory.falling * amount)

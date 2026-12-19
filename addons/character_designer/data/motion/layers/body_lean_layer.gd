@@ -74,7 +74,9 @@ func create_state() -> RefCounted:
 func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var memory: State = state as State
 	memory.spring.configure(frequency, damping, response)
-	var speed: float = context.rig_velocity.x if context.input.on_floor else 0.0
+	# Use the real speed in the air too: switching to zero while airborne made the lean
+	# jerk on take-off and landing.
+	var speed: float = context.rig_velocity.x
 	var acceleration: float = 0.0
 	if context.delta > 0.0:
 		acceleration = (speed - memory.previous_speed) / context.delta
@@ -82,7 +84,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var target: float = (
 		context.run_amount * speed_lean * signf(speed)
 		+ context.move_amount * speed_lean * 0.3 * signf(speed)
-		+ acceleration / 100.0 * acceleration_lean
+		+ acceleration / 100.0 * acceleration_lean * (1.0 - context.air_amount)
 	)
 	target = clampf(target, -max_lean, max_lean)
 	var lean: float = memory.spring.update(context.delta, target) * weight
