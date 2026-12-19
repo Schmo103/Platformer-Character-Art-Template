@@ -49,6 +49,9 @@ var drag: float = 0.08
 var stiffness: float = 0.02
 ## Largest bend at each joint of a column away from the rest shape, in radians.
 var max_bend: float = deg_to_rad(70.0)
+## Rows, from the top, held exactly at their target: the pinned edge, plus any fitted
+## part of a garment such as a coat's bodice.
+var pinned_rows: int = 1
 
 var _previous: PackedVector2Array = []
 ## Rest length of each segment, indexed by the point at its lower end.
@@ -146,8 +149,9 @@ func step(
 	var pull: float = 1.0 - pow(1.0 - clampf(stiffness, 0.0, 1.0), frames)
 	var keep: float = pow(1.0 - clampf(drag, 0.0, 1.0), frames)
 	var air_step: Vector2 = air_velocity * delta
+	var pinned: int = _pinned_count()
 	for index: int in points.size():
-		if index < columns:
+		if index < pinned:
 			points[index] = target[index]
 			_previous[index] = target[index]
 			continue
@@ -162,13 +166,17 @@ func step(
 	_hang_columns(target)
 	_keep_clear(capsules)
 	if not is_nan(floor_y):
-		for index: int in range(columns, points.size()):
+		for index: int in range(pinned, points.size()):
 			points[index].y = minf(points[index].y, floor_y)
 
 
 ## Loosely keeps neighboring columns at their rest gap.
+func _pinned_count() -> int:
+	return clampi(pinned_rows, 1, maxi(get_rows(), 1)) * columns
+
+
 func _hold_rows_together() -> void:
-	for index: int in range(columns, points.size()):
+	for index: int in range(_pinned_count(), points.size()):
 		var rest: float = _row_gaps[index]
 		if rest <= 0.0:
 			continue
@@ -185,7 +193,7 @@ func _hold_rows_together() -> void:
 ## Lays each column out from the pinned edge down, like a rope: every segment gets its
 ## rest length back and bends no further than [member max_bend] from the rest shape.
 func _hang_columns(target: PackedVector2Array) -> void:
-	for index: int in range(columns, points.size()):
+	for index: int in range(_pinned_count(), points.size()):
 		var above: int = index - columns
 		var direction: Vector2 = points[index] - points[above]
 		if direction.length_squared() < 0.000001:
@@ -220,7 +228,7 @@ func _keep_clear(capsules: Array[Capsule]) -> void:
 			if side == 0:
 				continue
 			var normal: Vector2 = right * -side
-			for row: int in range(1, get_rows()):
+			for row: int in range(clampi(pinned_rows, 1, get_rows()), get_rows()):
 				var index: int = row * columns + column
 				points[index] = _push_out(points[index], capsule, axis, normal)
 

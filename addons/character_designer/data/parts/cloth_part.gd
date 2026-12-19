@@ -57,6 +57,13 @@ extends FilledPart
 		rows = value
 		emit_changed()
 
+## Rows, from the pinned edge down, that stay fitted to the bone and do not swing. Use
+## it for the fitted top of a garment, such as a coat's bodice above a swinging skirt.
+@export_range(1, 23) var fitted_rows: int = 1:
+	set(value):
+		fitted_rows = value
+		emit_changed()
+
 ## Draws soft fold lines down the cloth.
 @export var folds: bool = true:
 	set(value):

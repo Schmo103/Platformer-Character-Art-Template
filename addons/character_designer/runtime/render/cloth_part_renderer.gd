@@ -132,6 +132,7 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 	_cloth.drag = _part.drag
 	_cloth.stiffness = _part.stiffness
 	_cloth.max_bend = _part.max_bend
+	_cloth.pinned_rows = _part.fitted_rows
 	_cloth.step(
 		context.delta,
 		target,

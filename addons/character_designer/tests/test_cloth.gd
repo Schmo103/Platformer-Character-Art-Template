@@ -139,3 +139,15 @@ func test_bend_weights_favor_the_nearest_bone() -> void:
 	var joint: PackedFloat32Array = BendPartRenderer.blend_weights([3.0, 3.0], 4.0)
 	assert_almost_eq(joint[0], 0.5, 0.001)
 	assert_almost_eq(joint[0] + joint[1], 1.0, 0.001)
+
+
+func test_fitted_rows_follow_the_bone() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.pinned_rows = 2
+	cloth.reset(grid, 3)
+	var moved: PackedVector2Array = Transform2D(0.5, Vector2(10, 0)) * grid
+	_simulate(cloth, moved, [], 5, Vector2(-600, 0))
+	for index: int in 6:
+		assert_almost_eq(cloth.points[index], moved[index], Vector2.ONE * 0.001)
+	assert_ne(cloth.points[9], moved[9], "the rows below still swing")
