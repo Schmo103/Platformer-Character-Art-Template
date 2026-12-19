@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_qy8pu"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/cloth_part.gd" id="2_fm5vc"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_nf7w8"]
+
+[sub_resource type="Resource" id="Resource_mcv30"]
+resource_name = "Skirt"
+script = ExtResource("2_fm5vc")
+pin_start = Vector2(-8, -1)
+pin_end = Vector2(8, -1)
+hang_direction = Vector2(0, 1)
+length = 17.0
+hem_width = 1.35
+columns = 5
+rows = 6
+stiffness = 0.06
+collide_with = Array[StringName]([&"thigh_back", &"thigh_front"])
+collide_with_ground = false
+smoothing = 3
+color_slot = &"skirt"
+shade_slot = &"skirt_shade"
+bone_name = &"hips"
+z_index = 2
+
+[resource]
+script = ExtResource("3_nf7w8")
+display_name = "Skirt"
+group = &"waist"
+parts = Array[ExtResource("1_qy8pu")]([SubResource("Resource_mcv30")])
+colors = Dictionary[StringName, Color]({
+&"skirt": Color(0.42, 0.33, 0.62, 1),
+&"skirt_shade": Color(0.3, 0.23, 0.48, 1)
+})

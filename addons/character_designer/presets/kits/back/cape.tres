@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_dm7rw"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/cloth_part.gd" id="2_n4vie"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_50uhx"]
+
+[sub_resource type="Resource" id="Resource_vwns0"]
+resource_name = "Cape"
+script = ExtResource("2_n4vie")
+pin_start = Vector2(-7, -22)
+pin_end = Vector2(-12, -20)
+hang_direction = Vector2(-0.3, 1)
+length = 38.0
+hem_width = 2.0
+rows = 9
+stiffness = 0.03
+collide_with = Array[StringName]([&"spine", &"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
+smoothing = 3
+color_slot = &"cape"
+shade_slot = &"cape_shade"
+bone_name = &"spine"
+z_index = -5
+
+[resource]
+script = ExtResource("3_50uhx")
+display_name = "Cape"
+group = &"back"
+parts = Array[ExtResource("1_dm7rw")]([SubResource("Resource_vwns0")])
+colors = Dictionary[StringName, Color]({
+&"cape": Color(0.27, 0.33, 0.62, 1),
+&"cape_shade": Color(0.18, 0.22, 0.45, 1)
+})

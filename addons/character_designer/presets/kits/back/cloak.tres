@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_315f4"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/cloth_part.gd" id="2_ww57h"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_lqajm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_aw4lg"]
+
+[sub_resource type="Resource" id="Resource_hgesx"]
+resource_name = "Cloak"
+script = ExtResource("2_ww57h")
+pin_start = Vector2(-6, -23)
+pin_end = Vector2(-13, -20)
+hang_direction = Vector2(-0.25, 1)
+length = 46.0
+hem_width = 2.0
+columns = 5
+rows = 11
+drag = 0.07
+stiffness = 0.025
+collide_with = Array[StringName]([&"spine", &"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
+smoothing = 3
+color_slot = &"cloak"
+shade_slot = &"cloak_shade"
+bone_name = &"spine"
+z_index = -5
+
+[sub_resource type="Resource" id="Resource_i20vl"]
+resource_name = "Cloak collar"
+script = ExtResource("3_lqajm")
+points = PackedVector2Array(-9, -24, 5, -24, 6, -19, -1, -16, -9, -15)
+smoothing = 3
+color_slot = &"cloak"
+shade_slot = &"cloak_shade"
+bone_name = &"spine"
+z_index = 2
+
+[resource]
+script = ExtResource("4_aw4lg")
+display_name = "Cloak"
+group = &"back"
+parts = Array[ExtResource("1_315f4")]([SubResource("Resource_hgesx"), SubResource("Resource_i20vl")])
+colors = Dictionary[StringName, Color]({
+&"cloak": Color(0.24, 0.3, 0.36, 1),
+&"cloak_shade": Color(0.16, 0.2, 0.26, 1)
+})

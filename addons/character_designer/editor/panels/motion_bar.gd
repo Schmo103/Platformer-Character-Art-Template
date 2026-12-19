@@ -103,7 +103,8 @@ func _sync() -> void:
 	if preview.edit_mode:
 		_hint.text = (
 			"Drag circles to move bones, squares to move tips, blue points to reshape."
-			+ " Ctrl+click adds a point, Shift+click removes one"
+			+ " Ctrl+click adds a point, Shift+click removes one."
+			+ " On cloth, purple dots move the pinned edge and the square sets the hang"
 		)
 	elif playground:
 		_hint.text = "Click the preview, then arrows to move, Shift to run, Space to jump"

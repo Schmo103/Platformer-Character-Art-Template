@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_24373"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_nyruv"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_f01hc"]
+
+[sub_resource type="Resource" id="Resource_p4y8w"]
+resource_name = "Upper arm back"
+script = ExtResource("2_nyruv")
+points = PackedVector2Array(0, -3, -4, 0, -3.5, 14, 0, 17, 3.5, 14, 4, 0)
+color_slot = &"shirt_shade"
+bone_name = &"upper_arm_back"
+z_index = -2
+
+[sub_resource type="Resource" id="Resource_7lcg8"]
+resource_name = "Forearm back"
+script = ExtResource("2_nyruv")
+points = PackedVector2Array(0, -2.5, -3, 0, -3.5, 13, 0, 16, 3.5, 13, 3, 0)
+color_slot = &"skin_shade"
+bone_name = &"forearm_back"
+z_index = -3
+
+[sub_resource type="Resource" id="Resource_bcywm"]
+resource_name = "Upper arm front"
+script = ExtResource("2_nyruv")
+points = PackedVector2Array(0, -3, -4, 0, -3.5, 14, 0, 17, 3.5, 14, 4, 0)
+color_slot = &"shirt"
+shade_slot = &"shirt_shade"
+bone_name = &"upper_arm_front"
+z_index = 3
+
+[sub_resource type="Resource" id="Resource_m186y"]
+resource_name = "Forearm front"
+script = ExtResource("2_nyruv")
+points = PackedVector2Array(0, -2.5, -3, 0, -3.5, 13, 0, 16, 3.5, 13, 3, 0)
+color_slot = &"skin"
+shade_slot = &"skin_shade"
+bone_name = &"forearm_front"
+z_index = 4
+
+[resource]
+script = ExtResource("3_f01hc")
+display_name = "Short sleeves"
+group = &"arms"
+parts = Array[ExtResource("1_24373")]([SubResource("Resource_p4y8w"), SubResource("Resource_7lcg8"), SubResource("Resource_bcywm"), SubResource("Resource_m186y")])
+colors = Dictionary[StringName, Color]({
+&"shirt": Color(0.8784314, 0.3372549, 0.2901961, 1),
+&"shirt_shade": Color(0.69803923, 0.23921569, 0.21568628, 1),
+&"skin": Color(0.9490196, 0.7607843, 0.60784316, 1),
+&"skin_shade": Color(0.8392157, 0.61960787, 0.47843137, 1)
+})

@@ -85,9 +85,9 @@ static func from_character(
 		if part == null or part.group != group_name:
 			continue
 		kit_parts.append(part.duplicate_deep(Resource.DEEP_DUPLICATE_ALL))
-		if part is ShapePart and definition.palette != null:
-			var shape: ShapePart = part as ShapePart
-			for slot: StringName in [shape.color_slot, shape.shade_slot, shape.outline_slot]:
+		if part is FilledPart and definition.palette != null:
+			var filled: FilledPart = part as FilledPart
+			for slot: StringName in [filled.color_slot, filled.shade_slot, filled.outline_slot]:
 				if definition.palette.colors.has(slot):
 					kit_colors[slot] = definition.palette.colors[slot]
 	kit.parts = kit_parts

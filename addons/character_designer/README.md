@@ -15,6 +15,8 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `CharacterDefinition` | The whole character: rig, parts, palette and motion set. |
 | `RigDefinition` / `BoneDefinition` | The skeleton. Bones point to their parent by name. Positions are in the parent's space, in pixels; +x is the facing direction, +y is down. |
 | `ShapePart` / `SpritePart` | What is drawn on a bone: a smooth outlined vector shape, or an image. |
+| `BendPart` | A shape that bends smoothly across joints: sleeves, trouser legs, boots. Drawn on its first bone; `bend_bones` lists the bones further down the limb. |
+| `ClothPart` | A sheet of cloth simulated as one piece: capes, cloaks, skirts, coat tails. Pinned along an edge of a bone, it swings and trails with the character. |
 | `Palette` | Named colors. Parts use color names, so a recolor is just a new palette file. |
 | `MotionSet` | Walk and run speeds plus an ordered list of motion layers. |
 | `MotionLayer` | One animation behavior (see below). |
@@ -28,6 +30,13 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 2. **Colors:** press **Pick color** and click a picture, or press **Find colors** to list a picture's main colors and click one. Then choose the palette slot it goes into. A slot's `_shade` partner (like `skin_shade`) follows along so the shading keeps its look.
 3. **Build tab:** put on part kits (heads, hair, torsos, scarf), then drag the proportion sliders: head size, torso, arm and leg length, thickness. The feet stay on the ground. Sliders work by bone name (`head`, `spine`, `arm`, `thigh`, `shin`...), so they also work on your own rigs. Any other edit sets them back to 100% from the new shape. Put kits on before changing proportions, since kits come in at their normal size.
 4. **Fine-tune:** tick **Edit** and drag shape points over the picture.
+
+## Clothing, capes and cloaks
+
+- **Sleeves and trousers** are `BendPart`s. Each corner point follows the bones nearest to it and blends between them around the joint, so an elbow or knee bends in one smooth piece instead of two shapes overlapping. Draw the points in the rest pose on the upper bone; `bend_softness` sets how round the bend is.
+- **Capes, cloaks, skirts and coat tails** are `ClothPart`s. Set the pinned edge (`pin_start`, `pin_end`), `hang_direction`, `length` and `hem_width`, or drag the purple handles in Edit mode. `inertia` sets how much the cloth feels the character's movement; `stiffness` how well it keeps its rest shape.
+- **No clipping:** list limbs in `collide_with`. The cloth's two side edges then stay on the side of each limb they hang on at rest, so a cape stays behind the legs and a skirt wraps around them. Limb thickness is measured from the shapes drawn on each bone.
+- Kits to start from: **Back** (cape, cloak), **Waist** (skirt, long coat), **Arms** (long sleeves) and **Legs** (trousers, shorts).
 
 Make your own kits with **Save as kit**: it saves the character's parts in the chosen group to `res://characters/kits/<group>/`, and they show up next to the built-in kits.
 

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_wtakm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="2_126ol"]
+
+[resource]
+script = ExtResource("2_126ol")
+display_name = "Nothing"
+group = &"waist"

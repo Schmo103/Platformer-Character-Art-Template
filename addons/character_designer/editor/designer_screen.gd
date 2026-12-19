@@ -119,7 +119,7 @@ func _update_name() -> void:
 
 func _on_resource_selected(resource: Resource) -> void:
 	_preview.set_selected(resource)
-	if resource is ShapePart and not _preview.edit_mode:
+	if (resource is ShapePart or resource is ClothPart) and not _preview.edit_mode:
 		_motion_bar.set_edit_mode(true)
 	if Engine.is_editor_hint():
 		EditorInterface.inspect_object(resource, "", true)

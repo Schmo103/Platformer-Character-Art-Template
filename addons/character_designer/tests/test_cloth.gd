@@ -1,0 +1,96 @@
+extends GutTest
+
+
+func _hanging_cloth() -> ClothPart:
+	var cloth: ClothPart = ClothPart.new()
+	cloth.pin_start = Vector2(-2, 0)
+	cloth.pin_end = Vector2(2, 0)
+	cloth.hang_direction = Vector2.DOWN
+	cloth.length = 30.0
+	cloth.hem_width = 2.0
+	cloth.columns = 3
+	cloth.rows = 4
+	return cloth
+
+
+func _simulate(
+	cloth: VerletCloth,
+	target: PackedVector2Array,
+	capsules: Array[VerletCloth.Capsule],
+	frames: int,
+	air: Vector2 = Vector2.ZERO
+) -> void:
+	for _frame: int in frames:
+		cloth.step(1.0 / 60.0, target, Vector2(0, 900), 0.05, 0.0, 0.02, capsules, NAN, air)
+
+
+func test_rest_grid_hangs_and_flares() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	assert_eq(grid.size(), 12)
+	assert_eq(grid[0], Vector2(-2, 0))
+	assert_eq(grid[2], Vector2(2, 0))
+	assert_eq(grid[9], Vector2(-4, 30))
+	assert_eq(grid[11], Vector2(4, 30))
+
+
+func test_pinned_row_follows_the_target() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.reset(grid, 3)
+	var moved: PackedVector2Array = Transform2D(0.0, Vector2(10, 0)) * grid
+	_simulate(cloth, moved, [], 1)
+	assert_eq(cloth.points[0], moved[0])
+	assert_eq(cloth.points[2], moved[2])
+
+
+func test_cloth_barely_stretches_under_gravity() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.reset(grid, 3)
+	_simulate(cloth, grid, [], 120)
+	var hem: float = cloth.points[10].y
+	assert_between(hem, 28.0, 31.0)
+
+
+func test_air_blows_the_cloth_back() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.reset(grid, 3)
+	_simulate(cloth, grid, [], 120, Vector2(-600, 0))
+	assert_lt(cloth.points[10].x, -10.0)
+
+
+func test_side_edge_stays_on_its_side_of_a_limb() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var start: Vector2 = Vector2(8, 5)
+	var end: Vector2 = Vector2(8, 40)
+	var sides: Vector2i = Vector2i(
+		VerletCloth.side_of(PackedVector2Array([grid[3], grid[6], grid[9]]), start, end),
+		VerletCloth.side_of(PackedVector2Array([grid[5], grid[8], grid[11]]), start, end)
+	)
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.reset(grid, 3)
+	# The limb sweeps in from the right, through where the cloth's right edge hung.
+	for frame: int in 30:
+		var x: float = 8.0 - frame * 0.4
+		var capsule: VerletCloth.Capsule = VerletCloth.Capsule.new(
+			Vector2(x, 5), Vector2(x, 40), 2.0, sides
+		)
+		_simulate(cloth, grid, [capsule], 1)
+		for row: int in range(1, 4):
+			assert_lt(cloth.points[row * 3 + 2].x, x - 1.9, "the right edge stays left of the limb")
+
+
+func test_mirror_flips_around_an_axis() -> void:
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.reset(_hanging_cloth().get_rest_grid(), 3)
+	cloth.mirror(10.0)
+	assert_eq(cloth.points[0], Vector2(22, 0))
+
+
+func test_bend_weights_favor_the_nearest_bone() -> void:
+	var near: PackedFloat32Array = BendPartRenderer.blend_weights([1.0, 20.0], 4.0)
+	assert_gt(near[0], 0.98)
+	var joint: PackedFloat32Array = BendPartRenderer.blend_weights([3.0, 3.0], 4.0)
+	assert_almost_eq(joint[0], 0.5, 0.001)
+	assert_almost_eq(joint[0] + joint[1], 1.0, 0.001)

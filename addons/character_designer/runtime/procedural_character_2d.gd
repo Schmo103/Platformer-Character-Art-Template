@@ -43,6 +43,8 @@ var motion: MotionInput:
 
 var _rig_root: Node2D
 var _bones: Dictionary[StringName, Node2D] = {}
+## Parts that follow several bones or move on their own, updated after each pose.
+var _posed_parts: Array[PosedPartRenderer] = []
 var _layer_states: Dictionary[MotionLayer, RefCounted] = {}
 var _context: MotionContext = MotionContext.new()
 var _pose: Pose = Pose.new()
@@ -84,6 +86,8 @@ func animate(delta: float) -> void:
 		# Turn around in one frame; with physics interpolation on, the flip would
 		# otherwise be drawn squashed flat in between.
 		_rig_root.reset_physics_interpolation()
+	for part: PosedPartRenderer in _posed_parts:
+		part.update_pose(_bones, _context)
 
 
 ## Returns the node for the bone called [param bone_name], or null.
@@ -108,6 +112,9 @@ func show_rest_pose() -> void:
 	_pose.reset()
 	_rig_root.scale = Vector2.ONE
 	_apply_pose()
+	_rig_root.scale = Vector2.ONE
+	for part: PosedPartRenderer in _posed_parts:
+		part.show_rest(_bones)
 
 
 ## Returns the node that holds the bones. Its transform maps rig space to the scene.
@@ -173,12 +180,15 @@ func _rebuild() -> void:
 	_context.rig = definition.rig
 	_context.bones_parent_first = definition.rig.bones_parent_first()
 	_build_bones()
-	_build_parts(definition.parts, definition.palette)
+	_build_parts(definition)
+	for part: PosedPartRenderer in _posed_parts:
+		part.show_rest(_bones)
 	rebuilt.emit()
 
 
 func _clear() -> void:
 	_bones.clear()
+	_posed_parts.clear()
 	_layer_states.clear()
 	if is_instance_valid(_rig_root):
 		remove_child(_rig_root)
@@ -197,17 +207,40 @@ func _build_bones() -> void:
 		_bones[bone.name] = node
 
 
-func _build_parts(parts: Array[BodyPart], palette: Palette) -> void:
-	for part: BodyPart in parts:
+func _build_parts(built: CharacterDefinition) -> void:
+	var rest: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
+		_context.bones_parent_first, null
+	)
+	for part: BodyPart in built.parts:
 		if part == null:
 			continue
 		var bone: Node2D = get_bone(part.bone_name)
 		if bone == null:
 			push_warning("%s: part is attached to unknown bone '%s'." % [name, part.bone_name])
 			continue
-		var renderer: Node2D = _create_renderer(part, palette)
+		var posed: PosedPartRenderer = _create_posed_renderer(part, built, rest)
+		if posed != null:
+			_rig_root.add_child(posed)
+			_posed_parts.append(posed)
+			continue
+		var renderer: Node2D = _create_renderer(part, built.palette)
 		if renderer != null:
 			bone.add_child(renderer)
+
+
+## Returns a renderer for parts that are drawn in rig space, or null for other parts.
+func _create_posed_renderer(
+	part: BodyPart, built: CharacterDefinition, rest: Dictionary[StringName, Transform2D]
+) -> PosedPartRenderer:
+	if part is BendPart:
+		var bend_renderer: BendPartRenderer = BendPartRenderer.new()
+		bend_renderer.setup(part as BendPart, built.palette, rest, built.rig)
+		return bend_renderer
+	if part is ClothPart:
+		var cloth_renderer: ClothPartRenderer = ClothPartRenderer.new()
+		cloth_renderer.setup(part as ClothPart, built, rest)
+		return cloth_renderer
+	return null
 
 
 func _create_renderer(part: BodyPart, palette: Palette) -> Node2D:

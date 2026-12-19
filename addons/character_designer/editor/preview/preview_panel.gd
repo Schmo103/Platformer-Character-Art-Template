@@ -139,6 +139,7 @@ func set_definition(definition: CharacterDefinition) -> void:
 func set_selected(resource: Resource) -> void:
 	_overlay.selected_bone = resource.name if resource is BoneDefinition else &""
 	_gizmos.selected_shape = resource as ShapePart
+	_gizmos.selected_cloth = resource as ClothPart
 
 
 ## Advances the preview by exactly one frame. Used for frame stepping while paused.
