@@ -28,6 +28,12 @@ extends Resource
 		speed_smoothing = value
 		emit_changed()
 
+## How quickly the air poses blend in after leaving the ground and out after landing.
+@export_range(0.5, 60.0, 0.1) var air_smoothing: float = 14.0:
+	set(value):
+		air_smoothing = value
+		emit_changed()
+
 ## The behaviors, applied top to bottom. Put IK layers after the layers that set targets.
 @export var layers: Array[MotionLayer] = []:
 	set(value):

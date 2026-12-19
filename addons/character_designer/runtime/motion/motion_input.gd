@@ -17,15 +17,20 @@ var floor_normal: Vector2 = Vector2.UP
 var just_landed: bool = false
 ## True only on the frame the body left the floor.
 var just_left_floor: bool = false
+## Downward speed, in world pixels per second, just before the last landing.
+var impact_speed: float = 0.0
 
 
 ## Copies the state of [param body]. Call once per physics frame, after
 ## [method CharacterBody2D.move_and_slide].
 func read_body(body: CharacterBody2D) -> void:
 	var was_on_floor: bool = on_floor
+	var falling_speed: float = maxf(velocity.y, 0.0)
 	velocity = body.get_real_velocity()
 	on_floor = body.is_on_floor()
 	on_wall = body.is_on_wall()
 	floor_normal = body.get_floor_normal() if on_floor else Vector2.UP
 	just_landed = on_floor and not was_on_floor
 	just_left_floor = was_on_floor and not on_floor
+	if just_landed:
+		impact_speed = falling_speed

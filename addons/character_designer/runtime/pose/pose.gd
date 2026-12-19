@@ -22,6 +22,8 @@ class FootTarget:
 var rotations: Dictionary[StringName, float] = {}
 var offsets: Dictionary[StringName, Vector2] = {}
 var foot_targets: Dictionary[StringName, FootTarget] = {}
+## Scale of the whole body around the feet, for squash and stretch. Layers multiply into it.
+var body_scale: Vector2 = Vector2.ONE
 
 
 ## Clears every change so the pose equals the rest pose.
@@ -29,6 +31,7 @@ func reset() -> void:
 	rotations.clear()
 	offsets.clear()
 	foot_targets.clear()
+	body_scale = Vector2.ONE
 
 
 func add_rotation(bone: StringName, amount: float) -> void:

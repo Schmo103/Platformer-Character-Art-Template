@@ -64,7 +64,7 @@ func animate(delta: float) -> void:
 	var rig_scale: float = absf(global_scale.x)
 	_context.space = null if Engine.is_editor_hint() else get_world_2d().direct_space_state
 	_context.update(definition.motion_set, delta, rig_scale, _rig_root.global_transform)
-	_rig_root.scale.x = absf(_rig_root.scale.x) * _context.facing
+	_rig_root.scale = Vector2(_context.facing, 1.0)
 	_context.rig_to_world = _rig_root.global_transform
 
 	_pose.reset()
@@ -96,6 +96,7 @@ func _get_layer_state(layer: MotionLayer) -> RefCounted:
 
 
 func _apply_pose() -> void:
+	_rig_root.scale = Vector2(_context.facing, 1.0) * _pose.body_scale
 	for bone: BoneDefinition in _context.bones_parent_first:
 		var node: Node2D = _bones[bone.name]
 		node.rotation = bone.rest_rotation + _pose.get_rotation(bone.name)

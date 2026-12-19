@@ -5,7 +5,10 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/gait_cycle_layer.gd" id="3_wnc3p"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/body_lean_layer.gd" id="4_e34s8"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/leg_ik_layer.gd" id="5_4u3ih"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/key_pose.gd" id="5_e34s8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/air_pose_layer.gd" id="6_4u3ih"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_set.gd" id="6_8oehb"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/squash_stretch_layer.gd" id="7_8oehb"]
 
 [sub_resource type="Resource" id="Resource_ucg8h"]
 resource_name = "Idle breath"
@@ -19,10 +22,52 @@ script = ExtResource("3_wnc3p")
 resource_name = "Body lean"
 script = ExtResource("4_e34s8")
 
+[sub_resource type="Resource" id="Resource_x6csp"]
+resource_name = "Falling"
+script = ExtResource("5_e34s8")
+bone_rotations = Dictionary[StringName, float]({
+&"forearm_back": -20.0,
+&"forearm_front": -25.0,
+&"head": 6.0,
+&"spine": -3.0,
+&"upper_arm_back": 60.0,
+&"upper_arm_front": -70.0
+})
+foot_offsets = Dictionary[StringName, Vector2]({
+&"foot_back": Vector2(-5, -2),
+&"foot_front": Vector2(4, -6)
+})
+
+[sub_resource type="Resource" id="Resource_nkwgd"]
+resource_name = "Rising"
+script = ExtResource("5_e34s8")
+bone_rotations = Dictionary[StringName, float]({
+&"forearm_back": -30.0,
+&"forearm_front": -20.0,
+&"head": -8.0,
+&"spine": 4.0,
+&"upper_arm_back": -60.0,
+&"upper_arm_front": -150.0
+})
+foot_offsets = Dictionary[StringName, Vector2]({
+&"foot_back": Vector2(-3, -3),
+&"foot_front": Vector2(5, -14)
+})
+
+[sub_resource type="Resource" id="Resource_hgjip"]
+resource_name = "Air pose"
+script = ExtResource("6_4u3ih")
+rise_pose = SubResource("Resource_nkwgd")
+fall_pose = SubResource("Resource_x6csp")
+
+[sub_resource type="Resource" id="Resource_xtvwv"]
+resource_name = "Squash and stretch"
+script = ExtResource("7_8oehb")
+
 [sub_resource type="Resource" id="Resource_7slrn"]
 resource_name = "Leg IK"
 script = ExtResource("5_4u3ih")
 
 [resource]
 script = ExtResource("6_8oehb")
-layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_7slrn")])
+layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_hgjip"), SubResource("Resource_xtvwv"), SubResource("Resource_7slrn")])

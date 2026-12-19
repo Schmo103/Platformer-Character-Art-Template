@@ -29,6 +29,11 @@ func configure(frequency: float, damping: float, response: float) -> void:
 	_k3 = response * damping / omega
 
 
+## Jumps straight to [param new_value] and keeps the current speed. Use it for impacts.
+func push_to(new_value: float) -> void:
+	value = new_value
+
+
 ## Moves toward [param target] over [param delta] seconds and returns the new value.
 func update(delta: float, target: float) -> float:
 	if delta <= 0.0:

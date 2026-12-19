@@ -22,10 +22,14 @@ var rig_velocity: Vector2 = Vector2.ZERO
 var move_amount: float = 0.0
 ## Smoothed 0 to 1: 0 at walk speed or slower, 1 at run speed or faster.
 var run_amount: float = 0.0
+## Smoothed 0 to 1: 0 on the ground, 1 in the air.
+var air_amount: float = 0.0
 ## Transform from rig space to world space.
 var rig_to_world: Transform2D = Transform2D.IDENTITY
 ## World physics, or null when raycasts are not allowed (for example in the editor).
 var space: PhysicsDirectSpaceState2D
+
+var _rig_scale: float = 1.0
 
 
 ## Updates the derived values from [member input]. [param rig_scale] is the character's
@@ -34,6 +38,7 @@ func update(
 	motion_set: MotionSet, new_delta: float, rig_scale: float, new_rig_to_world: Transform2D
 ) -> void:
 	delta = new_delta
+	_rig_scale = rig_scale
 	rig_to_world = new_rig_to_world
 	if absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
 		facing = 1 if input.velocity.x > 0.0 else -1
@@ -45,6 +50,13 @@ func update(
 	var blend: float = 1.0 - exp(-motion_set.speed_smoothing * delta)
 	move_amount = lerpf(move_amount, target_move, blend)
 	run_amount = lerpf(run_amount, target_run, blend)
+	var air_blend: float = 1.0 - exp(-motion_set.air_smoothing * delta)
+	air_amount = lerpf(air_amount, 0.0 if input.on_floor else 1.0, air_blend)
+
+
+## Returns [param world_speed] converted to character pixels per second.
+func to_rig_speed(world_speed: float) -> float:
+	return world_speed / maxf(_rig_scale, 0.001)
 
 
 ## Returns the distance travelled along the ground this frame, in character pixels.
