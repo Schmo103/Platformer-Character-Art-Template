@@ -1,0 +1,31 @@
+class_name MotionInput
+extends RefCounted
+## What the character's body is doing this frame. Motion layers read it to decide how to move.
+##
+## Fill it from a [CharacterBody2D] with [method read_body], or set the fields yourself
+## (the designer's puppet mode does that).
+
+## Velocity in world pixels per second.
+var velocity: Vector2 = Vector2.ZERO
+## True while standing on the floor.
+var on_floor: bool = true
+## True while touching a wall.
+var on_wall: bool = false
+## Floor normal while on the floor, in world space.
+var floor_normal: Vector2 = Vector2.UP
+## True only on the frame the body touched the floor.
+var just_landed: bool = false
+## True only on the frame the body left the floor.
+var just_left_floor: bool = false
+
+
+## Copies the state of [param body]. Call once per physics frame, after
+## [method CharacterBody2D.move_and_slide].
+func read_body(body: CharacterBody2D) -> void:
+	var was_on_floor: bool = on_floor
+	velocity = body.get_real_velocity()
+	on_floor = body.is_on_floor()
+	on_wall = body.is_on_wall()
+	floor_normal = body.get_floor_normal() if on_floor else Vector2.UP
+	just_landed = on_floor and not was_on_floor
+	just_left_floor = was_on_floor and not on_floor

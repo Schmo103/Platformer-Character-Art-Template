@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CharacterDefinition" format=3]
 
 [ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid_palette.tres" id="1_0sfoa"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid_motion.tres" id="1_ooetn"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="2_ooetn"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_ji1om"]
 [ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="4_2knl6"]
@@ -242,3 +243,4 @@ display_name = "Humanoid"
 rig = SubResource("Resource_55rma")
 parts = Array[ExtResource("2_ooetn")]([SubResource("Resource_tonhn"), SubResource("Resource_258fh"), SubResource("Resource_amsue"), SubResource("Resource_jteo2"), SubResource("Resource_ax7vt"), SubResource("Resource_jtrjk"), SubResource("Resource_k1pds"), SubResource("Resource_pf3k4"), SubResource("Resource_dore6"), SubResource("Resource_k5sm5"), SubResource("Resource_knbqn"), SubResource("Resource_ipudq"), SubResource("Resource_kb3r6"), SubResource("Resource_rrppt")])
 palette = ExtResource("1_0sfoa")
+motion_set = ExtResource("1_ooetn")

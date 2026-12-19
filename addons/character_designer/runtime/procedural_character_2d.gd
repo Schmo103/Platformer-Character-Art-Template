@@ -3,8 +3,12 @@ class_name ProceduralCharacter2D
 extends Node2D
 ## Plays a [CharacterDefinition] in a scene.
 ##
-## Builds one [Node2D] per bone and draws every part on its bone. The built nodes are
-## internal: they are not saved into your scene and are rebuilt whenever the definition changes.
+## Builds one [Node2D] per bone, draws every part on its bone and animates the bones with
+## the definition's [MotionSet]. The built nodes are internal: they are not saved into your
+## scene and are rebuilt whenever the definition changes.
+##
+## Make it a child of a [CharacterBody2D] and it follows that body automatically. Without
+## a body, set the fields of [member motion] yourself each frame.
 
 ## Emitted after the bones and parts have been rebuilt.
 signal rebuilt
@@ -19,13 +23,55 @@ signal rebuilt
 			definition.changed.connect(_queue_rebuild)
 		_queue_rebuild()
 
+## Body to follow. Left empty, the parent is used if it is a [CharacterBody2D].
+@export var body: CharacterBody2D
+
+## Animate in the editor too, so changes can be judged while editing.
+@export var animate_in_editor: bool = true
+
+## What the character is doing. Filled from [member body] every physics frame when there is one.
+var motion: MotionInput:
+	get:
+		return _context.input
+
 var _rig_root: Node2D
 var _bones: Dictionary[StringName, Node2D] = {}
+var _layer_states: Dictionary[MotionLayer, RefCounted] = {}
+var _context: MotionContext = MotionContext.new()
+var _pose: Pose = Pose.new()
 var _rebuild_queued: bool = false
 
 
 func _ready() -> void:
+	if body == null and get_parent() is CharacterBody2D:
+		body = get_parent() as CharacterBody2D
 	_rebuild()
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint() and not animate_in_editor:
+		return
+	if body != null and not Engine.is_editor_hint():
+		_context.input.read_body(body)
+	animate(delta)
+
+
+## Runs every motion layer for [param delta] seconds and moves the bones.
+## Called automatically each physics frame.
+func animate(delta: float) -> void:
+	if _rig_root == null or definition.motion_set == null:
+		return
+	var rig_scale: float = absf(global_scale.x)
+	_context.space = null if Engine.is_editor_hint() else get_world_2d().direct_space_state
+	_context.update(definition.motion_set, delta, rig_scale, _rig_root.global_transform)
+	_rig_root.scale.x = absf(_rig_root.scale.x) * _context.facing
+	_context.rig_to_world = _rig_root.global_transform
+
+	_pose.reset()
+	for layer: MotionLayer in definition.motion_set.layers:
+		if layer != null and layer.enabled:
+			layer.apply(_pose, _context, _get_layer_state(layer))
+	_apply_pose()
 
 
 ## Returns the node for the bone called [param bone_name], or null.
@@ -36,6 +82,24 @@ func get_bone(bone_name: StringName) -> Node2D:
 ## Returns the names of all built bones, parents first.
 func get_bone_names() -> Array[StringName]:
 	return _bones.keys()
+
+
+## Returns 1 when facing right and -1 when facing left.
+func get_facing() -> int:
+	return _context.facing
+
+
+func _get_layer_state(layer: MotionLayer) -> RefCounted:
+	if not _layer_states.has(layer):
+		_layer_states[layer] = layer.create_state()
+	return _layer_states[layer]
+
+
+func _apply_pose() -> void:
+	for bone: BoneDefinition in _context.bones_parent_first:
+		var node: Node2D = _bones[bone.name]
+		node.rotation = bone.rest_rotation + _pose.get_rotation(bone.name)
+		node.position = bone.rest_position + _pose.get_offset(bone.name)
 
 
 func _queue_rebuild() -> void:
@@ -58,21 +122,24 @@ func _rebuild() -> void:
 	_rig_root = Node2D.new()
 	_rig_root.name = "Rig"
 	add_child(_rig_root, false, Node.INTERNAL_MODE_BACK)
-	_build_bones(definition.rig)
+	_context.rig = definition.rig
+	_context.bones_parent_first = definition.rig.bones_parent_first()
+	_build_bones()
 	_build_parts(definition.parts, definition.palette)
 	rebuilt.emit()
 
 
 func _clear() -> void:
 	_bones.clear()
+	_layer_states.clear()
 	if is_instance_valid(_rig_root):
 		remove_child(_rig_root)
 		_rig_root.queue_free()
 	_rig_root = null
 
 
-func _build_bones(rig: RigDefinition) -> void:
-	for bone: BoneDefinition in rig.bones_parent_first():
+func _build_bones() -> void:
+	for bone: BoneDefinition in _context.bones_parent_first:
 		var node: Node2D = Node2D.new()
 		node.name = bone.name
 		node.position = bone.rest_position

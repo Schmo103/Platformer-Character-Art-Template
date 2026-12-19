@@ -1,0 +1,36 @@
+@tool
+class_name MotionSet
+extends Resource
+## All the procedural animation for a character: shared speeds plus an ordered stack of
+## [MotionLayer]s. Save it as its own file to reuse one movement style on many characters.
+
+## Speed, in character pixels per second, at which the walk is fully on.
+@export_range(1.0, 1000.0, 1.0, "suffix:px/s") var walk_speed: float = 100.0:
+	set(value):
+		walk_speed = value
+		emit_changed()
+
+## Speed, in character pixels per second, at which the run is fully on.
+@export_range(1.0, 2000.0, 1.0, "suffix:px/s") var run_speed: float = 220.0:
+	set(value):
+		run_speed = value
+		emit_changed()
+
+## Horizontal speed, in character pixels per second, needed before the character turns around.
+@export_range(0.0, 100.0, 0.5, "suffix:px/s") var turn_threshold: float = 5.0:
+	set(value):
+		turn_threshold = value
+		emit_changed()
+
+## How quickly walk and run blend in and out. Higher is snappier.
+@export_range(0.5, 30.0, 0.1) var speed_smoothing: float = 8.0:
+	set(value):
+		speed_smoothing = value
+		emit_changed()
+
+## The behaviors, applied top to bottom. Put IK layers after the layers that set targets.
+@export var layers: Array[MotionLayer] = []:
+	set(value):
+		ChangeRelay.relink(self, layers, value)
+		layers = value
+		emit_changed()

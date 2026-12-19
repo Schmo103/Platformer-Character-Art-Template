@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MotionSet" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="1_6b64r"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/idle_breath_layer.gd" id="2_02jtl"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/gait_cycle_layer.gd" id="3_wnc3p"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/body_lean_layer.gd" id="4_e34s8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/leg_ik_layer.gd" id="5_4u3ih"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_set.gd" id="6_8oehb"]
+
+[sub_resource type="Resource" id="Resource_ucg8h"]
+resource_name = "Idle breath"
+script = ExtResource("2_02jtl")
+
+[sub_resource type="Resource" id="Resource_sxmrr"]
+resource_name = "Gait cycle"
+script = ExtResource("3_wnc3p")
+
+[sub_resource type="Resource" id="Resource_tmoe8"]
+resource_name = "Body lean"
+script = ExtResource("4_e34s8")
+
+[sub_resource type="Resource" id="Resource_7slrn"]
+resource_name = "Leg IK"
+script = ExtResource("5_4u3ih")
+
+[resource]
+script = ExtResource("6_8oehb")
+layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_7slrn")])

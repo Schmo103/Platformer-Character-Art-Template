@@ -12,10 +12,20 @@ Open `project.godot` in the Godot project manager. The **Character** tab at the 
   - `editor/`: the Character Designer tab. Only loaded inside the Godot editor.
   - `presets/`: starter characters and motion sets.
   - `tests/`: unit tests for the animation math.
-- `demo/`: a test level for trying characters out. It runs when you press Play.
+- `addons/gut/`: the GUT unit test addon (third party, unchanged).
+- `demo/`: a test level with slopes. Press Play, then use the arrow keys or A/D to move, Shift to run and Space to jump.
+
+## Using a character in your game
+
+1. Add a `ProceduralCharacter2D` node as a child of your `CharacterBody2D`.
+2. Set its `definition` to a character, such as `presets/humanoid/humanoid.tres`.
+3. Make sure the feet sit at the body's bottom edge. The character reads the body's velocity and floor state on its own.
+
+Animation comes from the character's `MotionSet`: a list of layers (idle breath, gait cycle, body lean, leg IK) run top to bottom each frame. Every setting is in the Inspector with a description.
 
 ## Code rules
 
 - Everything is typed GDScript. Data lives in Godot Resources, never JSON.
 - Data and runtime classes use `class_name`. Editor scripts are attached to their scenes and register no global names.
-- `gdlint` and `gdformat --check` run on every push (see `.github/workflows/lint.yml`).
+- `gdlint`, `gdformat --check` and the GUT tests run on every push (see `.github/workflows/checks.yml`).
+- Run the tests locally from the GUT panel at the bottom of the editor, with `res://addons/character_designer/tests` as the test folder.
