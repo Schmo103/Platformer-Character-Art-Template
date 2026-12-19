@@ -34,7 +34,7 @@ class State:
 		squash_speed = value
 		emit_changed()
 ## How far the hips dip at the largest squash, in character pixels.
-@export_range(0.0, 30.0, 0.5, "suffix:px") var landing_dip: float = 8.0:
+@export_range(0.0, 30.0, 0.5, "suffix:px") var landing_dip: float = 5.0:
 	set(value):
 		landing_dip = value
 		emit_changed()

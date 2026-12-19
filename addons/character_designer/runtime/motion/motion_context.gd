@@ -54,6 +54,11 @@ func update(
 	air_amount = lerpf(air_amount, 0.0 if input.on_floor else 1.0, air_blend)
 
 
+## Returns [param rig_length] in character pixels converted to world pixels.
+func to_world_length(rig_length: float) -> float:
+	return rig_length * _rig_scale
+
+
 ## Returns [param world_speed] converted to character pixels per second.
 func to_rig_speed(world_speed: float) -> float:
 	return world_speed / maxf(_rig_scale, 0.001)

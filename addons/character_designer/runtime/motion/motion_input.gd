@@ -17,6 +17,10 @@ var floor_normal: Vector2 = Vector2.UP
 var just_landed: bool = false
 ## True only on the frame the body left the floor.
 var just_left_floor: bool = false
+## Point to look at, in world space. Only used while [member has_look_target] is true.
+var look_target: Vector2 = Vector2.ZERO
+## Set to true to make the character look at [member look_target].
+var has_look_target: bool = false
 ## Downward speed, in world pixels per second, just before the last landing.
 var impact_speed: float = 0.0
 

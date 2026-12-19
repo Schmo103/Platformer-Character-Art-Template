@@ -101,6 +101,7 @@ func _apply_pose() -> void:
 		var node: Node2D = _bones[bone.name]
 		node.rotation = bone.rest_rotation + _pose.get_rotation(bone.name)
 		node.position = bone.rest_position + _pose.get_offset(bone.name)
+		node.scale = _pose.get_scale(bone.name)
 
 
 func _queue_rebuild() -> void:

@@ -21,6 +21,7 @@ class FootTarget:
 
 var rotations: Dictionary[StringName, float] = {}
 var offsets: Dictionary[StringName, Vector2] = {}
+var scales: Dictionary[StringName, Vector2] = {}
 var foot_targets: Dictionary[StringName, FootTarget] = {}
 ## Scale of the whole body around the feet, for squash and stretch. Layers multiply into it.
 var body_scale: Vector2 = Vector2.ONE
@@ -30,6 +31,7 @@ var body_scale: Vector2 = Vector2.ONE
 func reset() -> void:
 	rotations.clear()
 	offsets.clear()
+	scales.clear()
 	foot_targets.clear()
 	body_scale = Vector2.ONE
 
@@ -40,6 +42,15 @@ func add_rotation(bone: StringName, amount: float) -> void:
 
 func add_offset(bone: StringName, amount: Vector2) -> void:
 	offsets[bone] = offsets.get(bone, Vector2.ZERO) + amount
+
+
+## Multiplies the bone's scale. Child bones and parts are scaled with it.
+func multiply_scale(bone: StringName, amount: Vector2) -> void:
+	scales[bone] = scales.get(bone, Vector2.ONE) * amount
+
+
+func get_scale(bone: StringName) -> Vector2:
+	return scales.get(bone, Vector2.ONE)
 
 
 func get_rotation(bone: StringName) -> float:

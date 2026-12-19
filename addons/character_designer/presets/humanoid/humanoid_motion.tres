@@ -9,6 +9,10 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/air_pose_layer.gd" id="6_4u3ih"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_set.gd" id="6_8oehb"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/squash_stretch_layer.gd" id="7_8oehb"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/look_at_layer.gd" id="9_sxmrr"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/spring_bones_layer.gd" id="10_tmoe8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/chain_physics_layer.gd" id="11_7slrn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/blink_layer.gd" id="12_x6csp"]
 
 [sub_resource type="Resource" id="Resource_ucg8h"]
 resource_name = "Idle breath"
@@ -68,6 +72,24 @@ script = ExtResource("7_8oehb")
 resource_name = "Leg IK"
 script = ExtResource("5_4u3ih")
 
+[sub_resource type="Resource" id="Resource_xax18"]
+resource_name = "Look at"
+script = ExtResource("9_sxmrr")
+
+[sub_resource type="Resource" id="Resource_nd3iv"]
+resource_name = "Spring bones"
+script = ExtResource("10_tmoe8")
+bones = Array[StringName]([&"hair_tuft"])
+
+[sub_resource type="Resource" id="Resource_id04o"]
+resource_name = "Scarf"
+script = ExtResource("11_7slrn")
+chain = Array[StringName]([&"scarf_1", &"scarf_2", &"scarf_3", &"scarf_4"])
+
+[sub_resource type="Resource" id="Resource_qq816"]
+resource_name = "Blink"
+script = ExtResource("12_x6csp")
+
 [resource]
 script = ExtResource("6_8oehb")
-layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_hgjip"), SubResource("Resource_xtvwv"), SubResource("Resource_7slrn")])
+layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_hgjip"), SubResource("Resource_xtvwv"), SubResource("Resource_7slrn"), SubResource("Resource_xax18"), SubResource("Resource_nd3iv"), SubResource("Resource_id04o"), SubResource("Resource_qq816")])
