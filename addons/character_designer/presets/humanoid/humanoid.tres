@@ -1,0 +1,244 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid_palette.tres" id="1_0sfoa"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="2_ooetn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_ji1om"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="4_2knl6"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/rig_definition.gd" id="5_lxday"]
+[ext_resource type="Script" path="res://addons/character_designer/data/character_definition.gd" id="6_hvsvu"]
+
+[sub_resource type="Resource" id="Resource_tonhn"]
+resource_name = "upper_arm_back shirt_shade"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -3, -4, 0, -3.5, 14, 0, 17, 3.5, 14, 4, 0)
+color_slot = &"shirt_shade"
+bone_name = &"upper_arm_back"
+z_index = -2
+
+[sub_resource type="Resource" id="Resource_258fh"]
+resource_name = "forearm_back skin_shade"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -2.5, -3, 0, -3.5, 13, 0, 16, 3.5, 13, 3, 0)
+color_slot = &"skin_shade"
+bone_name = &"forearm_back"
+z_index = -3
+
+[sub_resource type="Resource" id="Resource_amsue"]
+resource_name = "thigh_back pants_shade"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -4.5, -5.5, 0, -4.5, 21, 0, 24.5, 4.5, 21, 5.5, 0)
+color_slot = &"pants_shade"
+bone_name = &"thigh_back"
+z_index = -3
+
+[sub_resource type="Resource" id="Resource_jteo2"]
+resource_name = "shin_back pants_shade"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -3.5, -4.5, 0, -4, 19, 0, 22, 4, 19, 4.5, 0)
+color_slot = &"pants_shade"
+bone_name = &"shin_back"
+z_index = -3
+
+[sub_resource type="Resource" id="Resource_ax7vt"]
+resource_name = "foot_back shoes"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(-4, -3, 4, -4, 10, -1, 10, 4, -4, 4)
+smoothing = 3
+color_slot = &"shoes"
+bone_name = &"foot_back"
+z_index = -2
+
+[sub_resource type="Resource" id="Resource_jtrjk"]
+resource_name = "upper_arm_front shirt"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -3, -4, 0, -3.5, 14, 0, 17, 3.5, 14, 4, 0)
+color_slot = &"shirt"
+bone_name = &"upper_arm_front"
+z_index = 3
+
+[sub_resource type="Resource" id="Resource_k1pds"]
+resource_name = "forearm_front skin"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -2.5, -3, 0, -3.5, 13, 0, 16, 3.5, 13, 3, 0)
+color_slot = &"skin"
+bone_name = &"forearm_front"
+z_index = 4
+
+[sub_resource type="Resource" id="Resource_pf3k4"]
+resource_name = "thigh_front pants"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -4.5, -5.5, 0, -4.5, 21, 0, 24.5, 4.5, 21, 5.5, 0)
+color_slot = &"pants"
+bone_name = &"thigh_front"
+z_index = 1
+
+[sub_resource type="Resource" id="Resource_dore6"]
+resource_name = "shin_front pants"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(0, -3.5, -4.5, 0, -4, 19, 0, 22, 4, 19, 4.5, 0)
+color_slot = &"pants"
+bone_name = &"shin_front"
+z_index = 1
+
+[sub_resource type="Resource" id="Resource_k5sm5"]
+resource_name = "foot_front shoes"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(-4, -3, 4, -4, 10, -1, 10, 4, -4, 4)
+smoothing = 3
+color_slot = &"shoes"
+bone_name = &"foot_front"
+z_index = 2
+
+[sub_resource type="Resource" id="Resource_knbqn"]
+resource_name = "spine shirt"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(-9, 4, 9, 4, 10, -10, 7, -24, -7, -24, -10, -10)
+color_slot = &"shirt"
+bone_name = &"spine"
+
+[sub_resource type="Resource" id="Resource_ipudq"]
+resource_name = "head skin"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(13, -13, 9, -4, 1, 0, -7, -4, -11, -13, -7, -22, 1, -26, 9, -22)
+color_slot = &"skin"
+bone_name = &"head"
+z_index = 4
+
+[sub_resource type="Resource" id="Resource_kb3r6"]
+resource_name = "head hair"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(-12, -10, -11, -22, 0, -28, 11, -24, 13, -18, 4, -20, -4, -16)
+color_slot = &"hair"
+bone_name = &"head"
+z_index = 5
+
+[sub_resource type="Resource" id="Resource_rrppt"]
+resource_name = "head eye"
+script = ExtResource("3_ji1om")
+points = PackedVector2Array(10, -13, 9, -10, 7, -10, 6, -13, 7, -16, 9, -16)
+smoothing = 2
+color_slot = &"eye"
+outline_width = 0.0
+bone_name = &"head"
+z_index = 6
+
+[sub_resource type="Resource" id="Resource_a505t"]
+resource_name = "root"
+script = ExtResource("4_2knl6")
+name = &"root"
+tip = Vector2(0, 0)
+
+[sub_resource type="Resource" id="Resource_t8o8a"]
+resource_name = "hips"
+script = ExtResource("4_2knl6")
+name = &"hips"
+parent_name = &"root"
+rest_position = Vector2(0, -44)
+tip = Vector2(0, 0)
+
+[sub_resource type="Resource" id="Resource_fntcc"]
+resource_name = "spine"
+script = ExtResource("4_2knl6")
+name = &"spine"
+parent_name = &"hips"
+rest_position = Vector2(0, -2)
+tip = Vector2(0, -22)
+
+[sub_resource type="Resource" id="Resource_peyp0"]
+resource_name = "head"
+script = ExtResource("4_2knl6")
+name = &"head"
+parent_name = &"spine"
+rest_position = Vector2(1, -22)
+tip = Vector2(0, -26)
+
+[sub_resource type="Resource" id="Resource_lo7xq"]
+resource_name = "thigh_back"
+script = ExtResource("4_2knl6")
+name = &"thigh_back"
+parent_name = &"hips"
+rest_position = Vector2(-3, 0)
+tip = Vector2(0, 21)
+
+[sub_resource type="Resource" id="Resource_wp3vx"]
+resource_name = "shin_back"
+script = ExtResource("4_2knl6")
+name = &"shin_back"
+parent_name = &"thigh_back"
+rest_position = Vector2(0, 21)
+tip = Vector2(0, 20)
+
+[sub_resource type="Resource" id="Resource_a41f7"]
+resource_name = "foot_back"
+script = ExtResource("4_2knl6")
+name = &"foot_back"
+parent_name = &"shin_back"
+rest_position = Vector2(0, 20)
+tip = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_uebbl"]
+resource_name = "thigh_front"
+script = ExtResource("4_2knl6")
+name = &"thigh_front"
+parent_name = &"hips"
+rest_position = Vector2(3, 0)
+tip = Vector2(0, 21)
+
+[sub_resource type="Resource" id="Resource_3hs5v"]
+resource_name = "shin_front"
+script = ExtResource("4_2knl6")
+name = &"shin_front"
+parent_name = &"thigh_front"
+rest_position = Vector2(0, 21)
+tip = Vector2(0, 20)
+
+[sub_resource type="Resource" id="Resource_o1ewf"]
+resource_name = "foot_front"
+script = ExtResource("4_2knl6")
+name = &"foot_front"
+parent_name = &"shin_front"
+rest_position = Vector2(0, 20)
+tip = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_pivt7"]
+resource_name = "upper_arm_back"
+script = ExtResource("4_2knl6")
+name = &"upper_arm_back"
+parent_name = &"spine"
+rest_position = Vector2(-2, -18)
+tip = Vector2(0, 14)
+
+[sub_resource type="Resource" id="Resource_6sixn"]
+resource_name = "forearm_back"
+script = ExtResource("4_2knl6")
+name = &"forearm_back"
+parent_name = &"upper_arm_back"
+rest_position = Vector2(0, 14)
+tip = Vector2(0, 14)
+
+[sub_resource type="Resource" id="Resource_ut7vn"]
+resource_name = "upper_arm_front"
+script = ExtResource("4_2knl6")
+name = &"upper_arm_front"
+parent_name = &"spine"
+rest_position = Vector2(2, -18)
+tip = Vector2(0, 14)
+
+[sub_resource type="Resource" id="Resource_16rpa"]
+resource_name = "forearm_front"
+script = ExtResource("4_2knl6")
+name = &"forearm_front"
+parent_name = &"upper_arm_front"
+rest_position = Vector2(0, 14)
+tip = Vector2(0, 14)
+
+[sub_resource type="Resource" id="Resource_55rma"]
+script = ExtResource("5_lxday")
+bones = Array[ExtResource("4_2knl6")]([SubResource("Resource_a505t"), SubResource("Resource_t8o8a"), SubResource("Resource_fntcc"), SubResource("Resource_peyp0"), SubResource("Resource_lo7xq"), SubResource("Resource_wp3vx"), SubResource("Resource_a41f7"), SubResource("Resource_uebbl"), SubResource("Resource_3hs5v"), SubResource("Resource_o1ewf"), SubResource("Resource_pivt7"), SubResource("Resource_6sixn"), SubResource("Resource_ut7vn"), SubResource("Resource_16rpa")])
+
+[resource]
+script = ExtResource("6_hvsvu")
+display_name = "Humanoid"
+rig = SubResource("Resource_55rma")
+parts = Array[ExtResource("2_ooetn")]([SubResource("Resource_tonhn"), SubResource("Resource_258fh"), SubResource("Resource_amsue"), SubResource("Resource_jteo2"), SubResource("Resource_ax7vt"), SubResource("Resource_jtrjk"), SubResource("Resource_k1pds"), SubResource("Resource_pf3k4"), SubResource("Resource_dore6"), SubResource("Resource_k5sm5"), SubResource("Resource_knbqn"), SubResource("Resource_ipudq"), SubResource("Resource_kb3r6"), SubResource("Resource_rrppt")])
+palette = ExtResource("1_0sfoa")
