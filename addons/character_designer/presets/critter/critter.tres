@@ -1,0 +1,226 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Resource" path="res://addons/character_designer/presets/critter/critter_motion.tres" id="1_kxp3k"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/critter/critter_palette.tres" id="2_rxb8x"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_bgusa"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="4_5l21u"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="5_7sa5w"]
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/rig_definition.gd" id="6_0oru1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/character_definition.gd" id="7_g8ep0"]
+
+[sub_resource type="Resource" id="Resource_gywhs"]
+resource_name = "Body"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(13, -8, 10.5, -1, 4, 3.5, -4, 3.5, -10.5, -1, -13, -8, -10.5, -15, -4, -19.5, 4, -19.5, 10.5, -15)
+color_slot = &"body"
+bone_name = &"body"
+
+[sub_resource type="Resource" id="Resource_25gqf"]
+resource_name = "Belly"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(10, -4, 8, 0, 3, 2, -2, 0, -4, -4, -2, -8, 3, -10, 8, -8)
+color_slot = &"belly"
+outline_width = 0.0
+bone_name = &"body"
+z_index = 1
+
+[sub_resource type="Resource" id="Resource_unffh"]
+resource_name = "Eye white"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(4.5, 0, 3, 3.5, 0, 5, -3, 3.5, -4.5, 0, -3, -3.5, 0, -5, 3, -3.5)
+color_slot = &"eye_white"
+bone_name = &"eye"
+z_index = 2
+
+[sub_resource type="Resource" id="Resource_vwj00"]
+resource_name = "Pupil"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(3.5, 0, 2.5, 2.5, 0.5, 2.5, -0.5, 0, 0.5, -2.5, 2.5, -2.5)
+smoothing = 2
+color_slot = &"pupil"
+outline_width = 0.0
+bone_name = &"eye"
+z_index = 3
+
+[sub_resource type="Resource" id="Resource_tmsqi"]
+resource_name = "Antenna base"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-1, 1, -3, -6, -1, -6, 1, 1)
+smoothing = 2
+color_slot = &"body_shade"
+bone_name = &"antenna_1"
+z_index = -1
+
+[sub_resource type="Resource" id="Resource_i7pxv"]
+resource_name = "Antenna tip"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-1, 0, -2, -6, 0, -6, 1, 0)
+smoothing = 2
+color_slot = &"body_shade"
+bone_name = &"antenna_2"
+z_index = -1
+
+[sub_resource type="Resource" id="Resource_q4wrg"]
+resource_name = "Antenna ball"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(1.5, -7, 0.5, -5, -2, -5, -3.5, -7, -2, -9, 0.5, -9)
+color_slot = &"tip"
+bone_name = &"antenna_2"
+
+[sub_resource type="Resource" id="Resource_84cev"]
+resource_name = "Leg back"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-1.5, 0, 1.5, 0, 1.5, 5, -1.5, 5)
+smoothing = 2
+color_slot = &"feet_shade"
+outline_width = 1.0
+bone_name = &"thigh_back"
+z_index = -2
+
+[sub_resource type="Resource" id="Resource_aaqk0"]
+resource_name = "Shin back"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-1.5, 0, 1.5, 0, 1.5, 5, -1.5, 5)
+smoothing = 2
+color_slot = &"feet_shade"
+outline_width = 1.0
+bone_name = &"shin_back"
+z_index = -2
+
+[sub_resource type="Resource" id="Resource_vydl6"]
+resource_name = "Foot back"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-2.5, -2, 4, -2, 6, 1, -2.5, 1.5)
+smoothing = 3
+color_slot = &"feet_shade"
+outline_width = 1.0
+bone_name = &"foot_back"
+z_index = -2
+
+[sub_resource type="Resource" id="Resource_6d12t"]
+resource_name = "Leg front"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-1.5, 0, 1.5, 0, 1.5, 5, -1.5, 5)
+smoothing = 2
+color_slot = &"feet"
+outline_width = 1.0
+bone_name = &"thigh_front"
+z_index = 2
+
+[sub_resource type="Resource" id="Resource_18rxn"]
+resource_name = "Shin front"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-1.5, 0, 1.5, 0, 1.5, 5, -1.5, 5)
+smoothing = 2
+color_slot = &"feet"
+outline_width = 1.0
+bone_name = &"shin_front"
+z_index = 2
+
+[sub_resource type="Resource" id="Resource_pbm0j"]
+resource_name = "Foot front"
+script = ExtResource("4_5l21u")
+points = PackedVector2Array(-2.5, -2, 4, -2, 6, 1, -2.5, 1.5)
+smoothing = 3
+color_slot = &"feet"
+outline_width = 1.0
+bone_name = &"foot_front"
+z_index = 2
+
+[sub_resource type="Resource" id="Resource_1xuwc"]
+resource_name = "root"
+script = ExtResource("5_7sa5w")
+name = &"root"
+tip = Vector2(0, 0)
+
+[sub_resource type="Resource" id="Resource_ill7r"]
+resource_name = "body"
+script = ExtResource("5_7sa5w")
+name = &"body"
+parent_name = &"root"
+rest_position = Vector2(0, -12)
+tip = Vector2(0, -14)
+
+[sub_resource type="Resource" id="Resource_vr8km"]
+resource_name = "eye"
+script = ExtResource("5_7sa5w")
+name = &"eye"
+parent_name = &"body"
+rest_position = Vector2(5, -9)
+tip = Vector2(0, -3)
+
+[sub_resource type="Resource" id="Resource_kpvmf"]
+resource_name = "antenna_1"
+script = ExtResource("5_7sa5w")
+name = &"antenna_1"
+parent_name = &"body"
+rest_position = Vector2(1, -19)
+tip = Vector2(-2, -6)
+
+[sub_resource type="Resource" id="Resource_78bm2"]
+resource_name = "antenna_2"
+script = ExtResource("5_7sa5w")
+name = &"antenna_2"
+parent_name = &"antenna_1"
+rest_position = Vector2(-2, -6)
+tip = Vector2(-1, -6)
+
+[sub_resource type="Resource" id="Resource_r50xy"]
+resource_name = "thigh_back"
+script = ExtResource("5_7sa5w")
+name = &"thigh_back"
+parent_name = &"body"
+rest_position = Vector2(-4, 0)
+tip = Vector2(0, 5)
+
+[sub_resource type="Resource" id="Resource_kviac"]
+resource_name = "shin_back"
+script = ExtResource("5_7sa5w")
+name = &"shin_back"
+parent_name = &"thigh_back"
+rest_position = Vector2(0, 5)
+tip = Vector2(0, 5)
+
+[sub_resource type="Resource" id="Resource_766t3"]
+resource_name = "foot_back"
+script = ExtResource("5_7sa5w")
+name = &"foot_back"
+parent_name = &"shin_back"
+rest_position = Vector2(0, 5)
+tip = Vector2(4, 0)
+
+[sub_resource type="Resource" id="Resource_ec2ks"]
+resource_name = "thigh_front"
+script = ExtResource("5_7sa5w")
+name = &"thigh_front"
+parent_name = &"body"
+rest_position = Vector2(4, 0)
+tip = Vector2(0, 5)
+
+[sub_resource type="Resource" id="Resource_fx823"]
+resource_name = "shin_front"
+script = ExtResource("5_7sa5w")
+name = &"shin_front"
+parent_name = &"thigh_front"
+rest_position = Vector2(0, 5)
+tip = Vector2(0, 5)
+
+[sub_resource type="Resource" id="Resource_h11dv"]
+resource_name = "foot_front"
+script = ExtResource("5_7sa5w")
+name = &"foot_front"
+parent_name = &"shin_front"
+rest_position = Vector2(0, 5)
+tip = Vector2(4, 0)
+
+[sub_resource type="Resource" id="Resource_r1nf6"]
+script = ExtResource("6_0oru1")
+bones = Array[ExtResource("5_7sa5w")]([SubResource("Resource_1xuwc"), SubResource("Resource_ill7r"), SubResource("Resource_vr8km"), SubResource("Resource_kpvmf"), SubResource("Resource_78bm2"), SubResource("Resource_r50xy"), SubResource("Resource_kviac"), SubResource("Resource_766t3"), SubResource("Resource_ec2ks"), SubResource("Resource_fx823"), SubResource("Resource_h11dv")])
+
+[resource]
+script = ExtResource("7_g8ep0")
+display_name = "Critter"
+rig = SubResource("Resource_r1nf6")
+parts = Array[ExtResource("3_bgusa")]([SubResource("Resource_gywhs"), SubResource("Resource_25gqf"), SubResource("Resource_unffh"), SubResource("Resource_vwj00"), SubResource("Resource_tmsqi"), SubResource("Resource_i7pxv"), SubResource("Resource_q4wrg"), SubResource("Resource_84cev"), SubResource("Resource_aaqk0"), SubResource("Resource_vydl6"), SubResource("Resource_6d12t"), SubResource("Resource_18rxn"), SubResource("Resource_pbm0j")])
+palette = ExtResource("2_rxb8x")
+motion_set = ExtResource("1_kxp3k")

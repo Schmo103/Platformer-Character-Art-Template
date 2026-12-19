@@ -96,6 +96,20 @@ func get_facing() -> int:
 	return _context.facing
 
 
+## Puts every bone back in its rest pose, facing right. The designer uses it while editing.
+func show_rest_pose() -> void:
+	if _rig_root == null:
+		return
+	_pose.reset()
+	_rig_root.scale = Vector2.ONE
+	_apply_pose()
+
+
+## Returns the node that holds the bones. Its transform maps rig space to the scene.
+func get_rig_root() -> Node2D:
+	return _rig_root
+
+
 ## Returns the current pose: the changes applied on top of the rest pose this frame.
 func get_pose() -> Pose:
 	return _pose

@@ -20,6 +20,8 @@ Open `project.godot` in the Godot project manager. The **Character** tab at the 
 - **New from preset** starts a copy of a starter character. **Open** loads a saved one. **Save** writes `.tres` files.
 - **Rig and parts** (left): click a bone, part, the palette or the rig to edit it in Godot's Inspector.
 - **Preview** (center): scroll to zoom, right-drag to pan. *Puppet* mode plays one state (idle, walk, run, jump, fall) at a chosen speed. *Playground* mode lets you drive the character over slopes and steps: click the preview, then arrows to move, Shift to run, Space to jump.
+- **Edit** (under the preview): holds the rest pose so you can drag bone pivots (circles) and tips (squares). Select a shape in the tree to drag its points; Ctrl+click adds a point, Shift+click removes one. Every drag can be undone.
+- **Colors** (bottom left): click a swatch to change a palette color, or type a name and press Add for a new color slot.
 - **Motion layers** (right): tick to turn a layer on or off, select it to tune it, and add, remove or reorder layers. These changes can be undone.
 
 ## Using a character in your game
@@ -27,6 +29,8 @@ Open `project.godot` in the Godot project manager. The **Character** tab at the 
 1. Add a `ProceduralCharacter2D` node as a child of your `CharacterBody2D`.
 2. Set its `definition` to a character, such as `presets/humanoid/humanoid.tres`.
 3. Make sure the feet sit at the body's bottom edge. The character reads the body's velocity and floor state on its own.
+
+Starter presets: `presets/humanoid/` (a person with a scarf) and `presets/critter/` (a round creature with springy antennae).
 
 Animation comes from the character's `MotionSet`: a list of layers (idle breath, gait cycle, body lean, leg IK) run top to bottom each frame. Every setting is in the Inspector with a description.
 

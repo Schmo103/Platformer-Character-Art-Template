@@ -22,10 +22,12 @@ var _face_left: CheckBox
 var _pause: Button
 var _step: Button
 var _bones: CheckBox
+var _edit: CheckBox
 var _hint: Label
 
 
 func _ready() -> void:
+	_edit = _add_check("Edit", false, _on_edit_toggled)
 	_mode = _add_options(["Puppet", "Playground"], _on_mode_selected)
 	_state = _add_options(["Idle", "Walk", "Run", "Jump", "Fall"], _on_state_selected)
 	_add_label("Speed")
@@ -83,15 +85,26 @@ func _sync() -> void:
 	if preview == null or _mode == null:
 		return
 	var playground: bool = preview.mode == PreviewPanel.Mode.PLAYGROUND
-	_state.disabled = playground
+	_mode.disabled = preview.edit_mode
+	_state.disabled = playground or preview.edit_mode
 	_speed.editable = not playground
 	_face_left.disabled = playground
 	_pause.text = "Play" if preview.paused else "Pause"
 	_step.disabled = not preview.paused
-	if playground:
+	if preview.edit_mode:
+		_hint.text = (
+			"Drag circles to move bones, squares to move tips, blue points to reshape."
+			+ " Ctrl+click adds a point, Shift+click removes one"
+		)
+	elif playground:
 		_hint.text = "Click the preview, then arrows to move, Shift to run, Space to jump"
 	else:
 		_hint.text = "Scroll to zoom, right-drag to pan"
+
+
+func _on_edit_toggled(on: bool) -> void:
+	preview.edit_mode = on
+	_sync()
 
 
 func _on_mode_selected(index: int) -> void:

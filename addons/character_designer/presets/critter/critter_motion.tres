@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="MotionSet" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="1_kmi2y"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/idle_breath_layer.gd" id="2_kci58"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/gait_cycle_layer.gd" id="3_vtmwv"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/body_lean_layer.gd" id="4_886tm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/key_pose.gd" id="5_ik51g"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/air_pose_layer.gd" id="6_upfc1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/squash_stretch_layer.gd" id="7_u70ky"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/leg_ik_layer.gd" id="8_0up1s"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/look_at_layer.gd" id="9_wlwlg"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/spring_bones_layer.gd" id="10_mq8ip"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/blink_layer.gd" id="11_5b4xa"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_set.gd" id="12_yjj6j"]
+
+[sub_resource type="Resource" id="Resource_x81rj"]
+resource_name = "Idle breath"
+script = ExtResource("2_kci58")
+chest_bone = &"body"
+head_bone = &"eye"
+chest_rise = 1.0
+
+[sub_resource type="Resource" id="Resource_o8cxw"]
+resource_name = "Gait cycle"
+script = ExtResource("3_vtmwv")
+hips_bone = &"body"
+upper_arms = Array[StringName]([])
+forearms = Array[StringName]([])
+walk_stride = 22.0
+walk_step_height = 3.0
+run_stride = 40.0
+run_step_height = 6.0
+run_crouch = 1.0
+
+[sub_resource type="Resource" id="Resource_n72wu"]
+resource_name = "Body lean"
+script = ExtResource("4_886tm")
+spine_bone = &"body"
+head_bone = &"eye"
+speed_lean = 0.13962634015954636
+head_counter = 0.0
+
+[sub_resource type="Resource" id="Resource_6kdae"]
+resource_name = "Falling"
+script = ExtResource("5_ik51g")
+foot_offsets = Dictionary[StringName, Vector2]({
+&"foot_back": Vector2(-3, -1),
+&"foot_front": Vector2(3, -2)
+})
+
+[sub_resource type="Resource" id="Resource_1alip"]
+resource_name = "Rising"
+script = ExtResource("5_ik51g")
+foot_offsets = Dictionary[StringName, Vector2]({
+&"foot_back": Vector2(-2, -3),
+&"foot_front": Vector2(2, -4)
+})
+
+[sub_resource type="Resource" id="Resource_r26ph"]
+resource_name = "Air pose"
+script = ExtResource("6_upfc1")
+rise_pose = SubResource("Resource_1alip")
+fall_pose = SubResource("Resource_6kdae")
+
+[sub_resource type="Resource" id="Resource_dr1nu"]
+resource_name = "Squash and stretch"
+script = ExtResource("7_u70ky")
+max_stretch = 0.16
+max_squash = 0.3
+landing_dip = 3.0
+hips_bone = &"body"
+damping = 0.3
+
+[sub_resource type="Resource" id="Resource_1sgg8"]
+resource_name = "Leg IK"
+script = ExtResource("8_0up1s")
+hips_bone = &"body"
+max_hip_drop = 5.0
+ray_above = 8.0
+ray_below = 8.0
+
+[sub_resource type="Resource" id="Resource_anvv8"]
+resource_name = "Look at"
+script = ExtResource("9_wlwlg")
+head_bone = &"eye"
+spine_bone = &"body"
+spine_share = 0.5
+
+[sub_resource type="Resource" id="Resource_76d5e"]
+resource_name = "Antenna"
+script = ExtResource("10_mq8ip")
+bones = Array[StringName]([&"antenna_1", &"antenna_2"])
+frequency = 2.5
+damping = 0.25
+
+[sub_resource type="Resource" id="Resource_oyyr8"]
+resource_name = "Blink"
+script = ExtResource("11_5b4xa")
+
+[resource]
+script = ExtResource("12_yjj6j")
+walk_speed = 60.0
+run_speed = 140.0
+layers = Array[ExtResource("1_kmi2y")]([SubResource("Resource_x81rj"), SubResource("Resource_o8cxw"), SubResource("Resource_n72wu"), SubResource("Resource_r26ph"), SubResource("Resource_dr1nu"), SubResource("Resource_1sgg8"), SubResource("Resource_anvv8"), SubResource("Resource_76d5e"), SubResource("Resource_oyyr8")])

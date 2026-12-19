@@ -4,6 +4,7 @@ extends SubViewportContainer
 ## a bone overlay, puppet mode and keyboard-driven playground mode.
 ##
 ## Scroll to zoom, drag with the middle or right mouse button to pan.
+## In edit mode the character holds its rest pose and its bones and shapes can be dragged.
 ## In playground mode click the preview, then use the arrow keys, Shift to run and Space to jump.
 
 enum Mode { PUPPET, PLAYGROUND }
@@ -16,6 +17,9 @@ const PlaygroundDriver: GDScript = preload(
 )
 const PlaygroundTerrain: GDScript = preload(
 	"res://addons/character_designer/editor/preview/playground_terrain.gd"
+)
+const EditGizmos: GDScript = preload(
+	"res://addons/character_designer/editor/preview/edit_gizmos.gd"
 )
 const BoneOverlay: GDScript = preload(
 	"res://addons/character_designer/editor/preview/bone_overlay.gd"
@@ -36,7 +40,18 @@ var show_bones: bool = true:
 	set(value):
 		show_bones = value
 		if _overlay != null:
-			_overlay.visible = value
+			_overlay.visible = value and not edit_mode
+## Holds the rest pose and shows handles for dragging bones and shape points.
+var edit_mode: bool = false:
+	set(value):
+		edit_mode = value
+		_apply_mode()
+## Undo history for handle drags.
+var undo_redo: EditorUndoRedoManager:
+	set(value):
+		undo_redo = value
+		if _gizmos != null:
+			_gizmos.undo_redo = value
 ## Drives puppet mode. Set its state, speed and facing from outside.
 var puppet: RefCounted = PuppetDriver.new()
 
@@ -45,6 +60,7 @@ var _camera: Camera2D
 var _terrain: Node2D
 var _character: ProceduralCharacter2D
 var _overlay: Node2D
+var _gizmos: Node2D
 var _playground: RefCounted = PlaygroundDriver.new()
 var _keys: Dictionary[Key, bool] = {}
 var _pan: Vector2 = Vector2(0, -45)
@@ -69,6 +85,11 @@ func _ready() -> void:
 	_overlay.character = _character
 	_overlay.z_index = 100
 	_viewport.add_child(_overlay)
+	_gizmos = EditGizmos.new()
+	_gizmos.character = _character
+	_gizmos.undo_redo = undo_redo
+	_gizmos.z_index = 101
+	_viewport.add_child(_gizmos)
 	_camera = Camera2D.new()
 	_viewport.add_child(_camera)
 	_camera.make_current()
@@ -81,9 +102,10 @@ func set_definition(definition: CharacterDefinition) -> void:
 	_character.definition = definition
 
 
-## Highlights the bone called [param bone_name] in the overlay.
-func set_selected_bone(bone_name: StringName) -> void:
-	_overlay.selected_bone = bone_name
+## Highlights [param resource] if it is a bone, or shows its points if it is a shape.
+func set_selected(resource: Resource) -> void:
+	_overlay.selected_bone = resource.name if resource is BoneDefinition else &""
+	_gizmos.selected_shape = resource as ShapePart
 
 
 ## Advances the preview by exactly one frame. Used for frame stepping while paused.
@@ -100,6 +122,12 @@ func _process(delta: float) -> void:
 func _tick(delta: float) -> void:
 	var definition: CharacterDefinition = _character.definition
 	if definition == null or definition.motion_set == null:
+		return
+	if edit_mode:
+		_character.position = Vector2.ZERO
+		_camera.position = _pan
+		_camera.zoom = Vector2(_zoom, _zoom)
+		_character.show_rest_pose()
 		return
 	if mode == Mode.PUPPET:
 		puppet.update(delta, _character.motion, definition.motion_set)
@@ -127,7 +155,9 @@ func _update_playground(delta: float, motion_set: MotionSet) -> void:
 func _apply_mode() -> void:
 	if _terrain == null:
 		return
-	if mode == Mode.PUPPET:
+	_gizmos.visible = edit_mode
+	_overlay.visible = show_bones and not edit_mode
+	if mode == Mode.PUPPET or edit_mode:
 		_terrain.points = PlaygroundTerrain.FLAT_GROUND
 		_character.position = Vector2.ZERO
 	else:
@@ -137,6 +167,14 @@ func _apply_mode() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if edit_mode and event is InputEventMouse:
+		var world: Vector2 = (
+			_viewport.get_canvas_transform().affine_inverse() * (event as InputEventMouse).position
+		)
+		if _gizmos.handle_mouse(event, world):
+			grab_focus()
+			accept_event()
+			return
 	if event is InputEventMouseButton:
 		_handle_mouse_button(event as InputEventMouseButton)
 	elif event is InputEventMouseMotion:

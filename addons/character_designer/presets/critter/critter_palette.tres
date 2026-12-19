@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Palette" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="1_80k7r"]
+
+[resource]
+script = ExtResource("1_80k7r")
+colors = Dictionary[StringName, Color]({
+&"belly": Color(0.84705883, 0.9411765, 0.78431374, 1),
+&"body": Color(0.42352942, 0.76862746, 0.6313726, 1),
+&"body_shade": Color(0.30588236, 0.6117647, 0.5019608, 1),
+&"eye_white": Color(1, 1, 1, 1),
+&"feet": Color(0.9490196, 0.61960787, 0.29803923, 1),
+&"feet_shade": Color(0.7882353, 0.47843137, 0.1882353, 1),
+&"outline": Color(0.13333334, 0.14117648, 0.22745098, 1),
+&"pupil": Color(0.13333334, 0.14117648, 0.22745098, 1),
+&"tip": Color(0.9490196, 0.36078432, 0.47058824, 1)
+})

@@ -15,6 +15,8 @@ var undo_redo: EditorUndoRedoManager:
 		undo_redo = value
 		if is_node_ready():
 			_motion_stack.undo_redo = value
+			_preview.undo_redo = value
+			_palette_panel.undo_redo = value
 
 var _definition: CharacterDefinition
 var _presets: Dictionary[String, String] = {}
@@ -27,11 +29,14 @@ var _presets: Dictionary[String, String] = {}
 @onready var _preview: SubViewportContainer = %Preview
 @onready var _motion_bar: HFlowContainer = %MotionBar
 @onready var _motion_stack: VBoxContainer = %MotionStackPanel
+@onready var _palette_panel: VBoxContainer = %PalettePanel
 
 
 func _ready() -> void:
 	_motion_bar.preview = _preview
 	_motion_stack.undo_redo = undo_redo
+	_preview.undo_redo = undo_redo
+	_palette_panel.undo_redo = undo_redo
 	_rig_tree.resource_selected.connect(_on_resource_selected)
 	_motion_stack.resource_selected.connect(_on_resource_selected)
 	_open_button.pressed.connect(_show_open_dialog)
@@ -51,6 +56,7 @@ func open_definition(definition: CharacterDefinition) -> void:
 	_rig_tree.set_definition(definition)
 	_preview.set_definition(definition)
 	_motion_stack.set_motion_set(definition.motion_set)
+	_palette_panel.set_palette(definition.palette)
 	_update_name()
 	_on_resource_selected(definition)
 
@@ -91,7 +97,7 @@ func _update_name() -> void:
 
 
 func _on_resource_selected(resource: Resource) -> void:
-	_preview.set_selected_bone(resource.name if resource is BoneDefinition else &"")
+	_preview.set_selected(resource)
 	if Engine.is_editor_hint():
 		EditorInterface.inspect_object(resource, "", true)
 

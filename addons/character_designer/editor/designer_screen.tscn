@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://addons/character_designer/editor/designer_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/rig_tree_panel.gd" id="2_rig"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/preview/preview_panel.gd" id="3_preview"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/motion_bar.gd" id="4_bar"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/motion_stack_panel.gd" id="5_stack"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/palette_panel.gd" id="6_palette"]
 
 [node name="DesignerScreen" type="Control"]
 layout_mode = 3
@@ -53,11 +54,22 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="RigTreePanel" type="VBoxContainer" parent="Layout/MainSplit"]
-unique_name_in_owner = true
+[node name="LeftSplit" type="VSplitContainer" parent="Layout/MainSplit"]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
+split_offset = 200
+
+[node name="RigTreePanel" type="VBoxContainer" parent="Layout/MainSplit/LeftSplit"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
 script = ExtResource("2_rig")
+
+[node name="PalettePanel" type="VBoxContainer" parent="Layout/MainSplit/LeftSplit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+script = ExtResource("6_palette")
 
 [node name="RightSplit" type="HSplitContainer" parent="Layout/MainSplit"]
 layout_mode = 2
