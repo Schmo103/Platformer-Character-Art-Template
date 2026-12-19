@@ -1,5 +1,6 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
+[ext_resource type="Script" path="res://demo/demo_level.gd" id="5_level"]
 [ext_resource type="Script" path="res://addons/character_designer/runtime/controller/platformer_controller_2d.gd" id="1_player"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/movement/default_movement.tres" id="4_move"]
 [ext_resource type="Script" path="res://addons/character_designer/runtime/procedural_character_2d.gd" id="2_char"]
@@ -13,6 +14,8 @@ height = 180.0
 size = Vector2(1280, 80)
 
 [node name="Demo" type="Node2D"]
+script = ExtResource("5_level")
+start_character = ExtResource("3_human")
 
 [node name="Floor" type="StaticBody2D" parent="."]
 position = Vector2(640, 680)
@@ -64,3 +67,10 @@ offset_top = 20.0
 offset_right = 600.0
 offset_bottom = 60.0
 text = "Arrows or A/D: move    Shift: run    Space: jump (hold for higher)    Down: fall faster"
+
+[node name="CharacterName" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 48.0
+offset_right = 800.0
+offset_bottom = 74.0
+text = "Character"

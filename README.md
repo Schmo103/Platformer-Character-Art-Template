@@ -13,7 +13,8 @@ Open `project.godot` in the Godot project manager. See [the addon guide](addons/
   - `presets/`: starter characters and motion sets.
   - `tests/`: unit tests for the animation math.
 - `addons/gut/`: the GUT unit test addon (third party, unchanged).
-- `demo/`: a test level with slopes. Press Play, then use the arrow keys or A/D to move, Shift to run and Space to jump.
+- `characters/`: save your own characters here. The demo level picks them up automatically.
+- `demo/`: a test level with slopes. Press Tab (or 1 to 9) while playing to switch characters; set the starting character on the Demo node in the Inspector. Press Play, then use the arrow keys or A/D to move, Shift to run and Space to jump.
 
 ## The Character Designer tab
 

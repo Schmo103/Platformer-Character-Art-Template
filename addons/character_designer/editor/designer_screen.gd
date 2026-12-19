@@ -8,6 +8,8 @@ extends Control
 
 const PRESET_FOLDER: String = "res://addons/character_designer/presets/"
 const STARTING_PRESET: String = PRESET_FOLDER + "humanoid/humanoid.tres"
+## Where new characters are saved by default. The demo level lists characters found here.
+const SAVE_FOLDER: String = "res://characters"
 
 ## Undo history for changes made in the designer's own panels.
 var undo_redo: EditorUndoRedoManager:
@@ -142,6 +144,8 @@ func _show_open_dialog() -> void:
 
 func _show_save_dialog() -> void:
 	var dialog: EditorFileDialog = _make_dialog(EditorFileDialog.FILE_MODE_SAVE_FILE)
+	DirAccess.make_dir_recursive_absolute(SAVE_FOLDER)
+	dialog.current_dir = SAVE_FOLDER
 	dialog.current_file = _definition.display_name.to_snake_case() + ".tres"
 	dialog.file_selected.connect(
 		func(path: String) -> void:
