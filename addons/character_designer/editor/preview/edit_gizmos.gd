@@ -2,9 +2,13 @@
 extends Node2D
 ## Handles for editing the character directly in the preview while in edit mode.
 ##
+## Click a shape to select it.
 ## Drag a round handle to move a bone's pivot, a square handle to move a bone's tip.
 ## With a shape selected, drag its corner points; Ctrl+click adds a point on the nearest
 ## edge and Shift+click removes the point under the mouse. Every drag is one undo step.
+
+## Emitted when a shape is clicked away from any handle.
+signal part_clicked(part: BodyPart)
 
 const JOINT_COLOR: Color = Color(1.0, 0.75, 0.2)
 const TIP_COLOR: Color = Color(1.0, 0.45, 0.2)
@@ -66,6 +70,10 @@ func _press(world: Vector2, adding: bool, removing: bool) -> bool:
 	var bone_handle: Array = _bone_handle_at(world, grab)
 	if not bone_handle.is_empty():
 		_start_drag(bone_handle[0], bone_handle[1], -1)
+		return true
+	var clicked: ShapePart = _shape_at(world)
+	if clicked != null:
+		part_clicked.emit(clicked)
 		return true
 	return false
 
@@ -145,11 +153,29 @@ func _shape_point_at(world: Vector2, grab: float) -> int:
 	return -1
 
 
-func _shape_transform() -> Transform2D:
-	var node: Node2D = character.get_bone(selected_shape.bone_name)
+func _shape_transform(shape: ShapePart = selected_shape) -> Transform2D:
+	var node: Node2D = character.get_bone(shape.bone_name)
 	if node == null:
 		return Transform2D.IDENTITY
-	return node.global_transform * Transform2D(selected_shape.rotation, selected_shape.offset)
+	return node.global_transform * Transform2D(shape.rotation, shape.offset)
+
+
+## Returns the front-most visible shape under [param world], or null.
+func _shape_at(world: Vector2) -> ShapePart:
+	var best: ShapePart = null
+	for part: BodyPart in character.definition.parts:
+		var shape: ShapePart = part as ShapePart
+		if shape == null or not shape.visible or shape.points.size() < 3:
+			continue
+		if best != null and shape.z_index < best.z_index:
+			continue
+		var local: Vector2 = _shape_transform(shape).affine_inverse() * world
+		var outline: PackedVector2Array = ShapeSmoothing.smooth_closed(
+			shape.points, shape.smoothing
+		)
+		if Geometry2D.is_point_in_polygon(local, outline):
+			best = shape
+	return best
 
 
 func _commit(

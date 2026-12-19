@@ -7,6 +7,9 @@ extends SubViewportContainer
 ## In edit mode the character holds its rest pose and its bones and shapes can be dragged.
 ## In playground mode click the preview, then use the arrow keys, Shift to run and Space to jump.
 
+## Emitted when a shape is clicked in edit mode.
+signal part_clicked(part: BodyPart)
+
 enum Mode { PUPPET, PLAYGROUND }
 
 const PuppetDriver: GDScript = preload(
@@ -89,6 +92,7 @@ func _ready() -> void:
 	_gizmos.character = _character
 	_gizmos.undo_redo = undo_redo
 	_gizmos.z_index = 101
+	_gizmos.part_clicked.connect(part_clicked.emit)
 	_viewport.add_child(_gizmos)
 	_camera = Camera2D.new()
 	_viewport.add_child(_camera)

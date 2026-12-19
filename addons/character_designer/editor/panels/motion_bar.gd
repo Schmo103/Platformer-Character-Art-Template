@@ -45,6 +45,9 @@ func _ready() -> void:
 	_step = _add_button("Step", func() -> void: preview.step_frame())
 	_bones = _add_check("Bones", true, func(on: bool) -> void: preview.show_bones = on)
 	_hint = _add_label("")
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size = Vector2(240, 0)
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sync()
 
 
@@ -79,6 +82,12 @@ func _add_label(text: String) -> Label:
 	label.text = text
 	add_child(label)
 	return label
+
+
+## Turns edit mode on or off as if the Edit box were clicked.
+func set_edit_mode(on: bool) -> void:
+	_edit.set_pressed_no_signal(on)
+	_on_edit_toggled(on)
 
 
 func _sync() -> void:

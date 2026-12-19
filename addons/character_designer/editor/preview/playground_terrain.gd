@@ -53,7 +53,7 @@ func normal_at(x: float) -> Vector2:
 		var a: Vector2 = points[index]
 		var b: Vector2 = points[index + 1]
 		if x >= a.x and x <= b.x and not is_equal_approx(a.x, b.x):
-			return (b - a).orthogonal().normalized() * -1.0
+			return (b - a).orthogonal().normalized()
 	return Vector2.UP
 
 
@@ -73,7 +73,7 @@ func probe(from: Vector2, to: Vector2, _mask: int) -> Dictionary:
 		var distance: float = local_from.distance_to(hit)
 		if distance < best_distance:
 			best_distance = distance
-			var normal: Vector2 = (b - a).orthogonal().normalized() * -1.0
+			var normal: Vector2 = (b - a).orthogonal().normalized()
 			best = {"position": to_global(hit), "normal": normal}
 	return best
 

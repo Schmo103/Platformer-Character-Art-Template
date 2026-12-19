@@ -119,6 +119,8 @@ func _raycast_ground(point: Vector2, context: MotionContext, fallback: Vector3) 
 	var world_to_rig: Transform2D = context.rig_to_world.affine_inverse()
 	var rig_point: Vector2 = world_to_rig * (hit["position"] as Vector2)
 	var rig_normal: Vector2 = world_to_rig.basis_xform(hit["normal"] as Vector2).normalized()
+	if rig_normal.y > 0.0:
+		rig_normal = -rig_normal
 	var angle: float = Vector2.UP.angle_to(rig_normal) if align_feet_to_ground else 0.0
 	return Vector3(rig_point.x, rig_point.y, angle)
 

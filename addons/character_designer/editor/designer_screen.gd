@@ -39,6 +39,7 @@ func _ready() -> void:
 	_palette_panel.undo_redo = undo_redo
 	_rig_tree.resource_selected.connect(_on_resource_selected)
 	_motion_stack.resource_selected.connect(_on_resource_selected)
+	_preview.part_clicked.connect(_on_part_clicked)
 	_open_button.pressed.connect(_show_open_dialog)
 	_save_button.pressed.connect(save)
 	_new_menu.about_to_popup.connect(_fill_new_menu)
@@ -98,8 +99,15 @@ func _update_name() -> void:
 
 func _on_resource_selected(resource: Resource) -> void:
 	_preview.set_selected(resource)
+	if resource is ShapePart and not _preview.edit_mode:
+		_motion_bar.set_edit_mode(true)
 	if Engine.is_editor_hint():
 		EditorInterface.inspect_object(resource, "", true)
+
+
+func _on_part_clicked(part: BodyPart) -> void:
+	_rig_tree.select_resource(part)
+	_on_resource_selected(part)
 
 
 func _fill_new_menu() -> void:

@@ -32,6 +32,14 @@ func set_definition(definition: CharacterDefinition) -> void:
 	_refresh()
 
 
+## Selects the row for [param resource] without sending it back out.
+func select_resource(resource: Resource) -> void:
+	set_block_signals(true)
+	_tree.deselect_all()
+	_reselect(_tree.get_root(), resource)
+	set_block_signals(false)
+
+
 func _queue_refresh() -> void:
 	if _refresh_queued:
 		return
