@@ -11,6 +11,7 @@ var _designer_screen: Control
 
 func _enter_tree() -> void:
 	_designer_screen = DESIGNER_SCREEN_SCENE.instantiate() as Control
+	_designer_screen.undo_redo = get_undo_redo()
 	EditorInterface.get_editor_main_screen().add_child(_designer_screen)
 	_make_visible(false)
 

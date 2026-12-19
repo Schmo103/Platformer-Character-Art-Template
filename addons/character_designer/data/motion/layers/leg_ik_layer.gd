@@ -81,19 +81,18 @@ func _find_grounds(pose: Pose, context: MotionContext) -> Dictionary[StringName,
 			continue
 		var point: Vector2 = pose.foot_targets[foot].ground_point
 		var ground: Vector3 = Vector3(point.x, point.y, 0.0)
-		if use_ground_rays and context.space != null and context.input.on_floor:
+		if use_ground_rays and context.ground_probe.is_valid() and context.input.on_floor:
 			ground = _raycast_ground(point, context, ground)
 		result[foot] = ground
 	return result
 
 
 func _raycast_ground(point: Vector2, context: MotionContext, fallback: Vector3) -> Vector3:
-	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
+	var hit: Dictionary = context.ground_probe.call(
 		context.rig_to_world * (point + Vector2.UP * ray_above),
 		context.rig_to_world * (point + Vector2.DOWN * ray_below),
 		ground_mask
 	)
-	var hit: Dictionary = context.space.intersect_ray(query)
 	if hit.is_empty():
 		return fallback
 	var world_to_rig: Transform2D = context.rig_to_world.affine_inverse()

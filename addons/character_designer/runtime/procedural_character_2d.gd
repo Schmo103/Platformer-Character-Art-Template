@@ -29,6 +29,13 @@ signal rebuilt
 ## Animate in the editor too, so changes can be judged while editing.
 @export var animate_in_editor: bool = true
 
+## Animate on every physics frame. Turn off to drive the animation yourself with [method animate].
+@export var auto_animate: bool = true
+
+## Replaces the physics raycast used to find the ground under the feet. Same form as
+## [member MotionContext.ground_probe]. The designer uses it for its playground.
+var ground_probe_override: Callable
+
 ## What the character is doing. Filled from [member body] every physics frame when there is one.
 var motion: MotionInput:
 	get:
@@ -49,7 +56,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint() and not animate_in_editor:
+	if not auto_animate or (Engine.is_editor_hint() and not animate_in_editor):
 		return
 	if body != null and not Engine.is_editor_hint():
 		_context.input.read_body(body)
@@ -62,7 +69,7 @@ func animate(delta: float) -> void:
 	if _rig_root == null or definition.motion_set == null:
 		return
 	var rig_scale: float = absf(global_scale.x)
-	_context.space = null if Engine.is_editor_hint() else get_world_2d().direct_space_state
+	_context.ground_probe = _pick_ground_probe()
 	_context.update(definition.motion_set, delta, rig_scale, _rig_root.global_transform)
 	_rig_root.scale = Vector2(_context.facing, 1.0)
 	_context.rig_to_world = _rig_root.global_transform
@@ -87,6 +94,26 @@ func get_bone_names() -> Array[StringName]:
 ## Returns 1 when facing right and -1 when facing left.
 func get_facing() -> int:
 	return _context.facing
+
+
+## Returns the current pose: the changes applied on top of the rest pose this frame.
+func get_pose() -> Pose:
+	return _pose
+
+
+func _pick_ground_probe() -> Callable:
+	if ground_probe_override.is_valid():
+		return ground_probe_override
+	if Engine.is_editor_hint():
+		return Callable()
+	return _physics_ground_probe
+
+
+func _physics_ground_probe(from: Vector2, to: Vector2, mask: int) -> Dictionary:
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from, to, mask)
+	if body != null:
+		query.exclude = [body.get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(query)
 
 
 func _get_layer_state(layer: MotionLayer) -> RefCounted:

@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://addons/character_designer/editor/designer_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/rig_tree_panel.gd" id="2_rig"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/preview/preview_panel.gd" id="3_preview"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/motion_bar.gd" id="4_bar"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/motion_stack_panel.gd" id="5_stack"]
 
 [node name="DesignerScreen" type="Control"]
 layout_mode = 3
@@ -13,60 +17,69 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("1_screen")
 
-[node name="MainSplit" type="HSplitContainer" parent="."]
+[node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-split_offset = 240
 
-[node name="RigPanel" type="PanelContainer" parent="MainSplit"]
-custom_minimum_size = Vector2(200, 0)
+[node name="Toolbar" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="MainSplit/RigPanel"]
+[node name="NewMenu" type="MenuButton" parent="Layout/Toolbar"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Rig and parts"
-horizontal_alignment = 1
-vertical_alignment = 1
+text = "New from preset"
+flat = false
 
-[node name="RightSplit" type="HSplitContainer" parent="MainSplit"]
+[node name="OpenButton" type="Button" parent="Layout/Toolbar"]
+unique_name_in_owner = true
 layout_mode = 2
-split_offset = -280
+text = "Open"
 
-[node name="CenterSplit" type="VSplitContainer" parent="MainSplit/RightSplit"]
+[node name="SaveButton" type="Button" parent="Layout/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save"
+
+[node name="NameLabel" type="Label" parent="Layout/Toolbar"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-split_offset = -160
 
-[node name="PreviewPanel" type="PanelContainer" parent="MainSplit/RightSplit/CenterSplit"]
+[node name="MainSplit" type="HSplitContainer" parent="Layout"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Label" type="Label" parent="MainSplit/RightSplit/CenterSplit/PreviewPanel"]
+[node name="RigTreePanel" type="VBoxContainer" parent="Layout/MainSplit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
-text = "Preview"
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("2_rig")
 
-[node name="MotionBar" type="PanelContainer" parent="MainSplit/RightSplit/CenterSplit"]
-custom_minimum_size = Vector2(0, 120)
+[node name="RightSplit" type="HSplitContainer" parent="Layout/MainSplit"]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="MainSplit/RightSplit/CenterSplit/MotionBar"]
+[node name="Center" type="VBoxContainer" parent="Layout/MainSplit/RightSplit"]
 layout_mode = 2
-text = "Motion layers and states"
-horizontal_alignment = 1
-vertical_alignment = 1
+size_flags_horizontal = 3
 
-[node name="SettingsPanel" type="PanelContainer" parent="MainSplit/RightSplit"]
-custom_minimum_size = Vector2(240, 0)
+[node name="Preview" type="SubViewportContainer" parent="Layout/MainSplit/RightSplit/Center"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("3_preview")
 
-[node name="Label" type="Label" parent="MainSplit/RightSplit/SettingsPanel"]
+[node name="MotionBar" type="HFlowContainer" parent="Layout/MainSplit/RightSplit/Center"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Settings"
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("4_bar")
+
+[node name="MotionStackPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+script = ExtResource("5_stack")

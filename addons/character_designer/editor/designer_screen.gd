@@ -2,6 +2,154 @@
 extends Control
 ## The Character Designer workspace shown in its own main-screen tab.
 ##
-## Layout: rig and parts tree on the left, live preview in the center,
-## motion bar along the bottom and the selected item's settings on the right.
-## Each area is a placeholder until its phase of the roadmap fills it in.
+## Left: the rig and parts tree. Center: the live preview and its controls.
+## Right: the motion layer stack. Selecting anything opens it in Godot's Inspector,
+## where every setting can be changed while the character keeps moving.
+
+const PRESET_FOLDER: String = "res://addons/character_designer/presets/"
+const STARTING_PRESET: String = PRESET_FOLDER + "humanoid/humanoid.tres"
+
+## Undo history for changes made in the designer's own panels.
+var undo_redo: EditorUndoRedoManager:
+	set(value):
+		undo_redo = value
+		if is_node_ready():
+			_motion_stack.undo_redo = value
+
+var _definition: CharacterDefinition
+var _presets: Dictionary[String, String] = {}
+
+@onready var _open_button: Button = %OpenButton
+@onready var _new_menu: MenuButton = %NewMenu
+@onready var _save_button: Button = %SaveButton
+@onready var _name_label: Label = %NameLabel
+@onready var _rig_tree: VBoxContainer = %RigTreePanel
+@onready var _preview: SubViewportContainer = %Preview
+@onready var _motion_bar: HFlowContainer = %MotionBar
+@onready var _motion_stack: VBoxContainer = %MotionStackPanel
+
+
+func _ready() -> void:
+	_motion_bar.preview = _preview
+	_motion_stack.undo_redo = undo_redo
+	_rig_tree.resource_selected.connect(_on_resource_selected)
+	_motion_stack.resource_selected.connect(_on_resource_selected)
+	_open_button.pressed.connect(_show_open_dialog)
+	_save_button.pressed.connect(save)
+	_new_menu.about_to_popup.connect(_fill_new_menu)
+	_new_menu.get_popup().index_pressed.connect(_on_new_pressed)
+	if _definition == null and ResourceLoader.exists(STARTING_PRESET):
+		_open_copy_of(STARTING_PRESET)
+
+
+## Shows [param definition] in every panel.
+func open_definition(definition: CharacterDefinition) -> void:
+	if _definition != null and _definition.changed.is_connected(_update_name):
+		_definition.changed.disconnect(_update_name)
+	_definition = definition
+	_definition.changed.connect(_update_name)
+	_rig_tree.set_definition(definition)
+	_preview.set_definition(definition)
+	_motion_stack.set_motion_set(definition.motion_set)
+	_update_name()
+	_on_resource_selected(definition)
+
+
+## Saves the open character. A character that has never been saved asks where to save it.
+func save() -> void:
+	if _definition == null:
+		return
+	if _definition.resource_path == "" or _definition.resource_path.contains("::"):
+		_show_save_dialog()
+		return
+	for resource: Resource in [
+		_definition, _definition.rig, _definition.palette, _definition.motion_set
+	]:
+		if (
+			resource != null
+			and resource.resource_path.begins_with("res://")
+			and not resource.resource_path.contains("::")
+		):
+			ResourceSaver.save(resource)
+	_after_save()
+
+
+func _open_copy_of(path: String) -> void:
+	var preset: CharacterDefinition = load(path) as CharacterDefinition
+	if preset == null:
+		return
+	var copy: CharacterDefinition = preset.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	copy.display_name = "New %s" % preset.display_name
+	open_definition(copy)
+
+
+func _update_name() -> void:
+	var where: String = (
+		_definition.resource_path if _definition.resource_path != "" else "not saved yet"
+	)
+	_name_label.text = "%s  (%s)" % [_definition.display_name, where]
+
+
+func _on_resource_selected(resource: Resource) -> void:
+	_preview.set_selected_bone(resource.name if resource is BoneDefinition else &"")
+	if Engine.is_editor_hint():
+		EditorInterface.inspect_object(resource, "", true)
+
+
+func _fill_new_menu() -> void:
+	var popup: PopupMenu = _new_menu.get_popup()
+	popup.clear()
+	_presets.clear()
+	for folder: String in DirAccess.get_directories_at(PRESET_FOLDER):
+		for file: String in DirAccess.get_files_at(PRESET_FOLDER + folder):
+			var path: String = PRESET_FOLDER.path_join(folder).path_join(file)
+			if file.get_extension() == "tres" and load(path) is CharacterDefinition:
+				_presets[folder.capitalize()] = path
+	for label: String in _presets:
+		popup.add_item(label)
+
+
+func _on_new_pressed(index: int) -> void:
+	_open_copy_of(_presets[_new_menu.get_popup().get_item_text(index)])
+
+
+func _show_open_dialog() -> void:
+	var dialog: EditorFileDialog = _make_dialog(EditorFileDialog.FILE_MODE_OPEN_FILE)
+	dialog.file_selected.connect(
+		func(path: String) -> void:
+			var loaded: CharacterDefinition = load(path) as CharacterDefinition
+			if loaded != null:
+				open_definition(loaded)
+			else:
+				push_warning("%s is not a CharacterDefinition." % path)
+	)
+	dialog.popup_file_dialog()
+
+
+func _show_save_dialog() -> void:
+	var dialog: EditorFileDialog = _make_dialog(EditorFileDialog.FILE_MODE_SAVE_FILE)
+	dialog.current_file = _definition.display_name.to_snake_case() + ".tres"
+	dialog.file_selected.connect(
+		func(path: String) -> void:
+			ResourceSaver.save(_definition, path)
+			_definition.take_over_path(path)
+			_after_save()
+	)
+	dialog.popup_file_dialog()
+
+
+func _make_dialog(file_mode: EditorFileDialog.FileMode) -> EditorFileDialog:
+	var dialog: EditorFileDialog = EditorFileDialog.new()
+	dialog.file_mode = file_mode
+	dialog.access = EditorFileDialog.ACCESS_RESOURCES
+	dialog.add_filter("*.tres", "Character")
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.file_selected.connect(func(_path: String) -> void: dialog.queue_free.call_deferred())
+	add_child(dialog)
+	return dialog
+
+
+func _after_save() -> void:
+	_update_name()
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().scan()

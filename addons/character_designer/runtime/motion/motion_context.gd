@@ -26,8 +26,11 @@ var run_amount: float = 0.0
 var air_amount: float = 0.0
 ## Transform from rig space to world space.
 var rig_to_world: Transform2D = Transform2D.IDENTITY
-## World physics, or null when raycasts are not allowed (for example in the editor).
-var space: PhysicsDirectSpaceState2D
+## Finds ground between two world points. Called as
+## [code]ground_probe.call(from, to, collision_mask)[/code] and returns a [Dictionary] with
+## [code]position[/code] and [code]normal[/code], or an empty one if nothing was hit.
+## Not valid when ground cannot be checked, for example while editing a scene.
+var ground_probe: Callable
 
 var _rig_scale: float = 1.0
 

@@ -1,0 +1,163 @@
+@tool
+extends SubViewportContainer
+## The designer's live preview: the character on a patch of ground, with zoom, pan,
+## a bone overlay, puppet mode and keyboard-driven playground mode.
+##
+## Scroll to zoom, drag with the middle or right mouse button to pan.
+## In playground mode click the preview, then use the arrow keys, Shift to run and Space to jump.
+
+enum Mode { PUPPET, PLAYGROUND }
+
+const PuppetDriver: GDScript = preload(
+	"res://addons/character_designer/editor/preview/puppet_driver.gd"
+)
+const PlaygroundDriver: GDScript = preload(
+	"res://addons/character_designer/editor/preview/playground_driver.gd"
+)
+const PlaygroundTerrain: GDScript = preload(
+	"res://addons/character_designer/editor/preview/playground_terrain.gd"
+)
+const BoneOverlay: GDScript = preload(
+	"res://addons/character_designer/editor/preview/bone_overlay.gd"
+)
+const MIN_ZOOM: float = 0.5
+const MAX_ZOOM: float = 12.0
+const FRAME_TIME: float = 1.0 / 60.0
+
+## Which way the character is driven.
+var mode: Mode = Mode.PUPPET:
+	set(value):
+		mode = value
+		_apply_mode()
+## Stops time in the preview.
+var paused: bool = false
+## Shows the bones over the character.
+var show_bones: bool = true:
+	set(value):
+		show_bones = value
+		if _overlay != null:
+			_overlay.visible = value
+## Drives puppet mode. Set its state, speed and facing from outside.
+var puppet: RefCounted = PuppetDriver.new()
+
+var _viewport: SubViewport
+var _camera: Camera2D
+var _terrain: Node2D
+var _character: ProceduralCharacter2D
+var _overlay: Node2D
+var _playground: RefCounted = PlaygroundDriver.new()
+var _keys: Dictionary[Key, bool] = {}
+var _pan: Vector2 = Vector2(0, -45)
+var _zoom: float = 3.0
+
+
+func _ready() -> void:
+	stretch = true
+	focus_mode = Control.FOCUS_ALL
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_viewport = SubViewport.new()
+	_viewport.handle_input_locally = false
+	add_child(_viewport)
+	_terrain = PlaygroundTerrain.new()
+	_terrain.z_index = -100
+	_viewport.add_child(_terrain)
+	_character = ProceduralCharacter2D.new()
+	_character.auto_animate = false
+	_character.ground_probe_override = _terrain.probe
+	_viewport.add_child(_character)
+	_overlay = BoneOverlay.new()
+	_overlay.character = _character
+	_overlay.z_index = 100
+	_viewport.add_child(_overlay)
+	_camera = Camera2D.new()
+	_viewport.add_child(_camera)
+	_camera.make_current()
+	_apply_mode()
+	focus_exited.connect(func() -> void: _keys.clear())
+
+
+## Shows [param definition] in the preview.
+func set_definition(definition: CharacterDefinition) -> void:
+	_character.definition = definition
+
+
+## Highlights the bone called [param bone_name] in the overlay.
+func set_selected_bone(bone_name: StringName) -> void:
+	_overlay.selected_bone = bone_name
+
+
+## Advances the preview by exactly one frame. Used for frame stepping while paused.
+func step_frame() -> void:
+	_tick(FRAME_TIME)
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree() or paused:
+		return
+	_tick(minf(delta, 0.1))
+
+
+func _tick(delta: float) -> void:
+	var definition: CharacterDefinition = _character.definition
+	if definition == null or definition.motion_set == null:
+		return
+	if mode == Mode.PUPPET:
+		puppet.update(delta, _character.motion, definition.motion_set)
+		_character.position = Vector2(0.0, -puppet.get_height())
+		_camera.position = _pan
+	else:
+		_update_playground(delta, definition.motion_set)
+	_camera.zoom = Vector2(_zoom, _zoom)
+	_character.animate(delta)
+
+
+func _update_playground(delta: float, motion_set: MotionSet) -> void:
+	var direction: float = 0.0
+	if _keys.get(KEY_LEFT, false) or _keys.get(KEY_A, false):
+		direction -= 1.0
+	if _keys.get(KEY_RIGHT, false) or _keys.get(KEY_D, false):
+		direction += 1.0
+	var run: bool = _keys.get(KEY_SHIFT, false)
+	var jump: bool = _keys.get(KEY_SPACE, false) or _keys.get(KEY_UP, false)
+	_playground.update(delta, _terrain, motion_set, direction, run, jump, _character.motion)
+	_character.position = _playground.position
+	_camera.position = _camera.position.lerp(_playground.position + _pan, 1.0 - exp(-6.0 * delta))
+
+
+func _apply_mode() -> void:
+	if _terrain == null:
+		return
+	if mode == Mode.PUPPET:
+		_terrain.points = PlaygroundTerrain.FLAT_GROUND
+		_character.position = Vector2.ZERO
+	else:
+		_terrain.points = PlaygroundTerrain.PLAYGROUND
+		_playground.reset(-450.0, _terrain)
+		_camera.position = _playground.position + _pan
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		_handle_mouse_button(event as InputEventMouseButton)
+	elif event is InputEventMouseMotion:
+		var motion: InputEventMouseMotion = event as InputEventMouseMotion
+		if motion.button_mask & (MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT):
+			_pan -= motion.relative / _zoom
+			accept_event()
+	elif event is InputEventKey and mode == Mode.PLAYGROUND:
+		var key: InputEventKey = event as InputEventKey
+		_keys[key.physical_keycode] = key.pressed
+		accept_event()
+
+
+func _handle_mouse_button(button: InputEventMouseButton) -> void:
+	if button.pressed:
+		grab_focus()
+	if not button.pressed:
+		return
+	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+		_zoom = clampf(_zoom * 1.1, MIN_ZOOM, MAX_ZOOM)
+		accept_event()
+	elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		_zoom = clampf(_zoom / 1.1, MIN_ZOOM, MAX_ZOOM)
+		accept_event()

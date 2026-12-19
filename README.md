@@ -15,6 +15,13 @@ Open `project.godot` in the Godot project manager. The **Character** tab at the 
 - `addons/gut/`: the GUT unit test addon (third party, unchanged).
 - `demo/`: a test level with slopes. Press Play, then use the arrow keys or A/D to move, Shift to run and Space to jump.
 
+## The Character Designer tab
+
+- **New from preset** starts a copy of a starter character. **Open** loads a saved one. **Save** writes `.tres` files.
+- **Rig and parts** (left): click a bone, part, the palette or the rig to edit it in Godot's Inspector.
+- **Preview** (center): scroll to zoom, right-drag to pan. *Puppet* mode plays one state (idle, walk, run, jump, fall) at a chosen speed. *Playground* mode lets you drive the character over slopes and steps: click the preview, then arrows to move, Shift to run, Space to jump.
+- **Motion layers** (right): tick to turn a layer on or off, select it to tune it, and add, remove or reorder layers. These changes can be undone.
+
 ## Using a character in your game
 
 1. Add a `ProceduralCharacter2D` node as a child of your `CharacterBody2D`.
