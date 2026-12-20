@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/spring_bones_layer.gd" id="10_tmoe8"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/chain_physics_layer.gd" id="11_7slrn"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/blink_layer.gd" id="12_x6csp"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/held_item_layer.gd" id="13_hld1t"]
 
 [sub_resource type="Resource" id="Resource_ucg8h"]
 resource_name = "Idle breath"
@@ -90,6 +91,10 @@ chain = Array[StringName]([&"scarf_1", &"scarf_2", &"scarf_3", &"scarf_4"])
 resource_name = "Blink"
 script = ExtResource("12_x6csp")
 
+[sub_resource type="Resource" id="Resource_hld1t"]
+resource_name = "Held item"
+script = ExtResource("13_hld1t")
+
 [resource]
 script = ExtResource("6_8oehb")
-layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_hgjip"), SubResource("Resource_xtvwv"), SubResource("Resource_7slrn"), SubResource("Resource_xax18"), SubResource("Resource_nd3iv"), SubResource("Resource_id04o"), SubResource("Resource_qq816")])
+layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_hgjip"), SubResource("Resource_xtvwv"), SubResource("Resource_7slrn"), SubResource("Resource_xax18"), SubResource("Resource_nd3iv"), SubResource("Resource_id04o"), SubResource("Resource_qq816"), SubResource("Resource_hld1t")])

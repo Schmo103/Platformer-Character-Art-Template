@@ -83,7 +83,7 @@ func test_columns_stay_on_their_side_of_a_limb() -> void:
 				cloth.get_column(column).slice(1), Vector2(8, 5), Vector2(8, 40), 2.0
 			)
 		)
-	assert_eq(sides, PackedInt32Array([1, 1, 1]), "every column hangs on one side")
+	assert_eq(sides, PackedInt32Array([-1, -1, -1]), "every column hangs left of the limb")
 	# The limb sweeps in from the right, through where the cloth hung.
 	for frame: int in 30:
 		var x: float = 8.0 - frame * 0.4
@@ -98,7 +98,7 @@ func test_columns_stay_on_their_side_of_a_limb() -> void:
 func test_columns_over_a_limb_are_left_free() -> void:
 	var line: PackedVector2Array = [Vector2(0, 10), Vector2(1, 20)]
 	assert_eq(VerletCloth.side_of(line, Vector2(0, 0), Vector2(0, 30), 2.0), 0)
-	assert_eq(VerletCloth.side_of(line, Vector2(-6, 0), Vector2(-6, 30), 2.0), -1)
+	assert_eq(VerletCloth.side_of(line, Vector2(-6, 0), Vector2(-6, 30), 2.0), 1)
 
 
 func test_joints_bend_no_further_than_the_limit() -> void:
@@ -151,3 +151,46 @@ func test_fitted_rows_follow_the_bone() -> void:
 	for index: int in 6:
 		assert_almost_eq(cloth.points[index], moved[index], Vector2.ONE * 0.001)
 	assert_ne(cloth.points[9], moved[9], "the rows below still swing")
+
+
+func test_a_raised_limb_pushes_cloth_ahead_without_flinging_it() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.reset(grid, 3)
+	var sides: PackedInt32Array = [1, 1, 1]
+	# A thigh behind the cloth swings up from hanging down to pointing straight ahead.
+	var highest: float = INF
+	var furthest: float = -INF
+	for frame: int in 30:
+		var angle: float = lerpf(0.0, PI / 2.0, frame / 29.0)
+		var knee: Vector2 = Vector2(-6, 2) + Vector2(sin(angle), cos(angle)) * 20.0
+		var thigh: VerletCloth.Capsule = VerletCloth.Capsule.new(Vector2(-6, 2), knee, 3.0, sides)
+		_simulate(cloth, grid, [thigh], 1)
+		for index: int in range(3, cloth.points.size()):
+			highest = minf(highest, cloth.points[index].y)
+		furthest = maxf(furthest, cloth.points[cloth.points.size() - 1].x)
+	assert_gt(highest, -1.0, "the cloth hangs over the limb, it isn't thrown above it")
+	assert_gt(furthest, 17.0, "the knee pushed the hem ahead of it")
+
+
+func test_bends_past_half_a_turn_do_not_flip_sides() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.max_bend = deg_to_rad(60.0)
+	cloth.reset(grid, 3)
+	_simulate(cloth, grid, [], 30, Vector2(-3000, 0))
+	var swept: float = cloth.points[10].x
+	assert_lt(swept, -5.0, "the wind swept the hem back")
+	# Yank the hem far forward past the joint above, as a limb hit could.
+	cloth.points[10] += Vector2(30, -25)
+	_simulate(cloth, grid, [], 1, Vector2(-3000, 0))
+	assert_lt(cloth.points[10].x, cloth.points[7].x, "the joint stays bent the same way")
+
+
+func test_a_long_hitch_is_split_into_steady_steps() -> void:
+	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
+	var cloth: VerletCloth = VerletCloth.new()
+	cloth.reset(grid, 3)
+	cloth.step(0.5, grid, Vector2(0, 900), [], NAN)
+	for index: int in cloth.points.size():
+		assert_almost_eq(cloth.points[index], grid[index], Vector2.ONE * 2.0)

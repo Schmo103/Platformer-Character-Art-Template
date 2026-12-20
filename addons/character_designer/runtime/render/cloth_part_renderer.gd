@@ -55,17 +55,26 @@ func setup(
 		var sides: PackedInt32Array = []
 		for column: int in part.columns:
 			sides.append(VerletCloth.side_of(_column(rest_grid, column), start, end, radius))
-		(
-			_colliders
-			. append(
-				{
-					&"name": bone_name,
-					&"tip": bone.tip,
-					&"radius": radius,
-					&"sides": sides,
-				}
-			)
+		_colliders.append(
+			{&"name": bone_name, &"tip": bone.tip, &"radius": radius, &"sides": sides}
 		)
+	_share_sides()
+
+
+## Gives each column one side for every collision bone: the side most of them have it on.
+## Limbs swap places as they swing, as legs do when running, so a column that was in front
+## of one leg and behind the other at rest would be thrown from side to side. With one side
+## each, the front of a coat stays in front of both legs and its back behind both.
+func _share_sides() -> void:
+	var shared: PackedInt32Array = []
+	for column: int in _part.columns:
+		var votes: int = 0
+		for collider: Dictionary in _colliders:
+			votes += (collider[&"sides"] as PackedInt32Array)[column]
+		shared.append(signi(votes))
+	# Packed arrays are copied on assignment, so each collider gets its own copy.
+	for collider: Dictionary in _colliders:
+		collider[&"sides"] = shared
 
 
 ## Splits the columns between this node and a front node drawn over the body.

@@ -35,7 +35,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 
 - **Sleeves and trousers** are `BendPart`s. Each corner point follows the bones nearest to it and blends between them around the joint, so an elbow or knee bends in one smooth piece instead of two shapes overlapping. Draw the points in the rest pose on the upper bone; `bend_softness` sets how round the bend is.
 - **Capes, cloaks, skirts and coat tails** are `ClothPart`s. Set the pinned edge (`pin_start`, `pin_end`), `hang_direction`, `length` and `hem_width`, or drag the purple handles in Edit mode. `inertia` sets how much the cloth feels the character's movement (1 trails like the scarf); `stiffness` how well it keeps its rest shape; `max_bend` how sharply it may curl and whip.
-- **No clipping:** list limbs in `collide_with`. Each column of the cloth then stays on the side of each limb it hangs on at rest, so a cape stays behind the legs and a skirt wraps around them. Columns that hang over a limb at rest are left free. Limb thickness is measured from the shapes drawn on each bone.
+- **No clipping:** list limbs in `collide_with`. Each column of the cloth then stays in front of all of those limbs or behind all of them, on the side it hangs for most of them at rest, so a coat's front stays ahead of both legs and its back behind both, even as the legs swap places mid-stride. Sides are measured across the character, so a knee that swings up drapes the cloth over it instead of flinging it. Columns that hang over a limb at rest are left free. Limb thickness is measured from the shapes drawn on each bone.
 - **Wrapping around the body:** set `front_share` above 0 and run the pinned edge from the front of the body (`pin_start`) to the back. That share of the cloth is drawn over the body at `front_z_index`, the rest behind, so a cloak goes over the shoulders and hangs down the chest. The Cloak kit does this.
 - **Fitted garments:** `fitted_rows` keeps the top rows of a cloth glued to its bone, so a long coat can be fitted down to the waist and swing only below. For heavy cloth lower `inertia` and `max_bend` and raise `drag`. See `characters/wanderer.tres` (hooded mantle, long coat, hat, held sword).
 - Kits to start from: **Back** (cape, cloak), **Waist** (skirt, long coat), **Arms** (long sleeves) and **Legs** (trousers, shorts).
@@ -57,6 +57,7 @@ Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `M
 | `LookAtLayer` | Head tilts toward `MotionInput.look_target`, or along the path of travel. |
 | `SpringBonesLayer` | Follow-through on chosen bones (hair, ears, antennae). |
 | `ChainPhysicsLayer` | Rope physics for a chain of bones (scarves, capes, tails). |
+| `HeldItemLayer` | Swings a held item (sword, staff, lantern) on its own bone, a child of the hand at the grip: it keeps its own carry angle per idle, walk, run and air, sways with a spring and keeps its tip off the ground. The humanoid preset drives a bone named `held_item`. |
 | `BlinkLayer` | Random blinks by squashing eye bones. |
 
 Springs everywhere use three settings: **frequency** (how fast), **damping** (below 1 wobbles, 1 settles, above 1 is sluggish) and **response** (above 1 overshoots, below 0 anticipates).
