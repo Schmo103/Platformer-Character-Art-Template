@@ -16,6 +16,12 @@ extends Resource
 		foot_offsets = value
 		emit_changed()
 
+## How far each foot's toes point down, in degrees. Negative lifts the toes.
+@export var foot_pitches: Dictionary[StringName, float] = {}:
+	set(value):
+		foot_pitches = value
+		emit_changed()
+
 
 ## Adds this pose to [param pose], scaled by [param amount] (0 to 1).
 func apply_to(pose: Pose, amount: float) -> void:
@@ -28,3 +34,6 @@ func apply_to(pose: Pose, amount: float) -> void:
 			var offset: Vector2 = foot_offsets[foot] * amount
 			pose.foot_targets[foot].ground_point.x += offset.x
 			pose.foot_targets[foot].lift -= offset.y
+	for foot: StringName in foot_pitches:
+		if pose.foot_targets.has(foot):
+			pose.foot_targets[foot].pitch += deg_to_rad(foot_pitches[foot]) * amount

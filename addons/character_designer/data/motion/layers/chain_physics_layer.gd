@@ -58,6 +58,8 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var rope: VerletChain = memory.chain
 	if rope.points.size() != shape.size() or rope.points[0].distance_to(shape[0]) > snap_distance:
 		rope.reset(shape)
+	if context.just_turned:
+		rope.mirror(shape[0], context.input.velocity.x * context.delta)
 	var world_gravity: Vector2 = Vector2.DOWN * context.to_world_length(gravity)
 	rope.step(context.delta, shape[0], shape, world_gravity, drag, stiffness)
 
@@ -68,6 +70,15 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 			RigKinematics.global_transforms(context.bones_parent_first, pose)[chain[index]]
 		)
 		var target: Vector2 = world_to_rig * rope.points[index + 1]
+		var drawn: Vector2 = transform.basis_xform(next_point)
+		var bend: float = drawn.angle_to(target - transform.origin)
+		if absf(bend) > max_bend:
+			# Stop the rope itself at the limit too. If it swung on past it, the bone would
+			# later snap from one limit to the other.
+			target = transform.origin + drawn.rotated(clampf(bend, -max_bend, max_bend))
+			rope.hold(
+				index + 1, context.rig_to_world * target, context.input.velocity * context.delta
+			)
 		RigKinematics.aim_bone(
 			context.bones_parent_first,
 			pose,

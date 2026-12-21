@@ -13,10 +13,13 @@ class FootTarget:
 	var ground_point: Vector2
 	## Height above the ground, in character pixels.
 	var lift: float
+	## Turn of the foot away from the ground. Positive points the toes down.
+	var pitch: float
 
-	func _init(point: Vector2, height: float) -> void:
+	func _init(point: Vector2, height: float, toe_down: float) -> void:
 		ground_point = point
 		lift = height
+		pitch = toe_down
 
 
 var rotations: Dictionary[StringName, float] = {}
@@ -61,5 +64,7 @@ func get_offset(bone: StringName) -> Vector2:
 	return offsets.get(bone, Vector2.ZERO)
 
 
-func set_foot_target(foot: StringName, ground_point: Vector2, lift: float) -> void:
-	foot_targets[foot] = FootTarget.new(ground_point, lift)
+func set_foot_target(
+	foot: StringName, ground_point: Vector2, lift: float, pitch: float = 0.0
+) -> void:
+	foot_targets[foot] = FootTarget.new(ground_point, lift, pitch)

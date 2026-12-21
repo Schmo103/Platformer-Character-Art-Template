@@ -10,7 +10,14 @@ extends MotionLayer
 class State:
 	extends RefCounted
 	var hip_drop: float = 0.0
+	## Per foot, the last ground found under it: x and y from the foot's own spot, z angle.
+	var contacts: Dictionary[StringName, Vector3] = {}
+	## Per foot, what is left of a sudden change of ground, such as a step, still fading out.
+	var leftovers: Dictionary[StringName, Vector3] = {}
 
+
+## A change of ground height this large in one frame is a step or an edge, not a slope.
+const STEP_HEIGHT: float = 2.0
 
 ## Foot bones to solve.
 @export var feet: Array[StringName] = [&"foot_back", &"foot_front"]:
@@ -35,6 +42,13 @@ class State:
 @export_range(1.0, 60.0, 0.5) var hip_smoothing: float = 18.0:
 	set(value):
 		hip_smoothing = value
+		emit_changed()
+
+## How far from fully straight a leg starts to resist, in character pixels. Keeps knees
+## from snapping when a foot is almost out of reach.
+@export_range(0.0, 10.0, 0.1, "suffix:px") var soft_reach: float = 1.0:
+	set(value):
+		soft_reach = value
 		emit_changed()
 
 ## Which way knees bend, in rig space. (1, 0) is forward.
@@ -78,7 +92,7 @@ func create_state() -> RefCounted:
 
 func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var memory: State = state as State
-	var grounds: Dictionary[StringName, Vector3] = _find_grounds(pose, context)
+	var grounds: Dictionary[StringName, Vector3] = _find_grounds(pose, context, memory)
 	var hip_drop: float = 0.0
 	for foot: StringName in grounds:
 		var drop: float = grounds[foot].y - pose.foot_targets[foot].ground_point.y
@@ -89,23 +103,45 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 
 	for foot: StringName in grounds:
 		var ground: Vector3 = grounds[foot]
-		var target: Vector2 = Vector2(ground.x, ground.y - pose.foot_targets[foot].lift)
-		_solve_leg(pose, context, foot, target, ground.z)
+		var pitch: float = pose.foot_targets[foot].pitch
+		# Pointing the toes down raises the heel, so the toes stay above the ground.
+		var toe_room: float = context.rig.find_bone(foot).tip.length() * maxf(sin(pitch), 0.0)
+		var lift: float = pose.foot_targets[foot].lift + toe_room
+		_solve_leg(pose, context, foot, Vector2(ground.x, ground.y - lift), ground.z + pitch)
 
 
 ## Returns, for each foot with a target, its ground point (x, y) and ground angle (z) in rig space.
-func _find_grounds(pose: Pose, context: MotionContext) -> Dictionary[StringName, Vector3]:
+func _find_grounds(
+	pose: Pose, context: MotionContext, memory: State
+) -> Dictionary[StringName, Vector3]:
 	var result: Dictionary[StringName, Vector3] = {}
 	for foot: StringName in feet:
 		if not pose.foot_targets.has(foot):
 			continue
 		var point: Vector2 = pose.foot_targets[foot].ground_point
 		var ground: Vector3 = Vector3(point.x, point.y, 0.0)
-		if use_ground_rays and context.ground_probe.is_valid() and context.input.on_floor:
-			# Fade the ground in with the air blend so feet do not snap on landing.
-			ground = ground.lerp(_raycast_ground(point, context, ground), 1.0 - context.air_amount)
+		if use_ground_rays and context.ground_probe.is_valid():
+			if context.input.on_floor:
+				var found: Vector3 = _raycast_ground(point, context, ground) - ground
+				_remember_contact(memory, foot, found, context.delta)
+			# Fade with the air blend so feet do not snap when leaving the ground or landing.
+			var contact: Vector3 = memory.contacts.get(foot, Vector3.ZERO)
+			var leftover: Vector3 = memory.leftovers.get(foot, Vector3.ZERO)
+			ground += (contact + leftover) * (1.0 - context.air_amount)
 		result[foot] = ground
 	return result
+
+
+## Stores the ground [param found] under [param foot]. A sudden change, as when crossing
+## an edge, is faded out instead of moving the foot in one frame.
+func _remember_contact(memory: State, foot: StringName, found: Vector3, delta: float) -> void:
+	var previous: Vector3 = memory.contacts.get(foot, found)
+	var leftover: Vector3 = memory.leftovers.get(foot, Vector3.ZERO)
+	leftover *= exp(-hip_smoothing * delta)
+	if absf(found.y - previous.y) > STEP_HEIGHT or absf(found.z - previous.z) > 0.1:
+		leftover += previous - found
+	memory.contacts[foot] = found
+	memory.leftovers[foot] = leftover
 
 
 func _raycast_ground(point: Vector2, context: MotionContext, fallback: Vector3) -> Vector3:
@@ -138,6 +174,8 @@ func _solve_leg(
 		context.bones_parent_first, pose
 	)
 	var thigh: Transform2D = bones[thigh_bone.name]
+	var leg_length: float = shin_bone.rest_position.length() + foot_bone.rest_position.length()
+	target = thigh.origin + _within_reach(target - thigh.origin, leg_length)
 	var knee: Vector2 = TwoBoneIK.solve_joint(
 		thigh.origin,
 		target,
@@ -156,3 +194,13 @@ func _solve_leg(
 	bones = RigKinematics.global_transforms(context.bones_parent_first, pose)
 	var foot_angle: float = bones[foot].get_rotation()
 	pose.add_rotation(foot, angle_difference(foot_angle, ground_angle) * weight)
+
+
+## Shortens [param to_foot] as it nears [param leg_length], so the leg eases toward straight
+## without ever locking.
+func _within_reach(to_foot: Vector2, leg_length: float) -> Vector2:
+	var distance: float = to_foot.length()
+	var free: float = leg_length - soft_reach
+	if soft_reach <= 0.0 or distance <= free:
+		return to_foot
+	return to_foot * ((leg_length - soft_reach * exp((free - distance) / soft_reach)) / distance)

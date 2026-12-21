@@ -22,6 +22,12 @@ extends Resource
 		turn_threshold = value
 		emit_changed()
 
+## Time to turn around. The character narrows, flips and widens again; 0 flips at once.
+@export_range(0.0, 0.6, 0.01, "suffix:s") var turn_time: float = 0.16:
+	set(value):
+		turn_time = value
+		emit_changed()
+
 ## How quickly walk and run blend in and out. Higher is snappier.
 @export_range(0.5, 30.0, 0.1) var speed_smoothing: float = 8.0:
 	set(value):
@@ -29,7 +35,7 @@ extends Resource
 		emit_changed()
 
 ## How quickly the air poses blend in after leaving the ground and out after landing.
-@export_range(0.5, 60.0, 0.1) var air_smoothing: float = 14.0:
+@export_range(0.5, 60.0, 0.1) var air_smoothing: float = 11.0:
 	set(value):
 		air_smoothing = value
 		emit_changed()

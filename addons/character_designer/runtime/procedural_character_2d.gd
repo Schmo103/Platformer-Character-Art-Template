@@ -99,6 +99,8 @@ func animate(delta: float) -> void:
 		_rig_root.reset_physics_interpolation()
 	for part: PosedPartRenderer in _posed_parts:
 		part.update_pose(_bones, _context)
+	# Only the drawing narrows during a turn. Cloth and other physics never feel it.
+	_rig_root.scale.x *= _context.turn_width
 
 
 ## Returns the node for the bone called [param bone_name], or null.

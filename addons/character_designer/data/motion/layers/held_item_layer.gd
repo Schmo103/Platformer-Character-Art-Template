@@ -1,19 +1,25 @@
 @tool
 class_name HeldItemLayer
 extends MotionLayer
-## Swings an item held in the hand, such as a sword, staff or lantern.
+## Points an item held in the hand, such as a sword, axe, staff or lantern.
 ##
 ## The item hangs from its own bone, a child of the hand's bone placed at the grip. It keeps
-## its own carry angle as the arm swings, instead of pointing wherever the forearm points,
-## and its tip trails behind with a spring when the body moves, starts, stops, jumps or
-## lands, so it reads as a separate object with weight. Its tip is kept off the ground.
+## its own carry angle, turning only partly with the arm, instead of pointing wherever the
+## forearm points. Its weight shows when the body starts, stops, jumps or lands: the tip is
+## thrown the other way and springs back. Its tip is kept off the ground.
 ##
 ## Angles are measured from straight down, positive toward the way the character faces.
+
+## Most turning speed one frame can add, in radians per second.
+const MAX_THROW: float = 4.0
 
 
 class State:
 	extends RefCounted
-	var tip: SecondOrderVector2
+	## Follows the carry angle.
+	var swing: SecondOrderFloat
+	## The body's speed last frame, facing right, to find how hard it is being moved.
+	var previous_velocity: Vector2 = Vector2.ZERO
 	## Rest rotation of the hand's bone in rig space, to measure how far the arm swings.
 	var rest_hand_rotation: float = 0.0
 
@@ -25,34 +31,40 @@ class State:
 		emit_changed()
 
 ## Carry angle when standing.
-@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var idle_angle: float = deg_to_rad(50.0):
+@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var idle_angle: float = deg_to_rad(60.0):
 	set(value):
 		idle_angle = value
 		emit_changed()
 
 ## Carry angle when walking.
-@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var walk_angle: float = deg_to_rad(30.0):
+@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var walk_angle: float = deg_to_rad(50.0):
 	set(value):
 		walk_angle = value
 		emit_changed()
 
 ## Carry angle when running. Negative trails the item behind.
-@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var run_angle: float = deg_to_rad(-55.0):
+@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var run_angle: float = deg_to_rad(40.0):
 	set(value):
 		run_angle = value
 		emit_changed()
 
 ## Carry angle in the air.
-@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var air_angle: float = deg_to_rad(-80.0):
+@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var air_angle: float = deg_to_rad(65.0):
 	set(value):
 		air_angle = value
 		emit_changed()
 
 ## Share of the arm's swing the item turns with, from 0 (keeps its angle like a held
 ## pendulum) to 1 (fixed to the forearm).
-@export_range(0.0, 1.0, 0.01) var follow_arm: float = 0.3:
+@export_range(0.0, 1.0, 0.01) var follow_arm: float = 0.5:
 	set(value):
 		follow_arm = value
+		emit_changed()
+
+## How strongly starts, stops, jumps and landings throw the tip. 0 feels weightless.
+@export_range(0.0, 2.0, 0.01) var weight_feel: float = 0.4:
+	set(value):
+		weight_feel = value
 		emit_changed()
 
 ## How fast the tip catches up, in cycles per second.
@@ -71,13 +83,6 @@ class State:
 @export_range(0.0, 50.0, 0.5, "suffix:px") var ground_clearance: float = 5.0:
 	set(value):
 		ground_clearance = value
-		emit_changed()
-
-## If the tip ends up this far, in world pixels, from where it should be (after a
-## teleport), it snaps back instead of swinging.
-@export_range(10.0, 2000.0, 1.0, "suffix:px") var snap_distance: float = 300.0:
-	set(value):
-		snap_distance = value
 		emit_changed()
 
 
@@ -115,7 +120,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		context.bones_parent_first, pose
 	)
 	var hand: Transform2D = transforms.get(item.parent_name, Transform2D.IDENTITY)
-	if memory.tip == null:
+	if memory.swing == null:
 		var rest: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
 			context.bones_parent_first, null
 		)
@@ -129,18 +134,21 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	carry = lerpf(carry, run_angle, context.run_amount)
 	carry = lerpf(carry, air_angle, context.air_amount)
 	carry -= arm_swing * follow_arm
-	var aim: Vector2 = keep_off_ground(direction_at(carry), grip, length, ground_clearance)
-	var target: Vector2 = context.rig_to_world * (grip + aim * length)
-
-	if memory.tip == null:
-		memory.tip = SecondOrderVector2.new(frequency, damping, 0.0, target)
-	memory.tip.configure(frequency, damping, 0.0)
-	if memory.tip.value.distance_to(target) > snap_distance:
-		memory.tip.reset(target)
-	var swung: Vector2 = (
-		context.rig_to_world.affine_inverse() * memory.tip.update(context.delta, target)
-	)
-	var direction: Vector2 = keep_off_ground(
-		(swung - grip).normalized(), grip, length, ground_clearance
-	)
+	if memory.swing == null:
+		memory.swing = SecondOrderFloat.new(frequency, damping, 0.0, carry)
+	memory.swing.configure(frequency, damping, 0.0)
+	memory.swing.kick(_throw(memory, context, length))
+	var angle: float = memory.swing.update(context.delta, carry)
+	var direction: Vector2 = keep_off_ground(direction_at(angle), grip, length, ground_clearance)
 	RigKinematics.aim_bone(context.bones_parent_first, pose, bone, item.tip, direction, PI, weight)
+
+
+## Returns the turning speed the item gets from the body's change of speed this frame:
+## a tip left behind when the body starts, carried on when it stops.
+func _throw(memory: State, context: MotionContext, length: float) -> float:
+	var velocity: Vector2 = context.rig_velocity * Vector2(context.facing, 1.0)
+	var change: Vector2 = velocity - memory.previous_velocity
+	memory.previous_velocity = velocity
+	change.x *= context.facing
+	var turning_way: Vector2 = Vector2(cos(memory.swing.value), -sin(memory.swing.value))
+	return clampf(-change.dot(turning_way) / length * weight_feel, -MAX_THROW, MAX_THROW)

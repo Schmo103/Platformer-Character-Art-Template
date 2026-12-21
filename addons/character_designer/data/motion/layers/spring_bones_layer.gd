@@ -2,7 +2,8 @@
 class_name SpringBonesLayer
 extends MotionLayer
 ## Makes bones lag behind and wobble as the body moves: hair tufts, ears, antennae, bellies.
-## Each bone's tip chases where it should be with a spring.
+## Each bone's tip chases where it should be with a spring, and trails behind as the
+## character moves through the air.
 
 
 class State:
@@ -40,13 +41,6 @@ class State:
 		max_swing = value
 		emit_changed()
 
-## If a tip ends up this far, in world pixels, from where it should be (after a teleport),
-## it snaps back instead of swinging.
-@export_range(10.0, 2000.0, 1.0, "suffix:px") var snap_distance: float = 300.0:
-	set(value):
-		snap_distance = value
-		emit_changed()
-
 
 func create_state() -> RefCounted:
 	return State.new()
@@ -54,7 +48,8 @@ func create_state() -> RefCounted:
 
 func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var memory: State = state as State
-	var world_to_rig: Transform2D = context.rig_to_world.affine_inverse()
+	# How far a spring like this falls behind something moving at a steady speed.
+	var trail: Vector2 = -context.rig_velocity * damping / (PI * maxf(frequency, 0.001))
 	for bone_name: StringName in bones:
 		var bone: BoneDefinition = context.rig.find_bone(bone_name)
 		if bone == null:
@@ -62,21 +57,30 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		var transform: Transform2D = (
 			RigKinematics.global_transforms(context.bones_parent_first, pose)[bone_name]
 		)
-		var tip_world: Vector2 = context.rig_to_world * (transform * bone.tip)
+		var tip: Vector2 = transform * bone.tip
 		var spring: SecondOrderVector2 = memory.springs.get(bone_name)
 		if spring == null:
-			spring = SecondOrderVector2.new(frequency, damping, response, tip_world)
+			spring = SecondOrderVector2.new(frequency, damping, response, tip)
 			memory.springs[bone_name] = spring
 		spring.configure(frequency, damping, response)
-		if spring.value.distance_to(tip_world) > snap_distance:
-			spring.reset(tip_world)
-		var simulated: Vector2 = world_to_rig * spring.update(context.delta, tip_world)
+		var lag: Vector2 = spring.update(context.delta, tip + trail) - tip
+		lag = _within_swing(lag, bone.tip.length())
 		RigKinematics.aim_bone(
 			context.bones_parent_first,
 			pose,
 			bone_name,
 			bone.tip,
-			simulated - transform.origin,
-			max_swing,
+			tip + lag - transform.origin,
+			PI,
 			weight
 		)
+
+
+## Shortens [param lag] so a bone of [param length] swings at most [member max_swing],
+## slowing down as it gets there. Limiting the lag instead of the angle keeps a tip from
+## falling behind past its own bone's root, where it would whip around to the other side.
+func _within_swing(lag: Vector2, length: float) -> Vector2:
+	var longest: float = length * sin(minf(max_swing, deg_to_rad(80.0)))
+	if longest < 0.001:
+		return Vector2.ZERO
+	return lag.normalized() * longest * tanh(lag.length() / longest)

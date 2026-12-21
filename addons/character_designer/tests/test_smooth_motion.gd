@@ -1,0 +1,110 @@
+extends GutTest
+## Plays the hero through runs, turns and jumps and checks that nothing jumps or comes loose.
+
+const STEP: float = 1.0 / 60.0
+const GRAVITY: float = 1500.0
+const CHARACTER: String = "res://characters/sellsword.tres"
+
+var _character: ProceduralCharacter2D
+var _velocity: Vector2 = Vector2.ZERO
+var _in_air: bool = false
+
+
+func before_each() -> void:
+	_velocity = Vector2.ZERO
+	_in_air = false
+	_character = ProceduralCharacter2D.new()
+	_character.auto_animate = false
+	_character.definition = load(CHARACTER)
+	add_child_autofree(_character)
+
+
+## Moves one frame of a run right, a turn, a run left and a stop, with three jumps.
+func _advance(frame: int) -> void:
+	var wanted: float = 0.0
+	if frame >= 20 and frame < 220:
+		wanted = 215.0 if frame < 120 else -215.0
+	_velocity.x = move_toward(_velocity.x, wanted, 2400.0 * STEP)
+	if frame in [70, 160, 260]:
+		_velocity.y = -500.0
+		_in_air = true
+	if _in_air:
+		_velocity.y += GRAVITY * STEP
+		if _character.position.y + _velocity.y * STEP >= 0.0:
+			_in_air = false
+			_character.position.y = 0.0
+	if not _in_air:
+		_velocity.y = 0.0
+	_character.position += _velocity * STEP
+	_character.motion.set_state(_velocity, not _in_air, Vector2.UP)
+	_character.animate(STEP)
+
+
+## Returns the bone's angle in rig space: its own turn plus that of every bone above it.
+func _angle_on_body(bone: StringName) -> float:
+	var angle: float = 0.0
+	var node: Node2D = _character.get_bone(bone)
+	while node != null and node != _character.get_rig_root():
+		angle += node.rotation
+		node = node.get_parent() as Node2D
+	return angle
+
+
+func test_arms_and_weapon_never_jump_between_frames() -> void:
+	var bones: Array[StringName] = [
+		&"spine", &"upper_arm_front", &"upper_arm_back", &"forearm_front", &"held_item"
+	]
+	var previous: Dictionary[StringName, float] = {}
+	var worst: float = 0.0
+	for frame: int in 320:
+		var facing: int = _character.get_facing()
+		_advance(frame)
+		# The lean is mirrored on the frame the character flips, while it is narrow.
+		var flipped: bool = _character.get_facing() != facing
+		for bone: StringName in bones:
+			var angle: float = _angle_on_body(bone)
+			if frame > 0 and not flipped:
+				worst = maxf(worst, absf(angle_difference(previous[bone], angle)))
+			previous[bone] = angle
+	assert_lt(rad_to_deg(worst), 22.0, "largest turn of one bone in one frame, in degrees")
+
+
+func test_hands_stay_below_the_head_in_a_jump() -> void:
+	var highest: float = INF
+	for frame: int in 320:
+		_advance(frame)
+		var neck: Vector2 = _character.get_bone(&"head").global_position
+		for arm: StringName in [&"forearm_front", &"forearm_back"]:
+			var hand: Vector2 = _character.get_bone(arm).global_transform * Vector2(0.0, 13.0)
+			highest = minf(highest, hand.y - neck.y)
+	assert_gt(highest, 0.0, "no hand rises above the neck")
+
+
+func test_turning_narrows_and_flips_once() -> void:
+	var flips: int = 0
+	var facing: int = 1
+	var widths: Array[float] = []
+	for frame: int in 160:
+		_advance(frame)
+		widths.append(absf(_character.get_rig_root().scale.x))
+		if _character.get_facing() != facing:
+			facing = _character.get_facing()
+			flips += 1
+	assert_eq(flips, 1)
+	assert_lt(widths.slice(115, 140).min(), 0.7, "it is narrow while it flips")
+
+
+func test_a_planted_foot_moves_with_the_ground() -> void:
+	var gait: GaitCycleLayer = GaitCycleLayer.new()
+	var before: Vector2 = gait._foot_step(0.10, 100.0, 0.36, 11.0)
+	var after: Vector2 = gait._foot_step(0.20, 100.0, 0.36, 11.0)
+	assert_almost_eq(before.x - after.x, 10.0, 0.001)
+	assert_almost_eq(gait._foot_step(0.36, 100.0, 0.36, 11.0).y, 0.0, 0.001)
+
+
+func test_springy_hair_stays_within_its_swing() -> void:
+	var layer: SpringBonesLayer = SpringBonesLayer.new()
+	var longest: float = 0.0
+	for lag: float in [1.0, 10.0, 1000.0]:
+		longest = maxf(longest, layer._within_swing(Vector2(lag, 0.0), 8.0).length())
+	assert_lte(longest, 8.0 * sin(layer.max_swing) + 0.001)

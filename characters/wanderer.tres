@@ -1421,8 +1421,10 @@ taper_end = 0.65
 
 [sub_resource type="Resource" id="Resource_diegj"]
 resource_name = "Sleeve back"
-script = ExtResource("4_3klso")
-points = PackedVector2Array(-2.72, -2.97, 2.76, -2.34, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
+script = ExtResource("6_3klso")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-5.2, -0.6, -6.4, -4.2, -5.4, -6.9, -1, -5.7, 2.6, -4.2, 4.3, -1.2, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
 smoothing = 1
 color_slot = &"coat"
 shade_slot = &"coat_shade"
@@ -1598,8 +1600,10 @@ taper_end = 0.65
 
 [sub_resource type="Resource" id="Resource_igyyi"]
 resource_name = "Sleeve front"
-script = ExtResource("4_3klso")
-points = PackedVector2Array(-2.72, -2.97, 2.76, -2.34, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
+script = ExtResource("6_3klso")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-4.3, -1.2, -2.6, -4.2, 1, -5.7, 5.4, -6.9, 6.4, -4.2, 5.2, -0.6, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
 smoothing = 1
 color_slot = &"coat"
 shade_slot = &"coat_shade"
@@ -2264,7 +2268,9 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_h8281"]
 resource_name = "Loose lock"
-script = ExtResource("4_3klso")
+script = ExtResource("6_3klso")
+bend_bones = Array[StringName]([&"hair_tuft"])
+bend_softness = 2.0
 points = PackedVector2Array(2, -3.5, -1.6, -3, -3.4, 1, -4.4, 5, -6.6, 8.4, -3.2, 7.6, -3.4, 10, 0, 6.8, 1.6, 3, 3, 0)
 smoothing = 2
 color_slot = &"hair"
@@ -2277,7 +2283,8 @@ light_size = 0.5
 details = Array[ExtResource("4_7nhba")]([SubResource("Resource_10752"), SubResource("Resource_242xe")])
 outline_width = 0.7
 outline_variation = 0.6
-bone_name = &"hair_tuft"
+bone_name = &"head"
+offset = Vector2(-5.5, -6.5)
 z_index = 17
 group = &"hair"
 hidden_in_shadow = 0.2

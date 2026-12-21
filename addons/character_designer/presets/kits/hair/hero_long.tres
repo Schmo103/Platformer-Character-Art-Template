@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_g413k"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_nvo4p"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_xjrtm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="9_bend"]
 
 [sub_resource type="Resource" id="Resource_bjevb"]
 resource_name = "Hair behind"
@@ -42,7 +43,9 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_w77me"]
 resource_name = "Loose lock"
-script = ExtResource("3_nvo4p")
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"hair_tuft"])
+bend_softness = 2.0
 points = PackedVector2Array(2, -3.5, -1.6, -3, -3.4, 1, -4.4, 5, -6.6, 8.4, -3.2, 7.6, -3.4, 10, 0, 6.8, 1.6, 3, 3, 0)
 smoothing = 2
 color_slot = &"hair"
@@ -55,7 +58,8 @@ light_size = 0.5
 details = Array[ExtResource("2_g413k")]([SubResource("Resource_7jbbd"), SubResource("Resource_lnovr")])
 outline_width = 0.7
 outline_variation = 0.6
-bone_name = &"hair_tuft"
+bone_name = &"head"
+offset = Vector2(-5.5, -6.5)
 z_index = 17
 group = &"hair"
 hidden_in_shadow = 0.2

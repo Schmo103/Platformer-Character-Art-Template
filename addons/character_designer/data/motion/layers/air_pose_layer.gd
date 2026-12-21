@@ -4,13 +4,14 @@ extends MotionLayer
 ## Blends the body toward a rising pose on the way up and a falling pose on the way down.
 ##
 ## The rise and fall blend is held when the character lands, so the pose fades out with
-## the air blend instead of vanishing the instant vertical speed drops to zero.
+## the air blend instead of vanishing the instant vertical speed drops to zero. It follows
+## the speed softly, so hitting a ceiling or jumping again in the air does not jerk.
 
 
 class State:
 	extends RefCounted
-	var rising: float = 0.0
-	var falling: float = 0.0
+	## From -1 (rising at full speed) to 1 (falling at full speed).
+	var direction: SecondOrderFloat
 
 
 ## Pose while moving up.
@@ -33,6 +34,12 @@ class State:
 		full_pose_speed = value
 		emit_changed()
 
+## How quickly the body changes between the rise and fall poses. Higher is snappier.
+@export_range(0.5, 60.0, 0.1) var smoothing: float = 14.0:
+	set(value):
+		smoothing = value
+		emit_changed()
+
 ## How the speed maps to the blend. Left is the top of a jump, right is full speed.
 @export var blend_curve: Curve:
 	set(value):
@@ -51,12 +58,15 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		var blend: float = clampf(absf(vertical) / full_pose_speed, 0.0, 1.0)
 		if blend_curve != null:
 			blend = blend_curve.sample_baked(blend)
-		memory.rising = blend if vertical < 0.0 else 0.0
-		memory.falling = blend if vertical >= 0.0 else 0.0
+		var target: float = blend * signf(vertical)
+		if memory.direction == null:
+			memory.direction = SecondOrderFloat.new(smoothing / PI, 1.0, 0.0, target)
+		memory.direction.configure(smoothing / PI, 1.0, 0.0)
+		memory.direction.update(context.delta, target)
 	var amount: float = context.air_amount * weight
-	if amount <= 0.001:
+	if amount <= 0.001 or memory.direction == null:
 		return
 	if rise_pose != null:
-		rise_pose.apply_to(pose, memory.rising * amount)
+		rise_pose.apply_to(pose, clampf(-memory.direction.value, 0.0, 1.0) * amount)
 	if fall_pose != null:
-		fall_pose.apply_to(pose, memory.falling * amount)
+		fall_pose.apply_to(pose, clampf(memory.direction.value, 0.0, 1.0) * amount)

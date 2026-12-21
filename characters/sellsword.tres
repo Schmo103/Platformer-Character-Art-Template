@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/rig/rig_definition.gd" id="23_lioyf"]
 [ext_resource type="Script" path="res://addons/character_designer/data/character_definition.gd" id="24_aesq7"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="25_jcldh"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/shoulder_layer.gd" id="14_shldr"]
 
 [sub_resource type="Resource" id="Resource_uxb8e"]
 resource_name = "Idle breath"
@@ -42,32 +43,40 @@ script = ExtResource("4_v27dp")
 resource_name = "Falling"
 script = ExtResource("5_7hg4a")
 bone_rotations = Dictionary[StringName, float]({
-&"forearm_back": -20.0,
-&"forearm_front": -25.0,
+&"forearm_back": -45.0,
+&"forearm_front": -40.0,
 &"head": 6.0,
 &"spine": -3.0,
-&"upper_arm_back": 60.0,
-&"upper_arm_front": -70.0
+&"upper_arm_back": -30.0,
+&"upper_arm_front": 12.0
 })
 foot_offsets = Dictionary[StringName, Vector2]({
-&"foot_back": Vector2(-5, -2),
-&"foot_front": Vector2(4, -6)
+&"foot_back": Vector2(-9, -9),
+&"foot_front": Vector2(7, -3)
+})
+foot_pitches = Dictionary[StringName, float]({
+&"foot_back": 38.0,
+&"foot_front": 8.0
 })
 
 [sub_resource type="Resource" id="Resource_0atpg"]
 resource_name = "Rising"
 script = ExtResource("5_7hg4a")
 bone_rotations = Dictionary[StringName, float]({
-&"forearm_back": -30.0,
-&"forearm_front": -20.0,
-&"head": -8.0,
+&"forearm_back": -70.0,
+&"forearm_front": -45.0,
+&"head": -6.0,
 &"spine": 4.0,
-&"upper_arm_back": -60.0,
-&"upper_arm_front": -150.0
+&"upper_arm_back": -40.0,
+&"upper_arm_front": 32.0
 })
 foot_offsets = Dictionary[StringName, Vector2]({
-&"foot_back": Vector2(-3, -3),
-&"foot_front": Vector2(5, -14)
+&"foot_back": Vector2(-8, -4),
+&"foot_front": Vector2(8, -15)
+})
+foot_pitches = Dictionary[StringName, float]({
+&"foot_back": 45.0,
+&"foot_front": 22.0
 })
 
 [sub_resource type="Resource" id="Resource_lytnq"]
@@ -75,6 +84,10 @@ resource_name = "Air pose"
 script = ExtResource("6_4543u")
 rise_pose = SubResource("Resource_0atpg")
 fall_pose = SubResource("Resource_treno")
+
+[sub_resource type="Resource" id="Resource_shldr"]
+resource_name = "Shoulders"
+script = ExtResource("14_shldr")
 
 [sub_resource type="Resource" id="Resource_vw10u"]
 resource_name = "Squash and stretch"
@@ -108,7 +121,7 @@ script = ExtResource("13_itb1j")
 
 [sub_resource type="Resource" id="Resource_ptwdo"]
 script = ExtResource("14_ikbj1")
-layers = Array[ExtResource("1_8ophq")]([SubResource("Resource_uxb8e"), SubResource("Resource_nvvrk"), SubResource("Resource_xgp6c"), SubResource("Resource_lytnq"), SubResource("Resource_vw10u"), SubResource("Resource_gxgum"), SubResource("Resource_806ht"), SubResource("Resource_1gq33"), SubResource("Resource_6edku"), SubResource("Resource_fmwbg"), SubResource("Resource_m2i1r")])
+layers = Array[ExtResource("1_8ophq")]([SubResource("Resource_uxb8e"), SubResource("Resource_nvvrk"), SubResource("Resource_xgp6c"), SubResource("Resource_lytnq"), SubResource("Resource_shldr"), SubResource("Resource_vw10u"), SubResource("Resource_gxgum"), SubResource("Resource_806ht"), SubResource("Resource_1gq33"), SubResource("Resource_6edku"), SubResource("Resource_fmwbg"), SubResource("Resource_m2i1r")])
 
 [sub_resource type="Resource" id="Resource_18w7p"]
 script = ExtResource("15_a45xu")
@@ -706,8 +719,10 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_jc7bs"]
 resource_name = "Arm front"
-script = ExtResource("18_3lxsu")
-points = PackedVector2Array(-2.9, -3, 2.8, -2.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-4.3, -1.2, -2.6, -4.2, 1, -5.7, 5.4, -6.9, 6.4, -4.2, 5.2, -0.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
 smoothing = 1
 color_slot = &"skin"
 shade_slot = &"skin_shade"
@@ -869,8 +884,10 @@ color_slot = &"skin_light"
 
 [sub_resource type="Resource" id="Resource_5duot"]
 resource_name = "Arm back"
-script = ExtResource("18_3lxsu")
-points = PackedVector2Array(-2.9, -3, 2.8, -2.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-5.2, -0.6, -6.4, -4.2, -5.4, -6.9, -1, -5.7, 2.6, -4.2, 4.3, -1.2, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
 smoothing = 1
 color_slot = &"skin"
 shade_slot = &"skin_shade"
@@ -1940,14 +1957,17 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_dqh0i"]
 resource_name = "Topknot"
-script = ExtResource("18_3lxsu")
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"hair_tuft"])
+bend_softness = 2.0
 points = PackedVector2Array(1.2, -7.6, -0.4, -10.4, -3.2, -10.2, -4, -7.4, -6.6, -4.2, -7, 0.6, -9, 5, -6, 3.4, -5.4, 6.4, -3.4, 1.8, -2.6, -3, -0.4, -5.2)
 smoothing = 1
 color_slot = &"hair"
 shade_slot = &"hair_shade"
 details = Array[ExtResource("17_cge5p")]([SubResource("Resource_auue2"), SubResource("Resource_lncw0")])
 outline_width = 1.0
-bone_name = &"hair_tuft"
+bone_name = &"head"
+offset = Vector2(-3.7, -6)
 z_index = 22
 group = &"hair"
 
@@ -1959,7 +1979,8 @@ smoothing = 0
 color_slot = &"leather"
 shade_slot = &"leather_shade"
 outline_width = 1.0
-bone_name = &"hair_tuft"
+bone_name = &"head"
+offset = Vector2(-3.7, -6)
 z_index = 23
 group = &"hair"
 flush = true
@@ -2084,7 +2105,7 @@ flush = true
 [sub_resource type="Resource" id="Resource_xaoce"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, -2.954702, 0, -0.17444469)
+points = PackedVector2Array(-0.648, -2.954702, 0, -0.17444469)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2092,7 +2113,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_ne8ad"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, -4.78248, 0, -2.0022223, -0.846, -2.3523414)
+points = PackedVector2Array(-0.84599996, -4.78248, 0, -2.0022223, 0.846, -2.3523414)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2100,7 +2121,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_dl4c5"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 1.5011123, 0, 4.2122226)
+points = PackedVector2Array(-0.648, 1.5011123, 0, 4.2122226)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2108,7 +2129,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_pt240"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, -0.32666534, 0, 2.3844442, -0.846, 2.0066662)
+points = PackedVector2Array(-0.84599996, -0.32666534, 0, 2.3844442, 0.846, 2.0066662)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2116,7 +2137,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_endv1"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 5.583304, 0, 8.598889)
+points = PackedVector2Array(-0.648, 5.583304, 0, 8.598889)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2124,7 +2145,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_ldnyc"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, 3.7555256, 0, 6.771111, -0.846, 6.515123)
+points = PackedVector2Array(-0.84599996, 3.7555256, 0, 6.771111, 0.846, 6.515123)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2132,7 +2153,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_vbmmt"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 9.666805, 0, 12.985556)
+points = PackedVector2Array(-0.648, 9.666805, 0, 12.985556)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2140,7 +2161,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_fj7oq"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, 7.839027, 0, 11.157778, -0.846, 11.023056)
+points = PackedVector2Array(-0.84599996, 7.839027, 0, 11.157778, 0.846, 11.023056)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2148,7 +2169,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_xtnv6"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 14.338281, 0, 17.372221)
+points = PackedVector2Array(-0.648, 14.338281, 0, 17.372221)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2156,7 +2177,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_qg0hm"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, 12.510503, 0, 15.544444, -0.846, 15.295799)
+points = PackedVector2Array(-0.84599996, 12.510503, 0, 15.544444, 0.846, 15.295799)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2164,7 +2185,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_g8kup"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 19.346935, 0, 21.75889)
+points = PackedVector2Array(-0.648, 19.346935, 0, 21.75889)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2172,7 +2193,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_u42ok"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, 17.51916, 0, 19.931112, -0.846, 19.43367)
+points = PackedVector2Array(-0.84599996, 17.51916, 0, 19.931112, 0.846, 19.43367)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2180,7 +2201,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_tvvit"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 22.916786, 0, 26.145555)
+points = PackedVector2Array(-0.648, 22.916786, 0, 26.145555)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2188,7 +2209,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_oawmh"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, 21.089008, 0, 24.317778, -0.846, 24.147062)
+points = PackedVector2Array(-0.84599996, 21.089008, 0, 24.317778, 0.846, 24.147062)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2196,7 +2217,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_b14a2"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 27.223059, 0, 30.532223)
+points = PackedVector2Array(-0.648, 27.223059, 0, 30.532223)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2204,7 +2225,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_r4e67"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, 25.39528, 0, 28.704445, -0.846, 28.565887)
+points = PackedVector2Array(-0.84599996, 25.39528, 0, 28.704445, 0.846, 28.565887)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2212,7 +2233,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_0kpas"]
 resource_name = "Wraps: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.648, 32.471638, 0, 34.918888)
+points = PackedVector2Array(-0.648, 32.471638, 0, 34.918888)
 color_slot = &"leather_light"
 line_width = 0.35000000000000003
 taper_end = 0.5
@@ -2220,7 +2241,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_paqkq"]
 resource_name = "Wraps: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.84599996, 30.64386, 0, 33.09111, -0.846, 32.60779)
+points = PackedVector2Array(-0.84599996, 30.64386, 0, 33.09111, 0.846, 32.60779)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2228,7 +2249,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_hnsxx"]
 resource_name = "Haft"
 script = ExtResource("18_3lxsu")
-points = PackedVector2Array(-0.9, -9, 0.9, -9, 0.9, 38, -0.9, 38)
+points = PackedVector2Array(0.9, -9, -0.9, -9, -0.9, 38, 0.9, 38)
 smoothing = 0
 color_slot = &"leather"
 shade_slot = &"leather_shade"
@@ -2241,7 +2262,7 @@ group = &"weapon"
 [sub_resource type="Resource" id="Resource_rsieu"]
 resource_name = "Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(8.6, 21.4, 9.4, 27, 8.6, 33)
+points = PackedVector2Array(-8.6, 21.4, -9.4, 27, -8.6, 33)
 color_slot = &"deep"
 line_width = 0.9
 taper_end = 0.5
@@ -2249,7 +2270,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_h8dru"]
 resource_name = "Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(10.8, 20.8, 11.7, 27, 10.8, 33.8)
+points = PackedVector2Array(-10.8, 20.8, -11.7, 27, -10.8, 33.8)
 color_slot = &"steel_light"
 line_width = 0.8500000000000001
 taper_end = 0.5
@@ -2257,7 +2278,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_2frk5"]
 resource_name = "Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(-4, 27.8, 3, 26.6)
+points = PackedVector2Array(4, 27.8, -3, 26.6)
 color_slot = &"steel_light"
 line_width = 0.55
 taper_end = 0.5
@@ -2265,7 +2286,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_3x4ys"]
 resource_name = "Wear: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(5.425442, 23.989075, -1.0264144, 26.92026)
+points = PackedVector2Array(-5.425442, 23.989075, 1.0264144, 26.92026)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2273,7 +2294,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_kau7v"]
 resource_name = "Wear: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(7.315722, 26.190872, 5.510015, 28.933313)
+points = PackedVector2Array(-7.315722, 26.190872, -5.510015, 28.933313)
 color_slot = &"steel_light"
 line_width = 0.30000000000000004
 taper_end = 0.5
@@ -2281,7 +2302,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_uds2h"]
 resource_name = "Wear: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(7.2100005, 25.808437, 5.254628, 28.589478)
+points = PackedVector2Array(-7.2100005, 25.808437, -5.254628, 28.589478)
 color_slot = &"steel_light"
 line_width = 0.30000000000000004
 taper_end = 0.5
@@ -2289,7 +2310,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_1s8s2"]
 resource_name = "Wear: Crease"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(0.21631251, 28.337465, 5.570003, 31.473759)
+points = PackedVector2Array(-0.21631251, 28.337465, -5.570003, 31.473759)
 color_slot = &"deep"
 line_width = 0.5
 taper_end = 0.5
@@ -2297,7 +2318,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_8p7up"]
 resource_name = "Wear: Glint"
 script = ExtResource("17_cge5p")
-points = PackedVector2Array(8.152407, 29.52389, 9.91357, 32.630764)
+points = PackedVector2Array(-8.152407, 29.52389, -9.91357, 32.630764)
 color_slot = &"steel_light"
 line_width = 0.30000000000000004
 taper_end = 0.5
@@ -2305,7 +2326,7 @@ taper_end = 0.5
 [sub_resource type="Resource" id="Resource_cm162"]
 resource_name = "Axe head"
 script = ExtResource("18_3lxsu")
-points = PackedVector2Array(-2, 24, 2, 24.6, 7, 20.5, 11, 19.5, 12.4, 27, 11.4, 35, 7, 33.4, 2, 31, -2, 31.4, -6, 28)
+points = PackedVector2Array(2, 24, -2, 24.6, -7, 20.5, -11, 19.5, -12.4, 27, -11.4, 35, -7, 33.4, -2, 31, 2, 31.4, 6, 28)
 smoothing = 0
 color_slot = &"steel"
 shade_slot = &"steel_shade"

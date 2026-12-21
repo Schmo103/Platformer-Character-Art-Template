@@ -70,17 +70,26 @@ func test_the_item_keeps_its_own_angle_as_the_arm_swings() -> void:
 	assert_lt(highest - lowest, 1.2, "it sways far less than the arm")
 
 
-func test_the_item_trails_behind_when_running() -> void:
+func test_the_item_points_forward_whatever_the_body_does() -> void:
 	var layer: HeldItemLayer = HeldItemLayer.new()
 	var context: MotionContext = MotionContext.new()
 	context.rig = _rig()
 	context.bones_parent_first = context.rig.bones_parent_first()
 	context.delta = 1.0 / 60.0
-	context.move_amount = 1.0
-	context.run_amount = 1.0
 	var state: RefCounted = layer.create_state()
 	var pose: Pose = Pose.new()
-	for frame: int in 120:
+	var motion_set: MotionSet = MotionSet.new()
+	var backward: int = 0
+	for frame: int in 300:
+		# Runs one way, turns, jumps and stops.
+		var speed: float = 0.0 if frame > 240 else (220.0 if frame < 120 else -220.0)
+		var in_air: bool = frame > 170 and frame < 210
+		context.input.set_state(
+			Vector2(speed, (frame - 190) * 25.0 if in_air else 0.0), not in_air, Vector2.UP
+		)
+		context.update(motion_set, context.delta, 1.0, Transform2D.IDENTITY)
 		pose.reset()
 		layer.apply(pose, context, state)
-	assert_lt(_item_angle(context, pose), 0.0, "the tip points behind")
+		if _item_angle(context, pose) <= 0.0:
+			backward += 1
+	assert_eq(backward, 0, "the tip never points behind")

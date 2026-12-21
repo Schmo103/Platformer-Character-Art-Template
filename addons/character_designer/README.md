@@ -96,15 +96,16 @@ Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `M
 | Layer | Does |
 | --- | --- |
 | `IdleBreathLayer` | Chest rises and falls, head nods. |
-| `GaitCycleLayer` | Walk and run: foot targets, hip bounce, arm swing. Driven by distance, so feet do not slide. |
+| `GaitCycleLayer` | Walk and run: foot targets, hip bounce, arm swing, heels lifting on push-off. Driven by distance, so feet do not slide. |
 | `BodyLeanLayer` | Leans into speed and acceleration with a spring. |
-| `AirPoseLayer` | Blends rising and falling `KeyPose`s by vertical speed. |
+| `AirPoseLayer` | Blends rising and falling `KeyPose`s by vertical speed, softly. |
 | `SquashStretchLayer` | Stretch in the air, squash on landing, springy recovery. |
 | `LegIKLayer` | Two-bone IK so feet reach their targets, with ground rays and slope alignment. Put it after the layers that set foot targets. |
+| `ShoulderLayer` | Slides the shoulders along with the arms so they do not turn on a fixed pin. Put it after the layers that turn the arms. |
 | `LookAtLayer` | Head tilts toward `MotionInput.look_target`, or along the path of travel. |
 | `SpringBonesLayer` | Follow-through on chosen bones (hair, ears, antennae). |
 | `ChainPhysicsLayer` | Rope physics for a chain of bones (scarves, capes, tails). |
-| `HeldItemLayer` | Swings a held item (sword, staff, lantern) on its own bone, a child of the hand at the grip: it keeps its own carry angle per idle, walk, run and air, sways with a spring and keeps its tip off the ground. The humanoid preset drives a bone named `held_item`. |
+| `HeldItemLayer` | Points a held item (sword, axe, staff) from its own bone, a child of the hand at the grip: a carry angle each for idle, walk, run and air, the weight of its tip on starts, stops, jumps and landings, and its tip kept off the ground. Draw blades and axe heads with the cutting edge toward -x. The humanoid preset drives a bone named `held_item`. |
 | `BlinkLayer` | Random blinks by squashing eye bones. |
 
 Springs everywhere use three settings: **frequency** (how fast), **damping** (below 1 wobbles, 1 settles, above 1 is sluggish) and **response** (above 1 overshoots, below 0 anticipates).

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_78t0v"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_c4hm2"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_cmd4u"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="9_bend"]
 
 [sub_resource type="Resource" id="Resource_a873p"]
 resource_name = "Glint"
@@ -44,14 +45,17 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_0mr6h"]
 resource_name = "Topknot"
-script = ExtResource("3_c4hm2")
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"hair_tuft"])
+bend_softness = 2.0
 points = PackedVector2Array(1.2, -7.6, -0.4, -10.4, -3.2, -10.2, -4, -7.4, -6.6, -4.2, -7, 0.6, -9, 5, -6, 3.4, -5.4, 6.4, -3.4, 1.8, -2.6, -3, -0.4, -5.2)
 smoothing = 1
 color_slot = &"hair"
 shade_slot = &"hair_shade"
 details = Array[ExtResource("2_78t0v")]([SubResource("Resource_62fmy"), SubResource("Resource_c3uji")])
 outline_width = 1.0
-bone_name = &"hair_tuft"
+bone_name = &"head"
+offset = Vector2(-3.7, -6)
 z_index = 22
 group = &"hair"
 
@@ -63,7 +67,8 @@ smoothing = 0
 color_slot = &"leather"
 shade_slot = &"leather_shade"
 outline_width = 1.0
-bone_name = &"hair_tuft"
+bone_name = &"head"
+offset = Vector2(-3.7, -6)
 z_index = 23
 group = &"hair"
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_kuk2p"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_m7hag"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_kdgau"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="9_bend"]
 
 [sub_resource type="Resource" id="Resource_m0yn5"]
 resource_name = "Line"
@@ -37,8 +38,10 @@ taper_end = 0.65
 
 [sub_resource type="Resource" id="Resource_6tbib"]
 resource_name = "Sleeve front"
-script = ExtResource("3_m7hag")
-points = PackedVector2Array(-2.72, -2.97, 2.76, -2.34, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-4.3, -1.2, -2.6, -4.2, 1, -5.7, 5.4, -6.9, 6.4, -4.2, 5.2, -0.6, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
 smoothing = 1
 color_slot = &"coat"
 shade_slot = &"coat_shade"
@@ -181,8 +184,10 @@ taper_end = 0.65
 
 [sub_resource type="Resource" id="Resource_0qjas"]
 resource_name = "Sleeve back"
-script = ExtResource("3_m7hag")
-points = PackedVector2Array(-2.72, -2.97, 2.76, -2.34, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-5.2, -0.6, -6.4, -4.2, -5.4, -6.9, -1, -5.7, 2.6, -4.2, 4.3, -1.2, 3.9399998, 4.25, 4.1, 11.259999, 3.3899999, 18.279999, 0.26999998, 19.34, -3.3799999, 17.64, -3.83, 9.99, -3.86, 2.1299999)
 smoothing = 1
 color_slot = &"coat"
 shade_slot = &"coat_shade"

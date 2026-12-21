@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_yxddl"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_o7tih"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_urrfi"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="9_bend"]
 
 [sub_resource type="Resource" id="Resource_hxgbx"]
 resource_name = "Crease"
@@ -30,8 +31,10 @@ color_slot = &"skin_light"
 
 [sub_resource type="Resource" id="Resource_fi0uk"]
 resource_name = "Arm front"
-script = ExtResource("3_o7tih")
-points = PackedVector2Array(-2.9, -3, 2.8, -2.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-4.3, -1.2, -2.6, -4.2, 1, -5.7, 5.4, -6.9, 6.4, -4.2, 5.2, -0.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
 smoothing = 1
 color_slot = &"skin"
 shade_slot = &"skin_shade"
@@ -193,8 +196,10 @@ color_slot = &"skin_light"
 
 [sub_resource type="Resource" id="Resource_uff7g"]
 resource_name = "Arm back"
-script = ExtResource("3_o7tih")
-points = PackedVector2Array(-2.9, -3, 2.8, -2.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-5.2, -0.6, -6.4, -4.2, -5.4, -6.9, -1, -5.7, 2.6, -4.2, 4.3, -1.2, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
 smoothing = 1
 color_slot = &"skin"
 shade_slot = &"skin_shade"

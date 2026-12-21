@@ -4,9 +4,13 @@ extends MotionLayer
 ## Leans the body into its speed and acceleration with a springy follow-through.
 ## The head turns back partly so the character keeps looking ahead.
 
+## Speed, in character pixels per second, above which the lean no longer grows with it.
+const FULL_LEAN_SPEED: float = 60.0
+
 
 class State:
 	extends RefCounted
+	## Follows the lean in world space, so it carries on through a turn.
 	var spring: SecondOrderFloat
 	var previous_speed: float = 0.0
 
@@ -49,17 +53,17 @@ class State:
 
 @export_group("Spring")
 ## How fast the lean follows, in cycles per second.
-@export_range(0.1, 10.0, 0.05) var frequency: float = 2.0:
+@export_range(0.1, 10.0, 0.05) var frequency: float = 2.5:
 	set(value):
 		frequency = value
 		emit_changed()
 ## Below 1 wobbles, 1 settles smoothly, above 1 is sluggish.
-@export_range(0.0, 2.0, 0.01) var damping: float = 0.6:
+@export_range(0.0, 2.0, 0.01) var damping: float = 0.7:
 	set(value):
 		damping = value
 		emit_changed()
 ## Above 1 overshoots when starting, below 0 anticipates.
-@export_range(-2.0, 3.0, 0.05) var response: float = 1.0:
+@export_range(-2.0, 3.0, 0.05) var response: float = 0.0:
 	set(value):
 		response = value
 		emit_changed()
@@ -76,17 +80,18 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	memory.spring.configure(frequency, damping, response)
 	# Use the real speed in the air too: switching to zero while airborne made the lean
 	# jerk on take-off and landing.
-	var speed: float = context.rig_velocity.x
+	var speed: float = context.rig_velocity.x * context.facing
+	var direction: float = clampf(speed / FULL_LEAN_SPEED, -1.0, 1.0)
 	var acceleration: float = 0.0
 	if context.delta > 0.0:
 		acceleration = (speed - memory.previous_speed) / context.delta
 	memory.previous_speed = speed
 	var target: float = (
-		context.run_amount * speed_lean * signf(speed)
-		+ context.move_amount * speed_lean * 0.3 * signf(speed)
+		context.run_amount * speed_lean * direction
+		+ context.move_amount * speed_lean * 0.3 * direction
 		+ acceleration / 100.0 * acceleration_lean * (1.0 - context.air_amount)
 	)
 	target = clampf(target, -max_lean, max_lean)
-	var lean: float = memory.spring.update(context.delta, target) * weight
+	var lean: float = memory.spring.update(context.delta, target) * context.facing * weight
 	pose.add_rotation(spine_bone, lean)
 	pose.add_rotation(head_bone, -lean * head_counter)

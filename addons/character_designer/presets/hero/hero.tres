@@ -890,8 +890,10 @@ color_slot = &"skin_light"
 
 [sub_resource type="Resource" id="Resource_01uc4"]
 resource_name = "Arm front"
-script = ExtResource("5_2lsid")
-points = PackedVector2Array(-2.9, -3, 2.8, -2.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
+script = ExtResource("6_lr8kw")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-4.3, -1.2, -2.6, -4.2, 1, -5.7, 5.4, -6.9, 6.4, -4.2, 5.2, -0.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
 smoothing = 1
 color_slot = &"skin"
 shade_slot = &"skin_shade"
@@ -1053,8 +1055,10 @@ color_slot = &"skin_light"
 
 [sub_resource type="Resource" id="Resource_yeavp"]
 resource_name = "Arm back"
-script = ExtResource("5_2lsid")
-points = PackedVector2Array(-2.9, -3, 2.8, -2.6, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
+script = ExtResource("6_lr8kw")
+bend_bones = Array[StringName]([&"spine"])
+bend_softness = 2.5
+points = PackedVector2Array(-5.2, -0.6, -6.4, -4.2, -5.4, -6.9, -1, -5.7, 2.6, -4.2, 4.3, -1.2, 4.3, 2, 4.4, 8, 3.2, 13, 3.2, 18.2, 0.2, 19, -3.2, 17.8, -3.4, 12, -4.2, 7, -4.1, 1.5)
 smoothing = 1
 color_slot = &"skin"
 shade_slot = &"skin_shade"

@@ -18,6 +18,22 @@ func reset(positions: PackedVector2Array) -> void:
 		_lengths[index] = positions[index].distance_to(positions[index + 1])
 
 
+## Mirrors the chain left to right and moves its pinned end to [param root], for a
+## character that turned around. The chain keeps its shape and moves on by [param step_x]
+## a frame, along with the character.
+func mirror(root: Vector2, step_x: float) -> void:
+	var old_root: Vector2 = points[0]
+	for index: int in points.size():
+		points[index] = root + (points[index] - old_root) * Vector2(-1.0, 1.0)
+		_previous[index] = points[index] - Vector2(step_x, 0.0)
+
+
+## Puts the point at [param index] at [param position], moving on by [param step] a frame.
+func hold(index: int, position: Vector2, step: Vector2) -> void:
+	points[index] = position
+	_previous[index] = position - step
+
+
 ## Advances the chain by [param delta] seconds.
 ## [param root] is where the first point is pinned. [param shape] holds the positions the
 ## chain would have with no physics; [param stiffness] (0 to 1) is the share of the way

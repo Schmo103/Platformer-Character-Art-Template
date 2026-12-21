@@ -46,6 +46,11 @@ class State:
 	set(value):
 		walk_step_height = value
 		emit_changed()
+## How far the toes point down as the foot pushes off while walking.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var walk_foot_pitch: float = deg_to_rad(18.0):
+	set(value):
+		walk_foot_pitch = value
+		emit_changed()
 ## How far the hips bob up and down while walking.
 @export_range(0.0, 10.0, 0.1, "suffix:px") var walk_bounce: float = 1.5:
 	set(value):
@@ -68,10 +73,21 @@ class State:
 	set(value):
 		run_stride = value
 		emit_changed()
+## Share of the cycle each foot spends on the ground while running. Below a half there is
+## a moment in every step with both feet in the air.
+@export_range(0.1, 0.5, 0.01) var run_ground_share: float = 0.36:
+	set(value):
+		run_ground_share = value
+		emit_changed()
 ## How high a foot lifts while running.
 @export_range(0.0, 60.0, 0.5, "suffix:px") var run_step_height: float = 11.0:
 	set(value):
 		run_step_height = value
+		emit_changed()
+## How far the toes point down as the foot pushes off while running.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var run_foot_pitch: float = deg_to_rad(40.0):
+	set(value):
+		run_foot_pitch = value
 		emit_changed()
 ## How far the hips bob up and down while running.
 @export_range(0.0, 20.0, 0.1, "suffix:px") var run_bounce: float = 3.0:
@@ -104,23 +120,29 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	if memory.rest_feet.is_empty():
 		_store_rest_feet(memory, context)
 	var run: float = context.run_amount
-	var move: float = context.move_amount * weight
+	# The feet and arms leave the cycle in the air and pick it up again on landing.
+	var move: float = context.move_amount * weight * (1.0 - context.air_amount)
 	var stride: float = lerpf(walk_stride, run_stride, run)
 	memory.phase = fposmod(memory.phase + context.ground_distance() / stride, 1.0)
 
+	var planted: float = lerpf(0.5, run_ground_share, run)
 	var step_height: float = lerpf(walk_step_height, run_step_height, run)
 	for index: int in feet.size():
 		var foot: StringName = feet[index]
 		if not memory.rest_feet.has(foot):
 			continue
 		var foot_phase: float = fposmod(memory.phase + float(index) / float(feet.size()), 1.0)
-		var step: Vector2 = _foot_step(foot_phase, stride, step_height)
+		var step: Vector2 = _foot_step(foot_phase, stride, planted, step_height)
 		pose.set_foot_target(
-			foot, memory.rest_feet[foot] + Vector2(step.x * move, 0.0), step.y * move
+			foot,
+			memory.rest_feet[foot] + Vector2(step.x * move, 0.0),
+			step.y * move,
+			_foot_pitch(foot_phase, planted) * lerpf(walk_foot_pitch, run_foot_pitch, run) * move
 		)
 
 	var bounce: float = lerpf(walk_bounce, run_bounce, run)
-	var bob: float = 0.5 - 0.5 * cos(memory.phase * TAU * 2.0)
+	# The hips are lowest halfway through each step's time on the ground.
+	var bob: float = 0.5 + 0.5 * cos((memory.phase - planted * 0.5) * TAU * 2.0)
 	pose.add_offset(hips_bone, Vector2(0.0, (bounce * bob + run_crouch * run) * move))
 
 	var swing: float = lerpf(walk_arm_swing, run_arm_swing, run) * move
@@ -133,14 +155,27 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 
 
 ## Returns the foot's forward offset (x) and lift (y) at [param foot_phase].
-## The first half of the cycle is stance (foot planted, sliding back relative to the body),
-## the second half is swing (foot lifted and carried forward).
-func _foot_step(foot_phase: float, stride: float, step_height: float) -> Vector2:
-	var reach: float = stride * 0.25
-	if foot_phase < 0.5:
-		return Vector2(lerpf(reach, -reach, foot_phase * 2.0), 0.0)
-	var swing: float = (foot_phase - 0.5) * 2.0
-	return Vector2(lerpf(-reach, reach, smoothstep(0.0, 1.0, swing)), sin(swing * PI) * step_height)
+## The [param planted] first part of the cycle is stance (foot on the ground, sliding back
+## relative to the body), the rest is swing (foot lifted and carried forward).
+func _foot_step(foot_phase: float, stride: float, planted: float, step_height: float) -> Vector2:
+	var reach: float = stride * planted * 0.5
+	if foot_phase < planted:
+		return Vector2(lerpf(reach, -reach, foot_phase / planted), 0.0)
+	var swing: float = (foot_phase - planted) / (1.0 - planted)
+	# Leaves and meets the ground at the speed the planted foot moves, so there is no jerk.
+	var ground_speed: float = 2.0 * reach * (1.0 - planted) / planted
+	var follow_through: float = ground_speed * swing * (swing - 1.0) * (2.0 * swing - 1.0)
+	var forward: float = lerpf(-reach, reach, smoothstep(0.0, 1.0, swing)) - follow_through
+	return Vector2(forward, (0.5 - 0.5 * cos(swing * TAU)) * step_height)
+
+
+## Returns how far through its push-off the foot is at [param foot_phase]: 1 is toes fully
+## down, just after leaving the ground, and slightly negative is toes up before landing.
+func _foot_pitch(foot_phase: float, planted: float) -> float:
+	if foot_phase < planted:
+		return 0.0
+	var swing: float = (foot_phase - planted) / (1.0 - planted)
+	return sin(swing * TAU) * (1.0 - swing) * 1.4
 
 
 func _store_rest_feet(memory: State, context: MotionContext) -> void:
