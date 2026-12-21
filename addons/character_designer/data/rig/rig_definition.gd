@@ -10,6 +10,13 @@ extends Resource
 		bones = value
 		emit_changed()
 
+## Which kind of body this is, like [code]hero[/code]. Characters with the same body can
+## wear the same [PartKit]s. Leave empty for the simple humanoid.
+@export var body: StringName = &"":
+	set(value):
+		body = value
+		emit_changed()
+
 
 ## Returns the bone called [param bone_name], or null.
 func find_bone(bone_name: StringName) -> BoneDefinition:

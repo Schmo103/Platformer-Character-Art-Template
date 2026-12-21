@@ -85,3 +85,16 @@ extends BodyPart
 	set(value):
 		outline_variation = value
 		emit_changed()
+
+
+## Returns the palette slots the part and its details are painted with, each once.
+func get_slots() -> Array[StringName]:
+	var used: Array[StringName] = [color_slot, shade_slot, shadow_slot, light_slot, outline_slot]
+	for detail: PartDetail in details:
+		if detail != null:
+			used.append(detail.color_slot)
+	var slots: Array[StringName] = []
+	for slot: StringName in used:
+		if slot != &"" and not slots.has(slot):
+			slots.append(slot)
+	return slots

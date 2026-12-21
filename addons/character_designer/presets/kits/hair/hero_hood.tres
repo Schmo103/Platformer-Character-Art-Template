@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_6yrte"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_mkons"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_5jo07"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_xl1ah"]
+
+[sub_resource type="Resource" id="Resource_b4r70"]
+resource_name = "Hood behind"
+script = ExtResource("3_5jo07")
+points = PackedVector2Array(4.6, -15, 6, -11, 5.4, -4, 4, 1.5, -4, 2.5, -6, -6, -4, -14)
+smoothing = 1
+color_slot = &"mantle_shade"
+outline_width = 1.0
+bone_name = &"head"
+z_index = 15
+group = &"hair"
+
+[sub_resource type="Resource" id="Resource_u36uy"]
+resource_name = "Hood shadow"
+script = ExtResource("3_5jo07")
+points = PackedVector2Array(5, -14, 4.9, -10.6, 2, -10.4, -0.6, -9, -1.4, -4, -0.4, 0, -4, 1, -5, -8, -2, -14)
+smoothing = 1
+color_slot = &"deep"
+outline_width = 1.0
+bone_name = &"head"
+z_index = 21
+group = &"hair"
+flush = true
+
+[sub_resource type="Resource" id="Resource_6vgba"]
+resource_name = "Fold light"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(-1.6800001, -16, -4.2799997, -11, -4.6800003, -3)
+color_slot = &"mantle_light"
+line_width = 0.5
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_era24"]
+resource_name = "Fold shade"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(-2.4, -16, -5, -11, -5.4, -3)
+color_slot = &"mantle_shade"
+line_width = 1.75
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_nmt74"]
+resource_name = "Fold"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(-2.4, -16, -5, -11, -5.4, -3)
+color_slot = &"deep"
+line_width = 0.75
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_6nekb"]
+resource_name = "Fold light"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(1.54, -16.4, -2.46, -12, -3.6599998, -6)
+color_slot = &"mantle_light"
+line_width = 0.35000000000000003
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_ryfj0"]
+resource_name = "Fold shade"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(1, -16.4, -3, -12, -4.2, -6)
+color_slot = &"mantle_shade"
+line_width = 1.3
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_hfuvc"]
+resource_name = "Fold"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(1, -16.4, -3, -12, -4.2, -6)
+color_slot = &"deep"
+line_width = 0.55
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_jmf1x"]
+resource_name = "Crease"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(-6, 0.6, -4, 2, -2, 2)
+color_slot = &"deep"
+line_width = 0.7000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_4lexo"]
+resource_name = "Glint"
+script = ExtResource("2_mkons")
+points = PackedVector2Array(4.4, -14.6, 1.6, -15, -1, -13, -2.2, -10.4)
+color_slot = &"mantle_light"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_lks2k"]
+resource_name = "Raised hood"
+script = ExtResource("3_5jo07")
+points = PackedVector2Array(5.6, -13, 4.6, -16.6, 1.4, -18.8, -3, -18, -6.4, -14.4, -7.8, -9, -7.6, -3, -6.6, 2.6, -2.6, 4.2, 1.4, 3.2, -1.4, 0.4, -2.8, -4, -2.6, -8.6, -1, -11.8, 2.4, -13.2)
+smoothing = 1
+color_slot = &"mantle"
+shade_slot = &"mantle_shade"
+details = Array[ExtResource("2_mkons")]([SubResource("Resource_6vgba"), SubResource("Resource_era24"), SubResource("Resource_nmt74"), SubResource("Resource_6nekb"), SubResource("Resource_ryfj0"), SubResource("Resource_hfuvc"), SubResource("Resource_jmf1x"), SubResource("Resource_4lexo")])
+outline_width = 1.0
+bone_name = &"head"
+z_index = 22
+group = &"hair"
+
+[resource]
+script = ExtResource("4_xl1ah")
+display_name = "Raised hood"
+group = &"hair"
+body = &"hero"
+parts = Array[ExtResource("1_6yrte")]([SubResource("Resource_b4r70"), SubResource("Resource_u36uy"), SubResource("Resource_lks2k")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"mantle": Color(0.35686275, 0.41960785, 0.47058824, 1),
+&"mantle_light": Color(0.5678117, 0.5869365, 0.5751153, 1),
+&"mantle_shade": Color(0.20437649, 0.23524706, 0.29632944, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

@@ -1,0 +1,202 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_tch4r"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_hi0ew"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_0ahwm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_bq1ng"]
+
+[sub_resource type="Resource" id="Resource_wfaba"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(0.84, -3.85, 2.3799999, -4.06, 3.99, -4.06)
+smoothing = 4
+color_slot = &"deep"
+line_width = 0.48
+taper_start = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_a2uvt"]
+resource_name = "Lip"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(1.68, -3.57, 2.8, -3.5, 3.6399999, -3.7099998, 3.36, -3.1499999, 2.1, -3.01)
+smoothing = 1
+color_slot = &"skin_shade"
+
+[sub_resource type="Resource" id="Resource_7liwa"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(-1.4, -2.9399998, -1.1899999, -1.8199999, -1.26, -0.42)
+smoothing = 4
+color_slot = &"beard_light"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_odsl1"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(-0.7, -2.59, -0.48999998, -1.8199999, -0.56, -0.42)
+smoothing = 4
+color_slot = &"beard_shade"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_1d3mb"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(0, -2.24, 0.21, -1.8199999, 0.14, -0.42)
+smoothing = 4
+color_slot = &"beard_light"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_2r2yg"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(0.7, -2.9399998, 0.90999997, -1.8199999, 0.84, -0.42)
+smoothing = 4
+color_slot = &"beard_shade"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_b4531"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(1.4, -2.59, 1.61, -1.8199999, 1.54, -0.42)
+smoothing = 4
+color_slot = &"beard_light"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_wq0s3"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(2.1, -2.24, 2.31, -1.8199999, 2.24, -0.42)
+smoothing = 4
+color_slot = &"beard_shade"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_8bw37"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(2.8, -2.9399998, 3.01, -1.8199999, 2.9399998, -0.42)
+smoothing = 4
+color_slot = &"beard_light"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_v2xlb"]
+resource_name = "Line"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(3.5, -2.59, 3.7099998, -1.8199999, 3.6399999, -0.42)
+smoothing = 4
+color_slot = &"beard_shade"
+opacity = 0.8
+line_width = 0.28
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_i5x7r"]
+resource_name = "Beard"
+script = ExtResource("3_0ahwm")
+points = PackedVector2Array(-3.6399999, -6.44, -2.6599998, -5.6, -1.8199999, -4.2, -0.56, -4.48, 0.42, -5.18, 1.9599999, -5.5299997, 2.9399998, -5.25, 3.78, -5.6, 4.48, -5.04, 4.3399997, -3.08, 3.78, -1.26, 2.8, 0.28, 1.26, 0.56, -0.7, -0.28, -2.6599998, -2.24, -3.6399999, -4.2)
+smoothing = 0
+color_slot = &"beard"
+shade_slot = &"beard_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"beard_shade"
+shadow_size = 1.4
+light_slot = &"beard_light"
+light_size = 0.5
+details = Array[ExtResource("2_hi0ew")]([SubResource("Resource_wfaba"), SubResource("Resource_a2uvt"), SubResource("Resource_7liwa"), SubResource("Resource_odsl1"), SubResource("Resource_1d3mb"), SubResource("Resource_2r2yg"), SubResource("Resource_b4531"), SubResource("Resource_wq0s3"), SubResource("Resource_8bw37"), SubResource("Resource_v2xlb")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 20
+group = &"beard"
+flush = true
+
+[sub_resource type="Resource" id="Resource_8jppv"]
+resource_name = "Crease"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(-0.4, 1.2, 1.4, 2.8, 3.2, 1.2)
+color_slot = &"deep"
+line_width = 0.7000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_sytwj"]
+resource_name = "Crease"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(-0.15, 3.5, 1.4, 5.1, 3, 3.5)
+color_slot = &"deep"
+line_width = 0.7000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_mbfy4"]
+resource_name = "Crease"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(0.1, 5.8, 1.4, 7.4, 2.8, 5.8)
+color_slot = &"deep"
+line_width = 0.7000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_nrhxa"]
+resource_name = "Crease"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(0.35, 8.1, 1.4, 9.7, 2.6, 8.1)
+color_slot = &"deep"
+line_width = 0.7000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_ou4mu"]
+resource_name = "Trim edge"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(0.1, 9, 1.4, 9.6, 2.7, 9)
+color_slot = &"deep"
+line_width = 1.7000000000000002
+taper_start = 0.0
+taper_end = 0.0
+
+[sub_resource type="Resource" id="Resource_83m20"]
+resource_name = "Trim"
+script = ExtResource("2_hi0ew")
+points = PackedVector2Array(0.1, 9, 1.4, 9.6, 2.7, 9)
+color_slot = &"gold"
+line_width = 0.8
+taper_start = 0.0
+taper_end = 0.0
+
+[sub_resource type="Resource" id="Resource_3a06d"]
+resource_name = "Beard braid"
+script = ExtResource("3_0ahwm")
+points = PackedVector2Array(-1, -1, 3.6, -1.2, 3.8, 2.4, 2.8, 6, 2.6, 9.6, 1.4, 12, 0.4, 9.4, 0, 5.6, -1, 2.4)
+smoothing = 0
+color_slot = &"beard"
+shade_slot = &"beard_shade"
+details = Array[ExtResource("2_hi0ew")]([SubResource("Resource_8jppv"), SubResource("Resource_sytwj"), SubResource("Resource_mbfy4"), SubResource("Resource_nrhxa"), SubResource("Resource_ou4mu"), SubResource("Resource_83m20")])
+outline_width = 1.0
+bone_name = &"head"
+z_index = 20
+group = &"beard"
+
+[resource]
+script = ExtResource("4_bq1ng")
+display_name = "Braided beard"
+group = &"beard"
+body = &"hero"
+parts = Array[ExtResource("1_tch4r")]([SubResource("Resource_i5x7r"), SubResource("Resource_3a06d")])
+colors = Dictionary[StringName, Color]({
+&"beard": Color(0.2901961, 0.2, 0.15686275, 1),
+&"beard_light": Color(0.5230118, 0.43936002, 0.36429176, 1),
+&"beard_shade": Color(0.17157647, 0.1272, 0.14197649, 1),
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"gold": Color(0.7254902, 0.5529412, 0.23529412, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"skin_shade": Color(0.39924708, 0.3047059, 0.28475294, 1)
+})

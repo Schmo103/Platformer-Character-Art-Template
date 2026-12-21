@@ -4,13 +4,18 @@ extends SubViewportContainer
 ## a bone overlay, puppet mode and keyboard-driven playground mode.
 ##
 ## Scroll to zoom, drag with the middle or right mouse button to pan.
-## In edit mode the character holds its rest pose and its bones and shapes can be dragged.
+## In edit mode the character holds its rest pose and its bones and shapes can be dragged,
+## or its ink marks while [member inking], or drawn on with the pen.
 ## In playground mode click the preview, then use the arrow keys, Shift to run and Space to jump.
 ## Alt+drag a reference picture to move it. Drop image files from the FileSystem dock to
 ## add them as references.
 
 ## Emitted when a shape is clicked in edit mode.
 signal part_clicked(part: BodyPart)
+## Emitted when an ink mark is clicked while inking, or null when the click missed them all.
+signal mark_clicked(mark: PartDetail)
+## Emitted when whoever drew with the pen has to stop.
+signal pen_put_down
 ## Emitted when a reference picture is clicked in pick mode. [param at] is in screen space.
 signal color_picked(color: Color, at: Vector2)
 ## Emitted when image files are dropped on the preview.
@@ -30,6 +35,10 @@ const PlaygroundTerrain: GDScript = preload(
 const EditGizmos: GDScript = preload(
 	"res://addons/character_designer/editor/preview/edit_gizmos.gd"
 )
+const MarkHandles: GDScript = preload(
+	"res://addons/character_designer/editor/preview/mark_handles.gd"
+)
+const PenLayer: GDScript = preload("res://addons/character_designer/editor/preview/pen_layer.gd")
 const BoneOverlay: GDScript = preload(
 	"res://addons/character_designer/editor/preview/bone_overlay.gd"
 )
@@ -59,6 +68,11 @@ var edit_mode: bool = false:
 	set(value):
 		edit_mode = value
 		_apply_mode()
+## In edit mode, shows handles for ink marks instead of bones and shapes.
+var inking: bool = false:
+	set(value):
+		inking = value
+		_apply_mode()
 ## The next click on a reference picture picks its color instead of editing.
 var pick_mode: bool = false:
 	set(value):
@@ -70,6 +84,7 @@ var undo_redo: EditorUndoRedoManager:
 		undo_redo = value
 		if _gizmos != null:
 			_gizmos.undo_redo = value
+			_mark_handles.undo_redo = value
 ## Drives puppet mode. Set its state, speed and facing from outside.
 var puppet: RefCounted = PuppetDriver.new()
 
@@ -79,6 +94,8 @@ var _terrain: Node2D
 var _character: ProceduralCharacter2D
 var _overlay: Node2D
 var _gizmos: Node2D
+var _mark_handles: Node2D
+var _pen: Node2D
 var _references_behind: Node2D
 var _references_in_front: Node2D
 var _dragged_reference: ReferenceImage
@@ -121,6 +138,17 @@ func _ready() -> void:
 	_gizmos.z_index = 101
 	_gizmos.part_clicked.connect(part_clicked.emit)
 	_viewport.add_child(_gizmos)
+	_mark_handles = MarkHandles.new()
+	_mark_handles.character = _character
+	_mark_handles.undo_redo = undo_redo
+	_mark_handles.z_index = 101
+	_mark_handles.part_clicked.connect(part_clicked.emit)
+	_mark_handles.mark_clicked.connect(mark_clicked.emit)
+	_viewport.add_child(_mark_handles)
+	_pen = PenLayer.new()
+	_pen.z_index = 102
+	_pen.put_away.connect(_on_pen_put_away)
+	_viewport.add_child(_pen)
 	_camera = Camera2D.new()
 	_viewport.add_child(_camera)
 	_camera.make_current()
@@ -140,6 +168,35 @@ func set_selected(resource: Resource) -> void:
 	_overlay.selected_bone = resource.name if resource is BoneDefinition else &""
 	_gizmos.selected_shape = resource as ShapePart
 	_gizmos.selected_cloth = resource as ClothPart
+	_mark_handles.part = resource as FilledPart
+
+
+## Shows the points of [param mark], a detail of the selected part, or of none for null.
+func select_mark(mark: PartDetail) -> void:
+	_mark_handles.mark = mark
+
+
+## Returns the character shown.
+func get_character() -> ProceduralCharacter2D:
+	return _character
+
+
+## Lets the user draw over the character in edit mode. [param on_drawn] is called with the
+## corner points of every line, in the preview's world, until [method put_pen_down]. With
+## [param closed] the lines are loops.
+func pick_pen_up(on_drawn: Callable, closed: bool) -> void:
+	_pen.pick_up(on_drawn, closed)
+	mouse_default_cursor_shape = CURSOR_CROSS
+
+
+func put_pen_down() -> void:
+	if _pen.is_held():
+		_pen.put_down()
+
+
+func _on_pen_put_away() -> void:
+	mouse_default_cursor_shape = CURSOR_ARROW
+	pen_put_down.emit()
 
 
 ## Advances the preview by exactly one frame. Used for frame stepping while paused.
@@ -189,7 +246,10 @@ func _update_playground(delta: float, motion_set: MotionSet) -> void:
 func _apply_mode() -> void:
 	if _terrain == null:
 		return
-	_gizmos.visible = edit_mode
+	_gizmos.visible = edit_mode and not inking
+	_mark_handles.visible = edit_mode and inking
+	if not edit_mode:
+		put_pen_down()
 	_overlay.visible = show_bones and not edit_mode
 	if mode == Mode.PUPPET or edit_mode:
 		_terrain.points = PlaygroundTerrain.FLAT_GROUND
@@ -224,7 +284,8 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if edit_mode and event is InputEventMouse:
 		var world: Vector2 = _to_world((event as InputEventMouse).position)
-		if _gizmos.handle_mouse(event, world):
+		var handles: Node2D = _mark_handles if inking else _gizmos
+		if _pen.handle_mouse(event, world) or handles.handle_mouse(event, world):
 			grab_focus()
 			accept_event()
 			return

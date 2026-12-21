@@ -1,0 +1,266 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_4ky7n"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_0ajfm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/cloth_part.gd" id="3_yd6ca"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_6alwn"]
+
+[sub_resource type="Resource" id="Resource_5ox53"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.0034349978, 0.24668653, -0.007402492, 0.56356823, -0.0019088092, 0.88044995)
+color_slot = &"mantle_light"
+line_width = 0.75
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_nvnex"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.062472012, 0.24668652, 0.038931165, 0.56356823, 0.036220334, 0.88044995)
+color_slot = &"mantle_shade"
+line_width = 2.75
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_o22ny"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.062472012, 0.24668652, 0.038931165, 0.56356823, 0.036220334, 0.88044995)
+color_slot = &"deep"
+line_width = 1.2000000000000002
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_pwlde"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.12446074, 0.29396617, 0.13453473, 0.59562814, 0.12542231, 0.8972903)
+color_slot = &"mantle_light"
+line_width = 0.8
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_0f0sb"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.18409058, 0.29396614, 0.18221016, 0.5956282, 0.16513601, 0.8972903)
+color_slot = &"mantle_shade"
+line_width = 2.9000000000000004
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_xprdt"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.18409058, 0.29396614, 0.18221016, 0.5956282, 0.16513601, 0.8972903)
+color_slot = &"deep"
+line_width = 1.25
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_hvgsp"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.22909118, 0.18236408, 0.23744586, 0.5668451, 0.24014392, 0.95132613)
+color_slot = &"mantle_light"
+line_width = 0.7000000000000001
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_d1ifx"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.28678325, 0.18236406, 0.28010914, 0.5668451, 0.27399024, 0.9513262)
+color_slot = &"mantle_shade"
+line_width = 2.5500000000000003
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_j60fh"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.28678325, 0.18236406, 0.28010914, 0.5668451, 0.27399024, 0.9513262)
+color_slot = &"deep"
+line_width = 1.1
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_lojj6"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.36277896, 0.14894678, 0.36229062, 0.5534607, 0.38027158, 0.9579746)
+color_slot = &"mantle_light"
+line_width = 0.6000000000000001
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_ytmm6"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.41492784, 0.14894679, 0.4000161, 0.5534607, 0.4098235, 0.9579747)
+color_slot = &"mantle_shade"
+line_width = 2.25
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_4if8h"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.41492784, 0.14894679, 0.4000161, 0.5534607, 0.4098235, 0.9579747)
+color_slot = &"deep"
+line_width = 0.9500000000000001
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_qxyxm"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.50559366, 0.14938533, 0.5266845, 0.52851737, 0.5291354, 0.9076493)
+color_slot = &"mantle_light"
+line_width = 0.55
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_3pvuy"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.55420554, 0.14938533, 0.5624763, 0.5285173, 0.55745786, 0.9076493)
+color_slot = &"mantle_shade"
+line_width = 2.1
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_t64er"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.55420554, 0.14938533, 0.5624763, 0.5285173, 0.55745786, 0.9076493)
+color_slot = &"deep"
+line_width = 0.9
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_quheh"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.6208997, 0.22388835, 0.6423657, 0.57022566, 0.65359193, 0.916563)
+color_slot = &"mantle_light"
+line_width = 0.7000000000000001
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_j7e48"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.6787914, 0.22388835, 0.68670386, 0.57022566, 0.68951887, 0.916563)
+color_slot = &"mantle_shade"
+line_width = 2.6500000000000004
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_gspfv"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.6787914, 0.22388835, 0.68670386, 0.57022566, 0.68951887, 0.916563)
+color_slot = &"deep"
+line_width = 1.1500000000000001
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_h5h8v"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.73408943, 0.17288819, 0.74187183, 0.5185864, 0.7777443, 0.8642846)
+color_slot = &"mantle_light"
+line_width = 0.8
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_1h7fw"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.7999064, 0.17288817, 0.79175186, 0.5185864, 0.8179008, 0.8642846)
+color_slot = &"mantle_shade"
+line_width = 2.85
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_01qus"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.7999064, 0.17288817, 0.79175186, 0.5185864, 0.8179008, 0.8642846)
+color_slot = &"deep"
+line_width = 1.25
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_jw5qi"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.91720086, 0.14956404, 0.9448813, 0.52703863, 0.959458, 0.904513)
+color_slot = &"mantle_light"
+line_width = 0.4
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_8dxln"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.95336765, 0.14956404, 0.9715421, 0.5270386, 0.9805697, 0.90451306)
+color_slot = &"mantle_shade"
+line_width = 1.55
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_oha4g"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_0ajfm")
+points = PackedVector2Array(0.95336765, 0.14956404, 0.9715421, 0.5270386, 0.9805697, 0.90451306)
+color_slot = &"deep"
+line_width = 0.65
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_p8geb"]
+resource_name = "Cape"
+script = ExtResource("3_yd6ca")
+pin_start = Vector2(5, -25)
+pin_end = Vector2(-10, -25)
+hang_direction = Vector2(-0.16, 1)
+length = 66.0
+hem_width = 2.1
+columns = 7
+rows = 13
+hem_cut = PackedVector2Array(0, 0.95, 0.1, 1, 0.2, 0.93, 0.31, 0.99, 0.42, 0.94, 0.52, 1, 0.63, 0.93, 0.74, 1, 0.86, 0.94, 1, 0.98)
+folds = false
+inertia = 0.55
+drag = 0.14
+stiffness = 0.05
+max_bend = 0.4886921905584123
+collide_with = Array[StringName]([&"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
+smoothing = 2
+color_slot = &"mantle"
+shade_slot = &"mantle_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_size = 1.4
+light_size = 0.5
+details = Array[ExtResource("2_0ajfm")]([SubResource("Resource_5ox53"), SubResource("Resource_nvnex"), SubResource("Resource_o22ny"), SubResource("Resource_pwlde"), SubResource("Resource_0f0sb"), SubResource("Resource_xprdt"), SubResource("Resource_hvgsp"), SubResource("Resource_d1ifx"), SubResource("Resource_j60fh"), SubResource("Resource_lojj6"), SubResource("Resource_ytmm6"), SubResource("Resource_4if8h"), SubResource("Resource_qxyxm"), SubResource("Resource_3pvuy"), SubResource("Resource_t64er"), SubResource("Resource_quheh"), SubResource("Resource_j7e48"), SubResource("Resource_gspfv"), SubResource("Resource_h5h8v"), SubResource("Resource_1h7fw"), SubResource("Resource_01qus"), SubResource("Resource_jw5qi"), SubResource("Resource_8dxln"), SubResource("Resource_oha4g")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"spine"
+z_index = -9
+group = &"back"
+
+[resource]
+script = ExtResource("4_6alwn")
+display_name = "Tattered cape"
+group = &"back"
+body = &"hero"
+parts = Array[ExtResource("1_4ky7n")]([SubResource("Resource_p8geb")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"mantle": Color(0.35686275, 0.41960785, 0.47058824, 1),
+&"mantle_light": Color(0.5678117, 0.5869365, 0.5751153, 1),
+&"mantle_shade": Color(0.20437649, 0.23524706, 0.29632944, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

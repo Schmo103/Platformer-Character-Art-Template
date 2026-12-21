@@ -19,6 +19,13 @@ extends Resource
 		group = value
 		emit_changed()
 
+## The [member RigDefinition.body] the parts were drawn for. The designer offers the kit to
+## characters with that body.
+@export var body: StringName = &"":
+	set(value):
+		body = value
+		emit_changed()
+
 ## The parts to add. They attach to bones by name, so the character needs those bones.
 ## Leave empty for a kit that only removes, like "no hat".
 @export var parts: Array[BodyPart] = []:
@@ -79,6 +86,7 @@ static func from_character(
 	var kit: PartKit = PartKit.new()
 	kit.display_name = kit_name
 	kit.group = group_name
+	kit.body = definition.rig.body if definition.rig != null else &""
 	var kit_parts: Array[BodyPart] = []
 	var kit_colors: Dictionary[StringName, Color] = {}
 	for part: BodyPart in definition.parts:
@@ -86,8 +94,7 @@ static func from_character(
 			continue
 		kit_parts.append(part.duplicate_deep(Resource.DEEP_DUPLICATE_ALL))
 		if part is FilledPart and definition.palette != null:
-			var filled: FilledPart = part as FilledPart
-			for slot: StringName in [filled.color_slot, filled.shade_slot, filled.outline_slot]:
+			for slot: StringName in (part as FilledPart).get_slots():
 				if definition.palette.colors.has(slot):
 					kit_colors[slot] = definition.palette.colors[slot]
 	kit.parts = kit_parts

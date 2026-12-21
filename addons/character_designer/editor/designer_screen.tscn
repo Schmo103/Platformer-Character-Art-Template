@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://addons/character_designer/editor/designer_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/rig_tree_panel.gd" id="2_rig"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/build_panel.gd" id="7_build"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/reference_panel.gd" id="8_reference"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/style_panel.gd" id="9_style"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/ink_panel.gd" id="10_ink"]
 
 [node name="DesignerScreen" type="Control"]
 layout_mode = 3
@@ -95,7 +96,7 @@ script = ExtResource("4_bar")
 
 [node name="SideTabs" type="TabContainer" parent="Layout/MainSplit/RightSplit"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 current_tab = 0
 
@@ -111,6 +112,12 @@ visible = false
 layout_mode = 2
 script = ExtResource("7_build")
 metadata/_tab_index = 1
+
+[node name="InkPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("10_ink")
 
 [node name="StylePanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
 unique_name_in_owner = true

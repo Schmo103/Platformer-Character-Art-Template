@@ -25,10 +25,23 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `PartKit` | A swappable set of parts, like a hairstyle or a head. Parts with the same `group` are swapped together. |
 | `ReferenceImage` | A picture shown in the designer to trace or compare against. Games ignore it. |
 
+## Make a character in the ink look
+
+A new character starts from the **Hero** preset: realistic proportions, drawn in the Heavy Ink style. The style's shader does the lighting, so parts only need a flat color and black ink marks.
+
+1. **Build tab:** click pictures of kits to change head, hair, beard, shoulders, torso, arms, legs, belt, cape and weapon. Kits belong to a body: only those drawn for the character's body (`RigDefinition.body`) are offered.
+2. **Colors:** pick a **Scheme** to recolor clothes, leather and metal together, or click a material's first swatch. Its light and shade are worked out for you.
+3. **Ink tab:** click a part, then add folds, creases, wraps, strands, chain mail, wear or a patch in one click; click again for another variation. Or pick a brush and draw on the part. Without a brush, click a mark to drag it or its points. **Sink into shadow** hides parts that are hard to draw, like hands. **Lies flat** joins small things like buckles to the part below.
+4. **New shapes:** select a bone or part on the left, press **Draw part** and draw its outline. **Other side** copies it to the other arm or leg, behind the body and in shadow.
+5. **Ink the whole character** gives every part without marks the ones that suit its material. Use it on characters you drew from scratch, or on the simple Humanoid.
+6. **Style tab:** choose another look, or tune this one with its sliders. The character gets its own copy of the style; **Save style** makes it available to others.
+
+`characters/sellsword.tres` was made this way. Your own color schemes are `Palette` files in `res://characters/schemes/`.
+
 ## Build a character from reference pictures
 
 1. **Reference tab:** press **Add picture...** or drop images from the FileSystem dock onto the preview. Pictures from outside the project are copied to `res://characters/references/`. The first picture goes behind the character; more go beside it. Change **Place**, **Opacity** and **Size** per picture, and Alt+drag a picture to move it.
-2. **Colors:** press **Pick color** and click a picture, or press **Find colors** to list a picture's main colors and click one. Then choose the palette slot it goes into. A slot's `_shade` partner (like `skin_shade`) follows along so the shading keeps its look.
+2. **Colors:** press **Pick color** and click a picture, or press **Find colors** to list a picture's main colors and click one. Then choose the palette slot it goes into. A slot's `_shade` and `_light` partners (like `skin_shade`) follow along.
 3. **Build tab:** put on part kits (heads, hair, torsos, scarf), then drag the proportion sliders: head size, torso, arm and leg length, thickness. The feet stay on the ground. Sliders work by bone name (`head`, `spine`, `arm`, `thigh`, `shin`...), so they also work on your own rigs. Any other edit sets them back to 100% from the new shape. Put kits on before changing proportions, since kits come in at their normal size.
 4. **Fine-tune:** tick **Edit** and drag shape points over the picture.
 
@@ -141,5 +154,5 @@ It shows up in the designer's **Add** menu under Motion layers. Anything that ch
 - `data/`: the Resources above. No editor code.
 - `runtime/`: `ProceduralCharacter2D`, poses, solvers and renderers. Used by games; never touches editor code.
 - `editor/`: the Character tab. Only loaded in the editor.
-- `presets/`: starter characters (`humanoid/`, `critter/`) and part kits (`kits/`).
+- `presets/`: starter characters (`hero/`, `humanoid/`, `critter/`), part kits (`kits/`), art styles (`styles/`) and color schemes (`schemes/`).
 - `tests/`: GUT unit tests for the animation math.

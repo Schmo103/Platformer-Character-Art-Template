@@ -169,15 +169,18 @@ extends FilledPart
 ## [member columns] points per row.
 func get_rest_grid() -> PackedVector2Array:
 	var grid: PackedVector2Array = []
-	var down: Vector2 = _get_down()
-	var middle: Vector2 = (pin_start + pin_end) * 0.5
 	for row: int in rows:
-		var along: float = float(row) / (rows - 1)
-		var spread: float = _width_at(along)
 		for column: int in columns:
-			var top: Vector2 = pin_start.lerp(pin_end, float(column) / (columns - 1))
-			grid.append(middle + (top - middle) * spread + down * length * along)
+			grid.append(point_at(Vector2(float(column) / (columns - 1), float(row) / (rows - 1))))
 	return grid
+
+
+## Returns where the [param share] of the sheet is with the cloth at rest, in the bone's
+## space: the opposite of [method share_at].
+func point_at(share: Vector2) -> Vector2:
+	var middle: Vector2 = (pin_start + pin_end) * 0.5
+	var top: Vector2 = pin_start.lerp(pin_end, share.x)
+	return middle + (top - middle) * _width_at(share.y) + _get_down() * length * share.y
 
 
 ## Returns the share of the sheet at [param point], in the bone's space, with the cloth at

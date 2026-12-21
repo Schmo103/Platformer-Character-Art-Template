@@ -9,6 +9,7 @@ extends VBoxContainer
 const ProportionTool: GDScript = preload(
 	"res://addons/character_designer/editor/tools/proportion_tool.gd"
 )
+const KitPicture: GDScript = preload("res://addons/character_designer/editor/panels/kit_picture.gd")
 ## Folders searched for [PartKit]s, including their subfolders.
 const KIT_FOLDERS: PackedStringArray = [
 	"res://addons/character_designer/presets/kits", "res://characters/kits"
@@ -202,6 +203,14 @@ func _refresh_save_groups() -> void:
 func _make_kit_button(kit: PartKit) -> Button:
 	var button: Button = Button.new()
 	button.text = kit.display_name if kit.display_name != "" else kit.resource_path.get_file()
+	if not kit.parts.is_empty():
+		var picture: SubViewport = KitPicture.new()
+		picture.kit = kit
+		picture.wearer = _definition
+		button.add_child(picture)
+		button.icon = picture.get_texture()
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	var missing: Array[StringName] = kit.find_missing_bones(_definition.rig)
 	if missing.is_empty():
 		button.tooltip_text = "Put this %s on the character." % String(kit.group)
@@ -230,16 +239,18 @@ func _put_on(kit: PartKit) -> void:
 	undo_redo.commit_action()
 
 
-## Returns the kits found in [constant KIT_FOLDERS], grouped by [member PartKit.group].
+## Returns the kits found in [constant KIT_FOLDERS] for the character's body, by their
+## [member PartKit.group].
 func _find_kits() -> Dictionary[StringName, Array]:
 	var kits: Dictionary[StringName, Array] = {}
+	var body: StringName = _definition.rig.body if _definition.rig != null else &""
 	var paths: PackedStringArray = []
 	for folder: String in KIT_FOLDERS:
 		_collect_resources(folder, paths)
 	paths.sort()
 	for path: String in paths:
 		var kit: PartKit = load(path) as PartKit
-		if kit != null and kit.group != &"":
+		if kit != null and kit.group != &"" and kit.body == body:
 			if not kits.has(kit.group):
 				kits[kit.group] = []
 			kits[kit.group].append(kit)

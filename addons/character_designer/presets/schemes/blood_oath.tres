@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Palette" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="1_palette"]
+
+[resource]
+script = ExtResource("1_palette")
+colors = Dictionary[StringName, Color]({
+&"coat": Color(0.3686, 0.1216, 0.1333, 1),
+&"mantle": Color(0.4784, 0.1647, 0.1569, 1),
+&"pants": Color(0.1804, 0.1647, 0.1725, 1),
+&"boots": Color(0.2157, 0.1608, 0.1647, 1),
+&"leather": Color(0.302, 0.2078, 0.1686, 1),
+&"gold": Color(0.7608, 0.6039, 0.2902, 1),
+&"steel": Color(0.5451, 0.549, 0.5804, 1)
+})

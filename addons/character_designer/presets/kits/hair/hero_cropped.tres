@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_dijmc"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_ou506"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_o55ly"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_52kaa"]
+
+[sub_resource type="Resource" id="Resource_3l41w"]
+resource_name = "Glint"
+script = ExtResource("2_ou506")
+points = PackedVector2Array(3, -14.9, 0, -15.2, -2.8, -13.6)
+color_slot = &"hair_light"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_86jjw"]
+resource_name = "Crease"
+script = ExtResource("2_ou506")
+points = PackedVector2Array(2, -13.6, -0.6, -14, -3, -11.6)
+color_slot = &"deep"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_53ptx"]
+resource_name = "Crease"
+script = ExtResource("2_ou506")
+points = PackedVector2Array(-3.4, -12.6, -4.1, -10.4, -4, -8.4)
+color_slot = &"deep"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_7puxf"]
+resource_name = "Cropped hair"
+script = ExtResource("3_o55ly")
+points = PackedVector2Array(4.4, -12.4, 4.6, -14.6, 2.6, -16.2, -0.4, -16.5, -3.2, -15.4, -4.9, -12.8, -5, -9.6, -4.5, -6.8, -3.6, -7.6, -3.3, -9.4, -2.3, -10, -2.1, -12, -0.2, -13, 1.8, -12.7, 3, -13.2)
+smoothing = 0
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+details = Array[ExtResource("2_ou506")]([SubResource("Resource_3l41w"), SubResource("Resource_86jjw"), SubResource("Resource_53ptx")])
+outline_width = 1.0
+bone_name = &"head"
+z_index = 21
+group = &"hair"
+
+[resource]
+script = ExtResource("4_52kaa")
+display_name = "Cropped"
+group = &"hair"
+body = &"hero"
+parts = Array[ExtResource("1_dijmc")]([SubResource("Resource_7puxf")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"hair": Color(0.22745098, 0.16470589, 0.13333334, 1),
+&"hair_light": Color(0.48084706, 0.41564235, 0.34848002, 1),
+&"hair_shade": Color(0.1407059, 0.109835304, 0.1304, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_rbtk8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_a036x"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_4j0eh"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_mwkm0"]
+
+[sub_resource type="Resource" id="Resource_w7ftb"]
+resource_name = "Glint"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(-8.075, -26.95, -9.5, -22.5, -9.485, -19.2)
+color_slot = &"fur_light"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_rf4c8"]
+resource_name = "Crease"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(-6.035, -26.71, -7.1, -22.5, -7.013, -19.2)
+color_slot = &"deep"
+line_width = 1.0
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_06tqw"]
+resource_name = "Glint"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(-3.995, -26.47, -4.7, -22.5, -4.541, -19.2)
+color_slot = &"fur_light"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_r22hm"]
+resource_name = "Crease"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(-1.955, -26.23, -2.3, -22.5, -2.069, -19.2)
+color_slot = &"deep"
+line_width = 1.0
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_2wh6m"]
+resource_name = "Glint"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(0.085, -26.01, 0.1, -22.5, 0.403, -19.2)
+color_slot = &"fur_light"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_v4o4b"]
+resource_name = "Crease"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(2.125, -26.25, 2.5, -22.5, 2.875, -19.2)
+color_slot = &"deep"
+line_width = 1.0
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_3cl2g"]
+resource_name = "Glint"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(4.165, -26.49, 4.9, -22.5, 5.347, -19.2)
+color_slot = &"fur_light"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_cttqx"]
+resource_name = "Crease"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(6.205, -26.73, 7.3, -22.5, 7.819, -19.2)
+color_slot = &"deep"
+line_width = 1.0
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_vhnxk"]
+resource_name = "Glint"
+script = ExtResource("2_a036x")
+points = PackedVector2Array(8.245, -26.97, 9.7, -22.5, 10.291, -19.2)
+color_slot = &"fur_light"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_7kegk"]
+resource_name = "Fur collar"
+script = ExtResource("3_4j0eh")
+points = PackedVector2Array(-11.5, -23, -10.5, -27, -6.5, -30.5, -3, -29, 0, -26, 3.5, -26.6, 6.5, -30, 10, -27.5, 11.5, -23, 10.2, -20.5, 9.6, -17.5, 7.4, -19, 5.6, -15.5, 3.6, -18.4, 1, -14.5, -1, -18, -3.8, -15, -5.6, -18.6, -8, -15.8, -8.8, -19.4, -11.8, -18.6)
+smoothing = 0
+color_slot = &"fur"
+shade_slot = &"fur_shade"
+details = Array[ExtResource("2_a036x")]([SubResource("Resource_w7ftb"), SubResource("Resource_rf4c8"), SubResource("Resource_06tqw"), SubResource("Resource_r22hm"), SubResource("Resource_2wh6m"), SubResource("Resource_v4o4b"), SubResource("Resource_3cl2g"), SubResource("Resource_cttqx"), SubResource("Resource_vhnxk")])
+outline_width = 1.0
+bone_name = &"spine"
+z_index = 14
+group = &"shoulders"
+
+[resource]
+script = ExtResource("4_mwkm0")
+display_name = "Fur collar"
+group = &"shoulders"
+body = &"hero"
+parts = Array[ExtResource("1_rbtk8")]([SubResource("Resource_7kegk")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"fur": Color(0.42745098, 0.35686275, 0.2901961, 1),
+&"fur_light": Color(0.6152471, 0.5447718, 0.45389178, 1),
+&"fur_shade": Color(0.23910588, 0.20437649, 0.20757648, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

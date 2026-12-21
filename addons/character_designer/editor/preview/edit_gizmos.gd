@@ -12,6 +12,9 @@ extends Node2D
 ## Emitted when a shape is clicked away from any handle.
 signal part_clicked(part: BodyPart)
 
+const PartSurface: GDScript = preload(
+	"res://addons/character_designer/editor/tools/part_surface.gd"
+)
 const JOINT_COLOR: Color = Color(1.0, 0.75, 0.2)
 const TIP_COLOR: Color = Color(1.0, 0.45, 0.2)
 const POINT_COLOR: Color = Color(0.3, 0.9, 1.0)
@@ -69,7 +72,7 @@ func _press(world: Vector2, adding: bool, removing: bool) -> bool:
 	if not handle.is_empty():
 		_start_drag(handle[0], handle[1], -1)
 		return true
-	var clicked: BodyPart = _shape_at(world)
+	var clicked: BodyPart = PartSurface.part_at(character, world)
 	if clicked != null:
 		part_clicked.emit(clicked)
 	return clicked != null
@@ -129,7 +132,9 @@ func _drag_to(world: Vector2) -> void:
 			var parent: Node2D = node.get_parent() as Node2D
 			bone.rest_position = (parent.global_transform.affine_inverse() * world).round()
 	elif _drag_target is ClothPart:
-		var local: Vector2 = _shape_transform(selected_cloth).affine_inverse() * world
+		var local: Vector2 = (
+			PartSurface.transform_of(character, selected_cloth).affine_inverse() * world
+		)
 		if _drag_property == HEM:
 			var hang: Vector2 = local - _cloth_middle()
 			selected_cloth.hang_direction = hang.normalized()
@@ -138,7 +143,10 @@ func _drag_to(world: Vector2) -> void:
 			selected_cloth.set(_drag_property, local.snappedf(0.5))
 	elif _drag_target is ShapePart:
 		var moved: PackedVector2Array = selected_shape.points.duplicate()
-		moved[_drag_index] = (_shape_transform().affine_inverse() * world).snappedf(0.5)
+		moved[_drag_index] = (
+			(PartSurface.transform_of(character, selected_shape).affine_inverse() * world)
+			. snappedf(0.5)
+		)
 		selected_shape.points = moved
 
 
@@ -170,7 +178,7 @@ func _commit_hem() -> void:
 ## Returns [cloth, property] for the cloth handle under [param world]: a pinned edge
 ## end or [constant HEM]. Returns an empty array if there is none.
 func _cloth_handle_at(world: Vector2, grab: float) -> Array:
-	var transform: Transform2D = _shape_transform(selected_cloth)
+	var transform: Transform2D = PartSurface.transform_of(character, selected_cloth)
 	for property: StringName in [&"pin_start", &"pin_end"]:
 		if (transform * (selected_cloth.get(property) as Vector2)).distance_to(world) <= grab:
 			return [selected_cloth, property]
@@ -187,17 +195,10 @@ func _cloth_hem() -> Vector2:
 	return _cloth_middle() + selected_cloth.hang_direction.normalized() * selected_cloth.length
 
 
-## Returns the rest outline of [param cloth] in its bone's space.
-func _cloth_outline(cloth: ClothPart) -> PackedVector2Array:
-	var grid: PackedVector2Array = cloth.get_rest_grid()
-	var last_row: int = (cloth.rows - 1) * cloth.columns
-	return PackedVector2Array(
-		[grid[0], grid[last_row], grid[last_row + cloth.columns - 1], grid[cloth.columns - 1]]
-	)
-
-
 func _insert_shape_point(world: Vector2) -> void:
-	var local: Vector2 = _shape_transform().affine_inverse() * world
+	var local: Vector2 = (
+		PartSurface.transform_of(character, selected_shape).affine_inverse() * world
+	)
 	var points: PackedVector2Array = selected_shape.points
 	var best_index: int = 0
 	var best_distance: float = INF
@@ -216,37 +217,11 @@ func _insert_shape_point(world: Vector2) -> void:
 
 
 func _shape_point_at(world: Vector2, grab: float) -> int:
-	var transform: Transform2D = _shape_transform()
+	var transform: Transform2D = PartSurface.transform_of(character, selected_shape)
 	for index: int in selected_shape.points.size():
 		if (transform * selected_shape.points[index]).distance_to(world) <= grab:
 			return index
 	return -1
-
-
-func _shape_transform(shape: BodyPart = selected_shape) -> Transform2D:
-	var node: Node2D = character.get_bone(shape.bone_name)
-	if node == null:
-		return Transform2D.IDENTITY
-	return node.global_transform * Transform2D(shape.rotation, shape.offset)
-
-
-## Returns the front-most visible shape or cloth under [param world], or null.
-## Cloth is tested in its rest shape, as edit mode shows it.
-func _shape_at(world: Vector2) -> BodyPart:
-	var best: BodyPart = null
-	for part: BodyPart in character.definition.parts:
-		if part == null or not part.visible or (best != null and part.z_index < best.z_index):
-			continue
-		var outline: PackedVector2Array = []
-		if part is ShapePart and (part as ShapePart).points.size() >= 3:
-			var shape: ShapePart = part as ShapePart
-			outline = ShapeSmoothing.smooth_closed(shape.points, shape.smoothing)
-		elif part is ClothPart:
-			outline = _cloth_outline(part as ClothPart)
-		var local: Vector2 = _shape_transform(part).affine_inverse() * world
-		if outline.size() >= 3 and Geometry2D.is_point_in_polygon(local, outline):
-			best = part
-	return best
 
 
 func _commit(
@@ -281,7 +256,7 @@ func _draw() -> void:
 	if selected_cloth != null:
 		_draw_cloth_handles(size)
 	if selected_shape != null:
-		var transform: Transform2D = _shape_transform()
+		var transform: Transform2D = PartSurface.transform_of(character, selected_shape)
 		var outline: PackedVector2Array = []
 		for point: Vector2 in selected_shape.points:
 			outline.append(to_local(transform * point))
@@ -293,9 +268,9 @@ func _draw() -> void:
 
 
 func _draw_cloth_handles(size: float) -> void:
-	var transform: Transform2D = _shape_transform(selected_cloth)
+	var transform: Transform2D = PartSurface.transform_of(character, selected_cloth)
 	var outline: PackedVector2Array = []
-	for point: Vector2 in _cloth_outline(selected_cloth):
+	for point: Vector2 in PartSurface.outline_of(selected_cloth):
 		outline.append(to_local(transform * point))
 	outline.append(outline[0])
 	draw_polyline(outline, CLOTH_COLOR, size * 0.3, true)

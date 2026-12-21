@@ -51,18 +51,24 @@ func test_only_missing_colors_are_added() -> void:
 	assert_eq(merged[&"hair"], Color.RED)
 
 
-func test_every_preset_kit_fits_the_humanoid() -> void:
-	var humanoid: CharacterDefinition = load(
-		"res://addons/character_designer/presets/humanoid/humanoid.tres"
-	)
-	var folder: String = "res://addons/character_designer/presets/kits"
-	var count: int = 0
+func test_every_preset_kit_fits_a_preset_with_its_body() -> void:
+	var presets: String = "res://addons/character_designer/presets/"
+	var rigs: Dictionary[StringName, RigDefinition] = {}
+	for path: String in ["humanoid/humanoid.tres", "hero/hero.tres"]:
+		var rig: RigDefinition = (load(presets + path) as CharacterDefinition).rig
+		rigs[rig.body] = rig
+	var folder: String = presets + "kits"
+	var counts: Dictionary[StringName, int] = {}
 	for group: String in DirAccess.get_directories_at(folder):
 		for file: String in DirAccess.get_files_at(folder.path_join(group)):
 			if file.get_extension() != "tres":
 				continue
 			var kit: PartKit = load(folder.path_join(group).path_join(file)) as PartKit
 			assert_eq(String(kit.group), group, file)
-			assert_eq(kit.find_missing_bones(humanoid.rig).size(), 0, file)
-			count += 1
-	assert_gt(count, 8)
+			assert_eq(kit.find_missing_bones(rigs[kit.body]).size(), 0, file)
+			for part: BodyPart in kit.parts:
+				for slot: StringName in (part as FilledPart).get_slots():
+					assert_true(kit.colors.has(slot) or slot == &"outline", "%s: %s" % [file, slot])
+			counts[kit.body] = counts.get(kit.body, 0) + 1
+	assert_gt(counts[&""], 8)
+	assert_gt(counts[&"hero"], 20)

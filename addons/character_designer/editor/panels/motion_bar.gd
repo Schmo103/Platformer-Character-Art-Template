@@ -90,6 +90,12 @@ func set_edit_mode(on: bool) -> void:
 	_on_edit_toggled(on)
 
 
+## Shows the ink marks' handles in edit mode, or the bones' and shapes'.
+func set_inking(on: bool) -> void:
+	preview.inking = on
+	_sync()
+
+
 func _sync() -> void:
 	if preview == null or _mode == null:
 		return
@@ -100,7 +106,12 @@ func _sync() -> void:
 	_face_left.disabled = playground
 	_pause.text = "Play" if preview.paused else "Pause"
 	_step.disabled = not preview.paused
-	if preview.edit_mode:
+	if preview.edit_mode and preview.inking:
+		_hint.text = (
+			"Click a part, then draw on it with a brush. Without a brush, click a mark and"
+			+ " drag it or its points. Ctrl+click adds a point, Shift+click removes one"
+		)
+	elif preview.edit_mode:
 		_hint.text = (
 			"Drag circles to move bones, squares to move tips, blue points to reshape."
 			+ " Ctrl+click adds a point, Shift+click removes one."

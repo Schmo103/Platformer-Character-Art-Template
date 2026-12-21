@@ -3,26 +3,28 @@ extends Control
 ## The Character Designer workspace shown in its own main-screen tab.
 ##
 ## Left: the rig and parts tree. Center: the live preview and its controls.
-## Right: tabs for the motion layer stack, proportions and part kits, art styles, and reference
-## pictures. Selecting anything opens it in Godot's Inspector, where every setting can be
-## changed while the character keeps moving.
+## Right: tabs for the motion layer stack, proportions and part kits, ink marks, art
+## styles, and reference pictures. Selecting anything opens it in Godot's Inspector, where
+## every setting can be changed while the character keeps moving.
 
 const PRESET_FOLDER: String = "res://addons/character_designer/presets/"
-const STARTING_PRESET: String = PRESET_FOLDER + "humanoid/humanoid.tres"
+const STARTING_PRESET: String = PRESET_FOLDER + "hero/hero.tres"
 ## Where new characters are saved by default. The demo level lists characters found here.
 const SAVE_FOLDER: String = "res://characters"
 ## Titles of the tabs on the right, in order.
-const SIDE_TAB_TITLES: PackedStringArray = ["Motion", "Build", "Style", "Reference"]
+const SIDE_TAB_TITLES: PackedStringArray = ["Motion", "Build", "Ink", "Style", "Reference"]
 
 ## Undo history for changes made in the designer's own panels.
 var undo_redo: EditorUndoRedoManager:
 	set(value):
 		undo_redo = value
 		if is_node_ready():
+			_rig_tree.undo_redo = value
 			_motion_stack.undo_redo = value
 			_preview.undo_redo = value
 			_palette_panel.undo_redo = value
 			_build_panel.undo_redo = value
+			_ink_panel.undo_redo = value
 			_style_panel.undo_redo = value
 			_reference_panel.undo_redo = value
 
@@ -40,6 +42,7 @@ var _presets: Dictionary[String, String] = {}
 @onready var _palette_panel: VBoxContainer = %PalettePanel
 @onready var _side_tabs: TabContainer = %SideTabs
 @onready var _build_panel: VBoxContainer = %BuildPanel
+@onready var _ink_panel: VBoxContainer = %InkPanel
 @onready var _style_panel: VBoxContainer = %StylePanel
 @onready var _reference_panel: VBoxContainer = %ReferencePanel
 
@@ -50,6 +53,17 @@ func _ready() -> void:
 	_preview.undo_redo = undo_redo
 	_palette_panel.undo_redo = undo_redo
 	_build_panel.undo_redo = undo_redo
+	_ink_panel.undo_redo = undo_redo
+	_ink_panel.preview = _preview
+	_ink_panel.resource_selected.connect(_inspect)
+	_ink_panel.pen_requested.connect(_motion_bar.set_edit_mode.bind(true))
+	_ink_panel.visibility_changed.connect(_on_ink_tab_toggled)
+	_preview.mark_clicked.connect(_ink_panel.select_mark)
+	_preview.pen_put_down.connect(_ink_panel.release_brushes)
+	_preview.pen_put_down.connect(_rig_tree.release_pen)
+	_rig_tree.undo_redo = undo_redo
+	_rig_tree.preview = _preview
+	_rig_tree.pen_requested.connect(_motion_bar.set_edit_mode.bind(true))
 	_style_panel.undo_redo = undo_redo
 	_style_panel.resource_selected.connect(_on_resource_selected)
 	_reference_panel.undo_redo = undo_redo
@@ -81,6 +95,7 @@ func open_definition(definition: CharacterDefinition) -> void:
 	_motion_stack.set_motion_set(definition.motion_set)
 	_palette_panel.set_palette(definition.palette)
 	_build_panel.set_definition(definition)
+	_ink_panel.set_definition(definition)
 	_style_panel.set_definition(definition)
 	_reference_panel.set_definition(definition)
 	_update_name()
@@ -126,10 +141,24 @@ func _update_name() -> void:
 
 func _on_resource_selected(resource: Resource) -> void:
 	_preview.set_selected(resource)
+	_ink_panel.set_part(resource as FilledPart)
 	if (resource is ShapePart or resource is ClothPart) and not _preview.edit_mode:
 		_motion_bar.set_edit_mode(true)
+	_inspect(resource)
+
+
+func _inspect(resource: Resource) -> void:
 	if Engine.is_editor_hint():
 		EditorInterface.inspect_object(resource, "", true)
+
+
+func _on_ink_tab_toggled() -> void:
+	var on: bool = _ink_panel.visible
+	_motion_bar.set_inking(on)
+	if on:
+		_motion_bar.set_edit_mode(true)
+	else:
+		_preview.put_pen_down()
 
 
 func _on_part_clicked(part: BodyPart) -> void:

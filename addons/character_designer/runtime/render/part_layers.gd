@@ -28,8 +28,10 @@ class Layer:
 var node: Node2D
 
 var _style: ArtStyle
-## Shared by all items, or null without a style.
-var _surface: ShaderMaterial
+## The material of each depth. Empty without a style. Depth is not an instance uniform,
+## because Godot has room for those on only a few characters at a time.
+var _surfaces: Dictionary[int, ShaderMaterial] = {}
+var _shown_modulate: Color = Color.WHITE
 var _layers: Array[Layer] = []
 
 
@@ -63,20 +65,25 @@ func add(item: Node2D, z_index: int, flush: bool = false, bone: Node2D = null) -
 
 ## Puts the added items in the node. Call it once, after adding all of them.
 func finish() -> void:
-	if node is CanvasGroup:
-		_surface = ShaderMaterial.new()
-		_surface.shader = SURFACE_SHADER
-		_surface.set_shader_parameter(&"grit", _style.grit)
-		_surface.set_shader_parameter(&"grit_size", _style.grit_size)
 	var depths: PackedInt32Array = _depths()
 	for index: int in _layers.size():
 		var item: Node2D = _layers[index].item
-		if _surface != null:
-			item.material = _surface
-			item.set_instance_shader_parameter(&"depth", float(depths[index]))
+		if node is CanvasGroup:
+			item.material = _surface_at(depths[index])
 		node.add_child(item)
-	if _surface != null:
+	if node is CanvasGroup:
 		node.add_child(_create_blending_reset())
+
+
+func _surface_at(depth: int) -> ShaderMaterial:
+	if not _surfaces.has(depth):
+		var surface: ShaderMaterial = ShaderMaterial.new()
+		surface.shader = SURFACE_SHADER
+		surface.set_shader_parameter(&"depth", float(depth))
+		surface.set_shader_parameter(&"grit", _style.grit)
+		surface.set_shader_parameter(&"grit_size", _style.grit_size)
+		_surfaces[depth] = surface
+	return _surfaces[depth]
 
 
 ## Returns the depth of each item, from 1 at the back. Characters with more parts than
@@ -109,8 +116,12 @@ func _create_blending_reset() -> Node2D:
 ## Moves the items that are fixed to a bone along with it, and keeps up with changes to the
 ## character's color.
 func follow_bones(rig_root: Node2D) -> void:
-	if _surface != null:
-		_surface.set_shader_parameter(&"inherited_modulate", _inherited_modulate())
+	if not _surfaces.is_empty():
+		var color: Color = _inherited_modulate()
+		if color != _shown_modulate:
+			_shown_modulate = color
+			for surface: ShaderMaterial in _surfaces.values():
+				surface.set_shader_parameter(&"inherited_modulate", color)
 	for layer: Layer in _layers:
 		if layer.bone != null:
 			var place: Transform2D = layer.on_bone

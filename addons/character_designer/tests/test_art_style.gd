@@ -38,7 +38,8 @@ func test_items_are_stacked_by_z_index_then_by_order() -> void:
 func test_flush_items_share_the_depth_below_them() -> void:
 	var items: Array[Node2D] = _stack(_style(), [0, 1, 2], [false, true, false])
 	var depths: Array = items.map(
-		func(item: Node2D) -> float: return item.get_instance_shader_parameter(&"depth")
+		func(item: Node2D) -> float:
+			return (item.material as ShaderMaterial).get_shader_parameter(&"depth")
 	)
 	assert_eq(depths, [1.0, 1.0, 2.0])
 
@@ -50,8 +51,11 @@ func test_depths_never_pass_what_the_shader_can_store() -> void:
 		z_indexes.append(index)
 		flush.append(false)
 	var items: Array[Node2D] = _stack(_style(), z_indexes, flush)
-	assert_eq(items[0].get_instance_shader_parameter(&"depth"), 1.0)
-	assert_eq(items[99].get_instance_shader_parameter(&"depth"), float(PartLayers.MAX_DEPTH))
+	assert_eq((items[0].material as ShaderMaterial).get_shader_parameter(&"depth"), 1.0)
+	assert_eq(
+		(items[99].material as ShaderMaterial).get_shader_parameter(&"depth"),
+		float(PartLayers.MAX_DEPTH)
+	)
 
 
 func test_small_details_are_left_out() -> void:

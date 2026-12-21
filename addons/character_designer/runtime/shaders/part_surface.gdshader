@@ -7,7 +7,7 @@ render_mode blend_disabled, unshaded;
 #include "res://addons/character_designer/runtime/shaders/packing.gdshaderinc"
 
 // 0 is nothing, higher is further in front.
-instance uniform float depth = 1.0;
+uniform float depth = 1.0;
 // The modulate of the character and everything above it. It is taken out here because the
 // finish is modulated too.
 uniform vec4 inherited_modulate = vec4(1.0);
