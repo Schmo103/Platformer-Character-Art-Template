@@ -8,7 +8,6 @@ extends Sprite2D
 func setup(part: SpritePart) -> void:
 	position = part.offset
 	rotation = part.rotation
-	z_index = part.z_index
 	visible = part.visible
 	texture = part.texture
 	modulate = part.modulate

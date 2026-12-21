@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ArtStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/style/art_style.gd" id="1_style"]
+[ext_resource type="Shader" path="res://addons/character_designer/runtime/shaders/cel.gdshader" id="2_finish"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("2_finish")
+
+[resource]
+script = ExtResource("1_style")
+display_name = "Cel"
+description = "Clean animation look: bright colors in two flat tones."
+finish = SubResource("finish")
+smallest_detail = 0.5
+shadow_color = Color(0.2, 0.14, 0.28, 1)

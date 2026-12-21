@@ -1,0 +1,130 @@
+class_name PartLayers
+extends RefCounted
+## Stacks everything a character is drawn with inside one node, back to front, so that an
+## [ArtStyle] can draw the finished character in one go.
+
+const SURFACE_SHADER: Shader = preload(
+	"res://addons/character_designer/runtime/shaders/part_surface.gdshader"
+)
+## Room around the character for ink and glow, in screen pixels.
+const MARGIN: float = 48.0
+## Most depths a style's shader can tell apart. Same as in packing.gdshaderinc.
+const MAX_DEPTH: int = 63
+
+
+class Layer:
+	extends RefCounted
+	var item: Node2D
+	var z_index: int = 0
+	## Has the depth of the item below it. See [member BodyPart.flush].
+	var flush: bool = false
+	## The bone the item is fixed to, or null for items that are placed in rig space.
+	var bone: Node2D
+	## Where the item is on its bone.
+	var on_bone: Transform2D
+
+
+## The node that holds the items. Add it to the rig root.
+var node: Node2D
+
+var _style: ArtStyle
+## Shared by all items, or null without a style.
+var _surface: ShaderMaterial
+var _layers: Array[Layer] = []
+
+
+func _init(style: ArtStyle) -> void:
+	_style = style
+	if style == null or style.finish == null:
+		node = Node2D.new()
+	else:
+		var group: CanvasGroup = CanvasGroup.new()
+		group.fit_margin = MARGIN
+		group.clear_margin = MARGIN
+		group.material = style.finish
+		node = group
+	node.name = &"Layers"
+
+
+## Adds [param item], drawn over everything added before it with the same or a lower
+## [param z_index]. It is carried by [param bone] if there is one.
+func add(item: Node2D, z_index: int, flush: bool = false, bone: Node2D = null) -> void:
+	var layer: Layer = Layer.new()
+	layer.item = item
+	layer.z_index = z_index
+	layer.flush = flush
+	layer.bone = bone
+	layer.on_bone = item.transform
+	var place: int = _layers.size()
+	while place > 0 and _layers[place - 1].z_index > z_index:
+		place -= 1
+	_layers.insert(place, layer)
+
+
+## Puts the added items in the node. Call it once, after adding all of them.
+func finish() -> void:
+	if node is CanvasGroup:
+		_surface = ShaderMaterial.new()
+		_surface.shader = SURFACE_SHADER
+		_surface.set_shader_parameter(&"grit", _style.grit)
+		_surface.set_shader_parameter(&"grit_size", _style.grit_size)
+	var depths: PackedInt32Array = _depths()
+	for index: int in _layers.size():
+		var item: Node2D = _layers[index].item
+		if _surface != null:
+			item.material = _surface
+			item.set_instance_shader_parameter(&"depth", float(depths[index]))
+		node.add_child(item)
+	if _surface != null:
+		node.add_child(_create_blending_reset())
+
+
+## Returns the depth of each item, from 1 at the back. Characters with more parts than
+## there are depths get some that share one.
+func _depths() -> PackedInt32Array:
+	var depths: PackedInt32Array = []
+	var depth: int = 0
+	for layer: Layer in _layers:
+		if depth == 0 or not layer.flush:
+			depth += 1
+		depths.append(depth)
+	if depth > MAX_DEPTH:
+		for index: int in depths.size():
+			depths[index] = maxi(depths[index] * MAX_DEPTH / depth, 1)
+	return depths
+
+
+## Godot's Compatibility renderer (4.7) leaves blending off when the last thing it drew in a
+## [CanvasGroup] was solid, which would cut a box out of the background around the
+## character. Something see-through drawn last turns it back on.
+func _create_blending_reset() -> Node2D:
+	var reset: Node2D = Node2D.new()
+	reset.name = &"BlendingReset"
+	reset.draw.connect(
+		func() -> void: reset.draw_rect(Rect2(0.0, 0.0, 0.1, 0.1), Color(0.0, 0.0, 0.0, 0.0))
+	)
+	return reset
+
+
+## Moves the items that are fixed to a bone along with it, and keeps up with changes to the
+## character's color.
+func follow_bones(rig_root: Node2D) -> void:
+	if _surface != null:
+		_surface.set_shader_parameter(&"inherited_modulate", _inherited_modulate())
+	for layer: Layer in _layers:
+		if layer.bone != null:
+			var place: Transform2D = layer.on_bone
+			var step: Node = layer.bone
+			while step != rig_root:
+				place = (step as Node2D).transform * place
+				step = step.get_parent()
+			layer.item.transform = place
+
+
+func _inherited_modulate() -> Color:
+	var color: Color = node.modulate
+	var item: CanvasItem = node
+	while not item.top_level and item.get_parent() is CanvasItem:
+		item = item.get_parent()
+		color *= item.modulate
+	return color

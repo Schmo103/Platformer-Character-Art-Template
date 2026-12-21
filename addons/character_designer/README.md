@@ -53,6 +53,29 @@ Make your own kits with **Save as kit**: it saves the character's parts in the c
 - **Cast shadows:** paint a dark, half transparent area where a part lies under another, like a coat under its belt.
 - **Far limbs** look best in the shade colors of the near ones.
 
+## Art styles
+
+A style decides how the finished character is drawn: its shadows, ink lines, colors and
+grit. Pick one in the designer's **Style** tab, or set `style` on the character. Every style
+works with every character: Heavy Ink, Cel, Painted, Pixel and Silhouette come with the addon.
+
+Shadows and lines are worked out by a shader from the whole character, so they follow the
+limbs as they move. That changes how to paint parts:
+
+- Paint flat shapes and the folds and marks you care about. Leave out shading and outlines;
+  they only show without a style, or when the style keeps them.
+- Turn on **Flush** for parts that lie flat on the one below, like eyes, brows and buckles.
+  Otherwise they throw a shadow and get their own outline.
+- Raise **Hidden In Shadow** on hands, far limbs and anything that looks better hinted at.
+- Draw order decides what throws shadows on what: higher `z_index` is closer.
+
+**Customize** gives the character its own copy of the style to change. Save the copy in
+`res://characters/styles/` to list it for every character. To write a new shader, copy one from
+`runtime/shaders/`, and include `character_layers.gdshaderinc` for the light, shadows and lines.
+
+A styled character is drawn as one picture, so nothing from the scene can be placed between its
+parts. Use a `SpritePart` for that.
+
 ## How animation works
 
 Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `MotionInput` (velocity, on floor, landed this frame). It starts from an empty `Pose` and runs every enabled layer in the `MotionSet` from top to bottom. Each layer adds bone rotations, offsets, scales or foot targets. Then the pose is applied to the bones.

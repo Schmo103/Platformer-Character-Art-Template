@@ -9,6 +9,7 @@ var shade: Color = Color.WHITE
 var outline: Color = Color.BLACK
 
 var _part: FilledPart
+var _style: ArtStyle
 var _shade_amount: float = 0.0
 var _shade_direction: Vector2 = Vector2.DOWN
 var _shadow: Color = Color.TRANSPARENT
@@ -16,9 +17,11 @@ var _light: Color = Color.TRANSPARENT
 var _detail_colors: PackedColorArray = []
 
 
-## Reads the colors and shading settings of [param part] from [param palette].
-func setup(part: FilledPart, palette: Palette) -> void:
+## Reads the colors and shading settings of [param part] from [param palette], and what
+## [param style] keeps of them.
+func setup(part: FilledPart, palette: Palette, style: ArtStyle = null) -> void:
 	_part = part
+	_style = style
 	fill = _color(palette, part.color_slot, Color.WHITE)
 	outline = _color(palette, part.outline_slot, Color.BLACK)
 	shade = _color(palette, part.shade_slot, fill)
@@ -28,13 +31,35 @@ func setup(part: FilledPart, palette: Palette) -> void:
 	_shade_direction = part.shade_direction.normalized()
 	if _shade_direction == Vector2.ZERO:
 		_shade_direction = Vector2.DOWN
+	if style != null and not style.keep_shading:
+		_shade_amount = 0.0
+		_shadow = Color.TRANSPARENT
+		_light = Color.TRANSPARENT
 	_detail_colors.clear()
 	for detail: PartDetail in part.details:
 		var color: Color = Color.TRANSPARENT
 		if detail != null:
 			color = _color(palette, detail.color_slot, Color.WHITE)
-			color.a *= detail.opacity
+			color = over_fill(color, detail.opacity)
 		_detail_colors.append(color)
+	if style != null and part.hidden_in_shadow > 0.0:
+		_sink_into_shadow(style.shadow_color, part.hidden_in_shadow)
+
+
+## Returns [param color] made see-through. With an [ArtStyle] parts are drawn solid, so
+## there it is mixed with the fill instead.
+func over_fill(color: Color, opacity: float) -> Color:
+	if _style != null:
+		return fill.lerp(color, opacity)
+	return Color(color, color.a * opacity)
+
+
+func _sink_into_shadow(shadow: Color, amount: float) -> void:
+	fill = fill.lerp(shadow, amount)
+	shade = shade.lerp(shadow, amount)
+	outline = outline.lerp(shadow, amount)
+	for index: int in _detail_colors.size():
+		_detail_colors[index] = _detail_colors[index].lerp(shadow, amount)
 
 
 ## Paints the whole part once, in its rest shape, whose outline is [param points]. For
@@ -53,13 +78,14 @@ func paint(points: PackedVector2Array, feather: float) -> PaintMesh:
 ## Draws a part that changes shape, with its outline now at the closed [param points], on
 ## [param canvas]. It is shaded along the part's shade direction turned by [param turn].
 ## [param details] are its painted details, from [method paint_details], with their points
-## at [param detail_points] now.
+## at [param detail_points] now. [param painted_points] is the outline at rest.
 func draw(
 	canvas: CanvasItem,
 	points: PackedVector2Array,
 	turn: float,
 	details: PaintMesh,
-	detail_points: PackedVector2Array
+	detail_points: PackedVector2Array,
+	painted_points: PackedVector2Array
 ) -> void:
 	if points.size() < 3:
 		return
@@ -67,7 +93,11 @@ func draw(
 	var direction: Vector2 = _shade_direction.rotated(turn)
 	var area: PaintMesh = PaintMesh.new()
 	_paint_area(area, points, direction, feather)
-	area.draw(canvas)
+	var painted: PackedVector2Array = area.points
+	# The fill has every outline point twice: on the edge and where the edge has faded out.
+	if painted.size() == painted_points.size() * 2:
+		painted = painted_points + painted_points
+	area.draw(canvas, area.points, painted)
 	details.draw(canvas, detail_points)
 	var line: PaintMesh = PaintMesh.new()
 	_paint_outline(line, points, direction, feather)
@@ -141,6 +171,8 @@ func _paint_area(
 func _paint_outline(
 	mesh: PaintMesh, points: PackedVector2Array, direction: Vector2, feather: float
 ) -> void:
+	if _style != null and not _style.keep_outlines:
+		return
 	if _part.outline_width > 0.0:
 		var widths: PackedFloat32Array = outline_widths(points, direction)
 		SoftBrush.stroke(mesh, points, widths, outline, feather, true)
@@ -151,7 +183,9 @@ func _paint_details(
 ) -> void:
 	for index: int in _part.details.size():
 		var detail: PartDetail = _part.details[index]
-		if detail != null and detail.points.size() >= 2:
+		if detail == null or detail.points.size() < 2:
+			continue
+		if _style == null or _style.shows_detail(detail):
 			_paint_detail(
 				mesh, detail, place.call(detail.points), area, _detail_colors[index], feather
 			)

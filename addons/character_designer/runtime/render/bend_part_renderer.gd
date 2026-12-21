@@ -41,14 +41,16 @@ var _painter: PartPainter = PartPainter.new()
 ## Prepares [param part] using the rest transforms of the bones in rig space,
 ## [param rest] (from [method RigKinematics.global_transforms]), and the bones' tips.
 func setup(
-	part: BendPart, palette: Palette, rest: Dictionary[StringName, Transform2D], rig: RigDefinition
+	part: BendPart,
+	built: CharacterDefinition,
+	rest: Dictionary[StringName, Transform2D],
+	style: ArtStyle
 ) -> void:
 	_part = part
-	_rig = rig
+	_rig = built.rig
 	_rest = rest
-	z_index = part.z_index
 	visible = part.visible
-	_painter.setup(part, palette)
+	_painter.setup(part, built.palette, style)
 	_bones.clear()
 	for bone_name: StringName in part.get_all_bones():
 		if rest.has(bone_name):

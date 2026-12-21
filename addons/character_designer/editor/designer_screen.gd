@@ -3,7 +3,7 @@ extends Control
 ## The Character Designer workspace shown in its own main-screen tab.
 ##
 ## Left: the rig and parts tree. Center: the live preview and its controls.
-## Right: tabs for the motion layer stack, proportions and part kits, and reference
+## Right: tabs for the motion layer stack, proportions and part kits, art styles, and reference
 ## pictures. Selecting anything opens it in Godot's Inspector, where every setting can be
 ## changed while the character keeps moving.
 
@@ -12,7 +12,7 @@ const STARTING_PRESET: String = PRESET_FOLDER + "humanoid/humanoid.tres"
 ## Where new characters are saved by default. The demo level lists characters found here.
 const SAVE_FOLDER: String = "res://characters"
 ## Titles of the tabs on the right, in order.
-const SIDE_TAB_TITLES: PackedStringArray = ["Motion", "Build", "Reference"]
+const SIDE_TAB_TITLES: PackedStringArray = ["Motion", "Build", "Style", "Reference"]
 
 ## Undo history for changes made in the designer's own panels.
 var undo_redo: EditorUndoRedoManager:
@@ -23,6 +23,7 @@ var undo_redo: EditorUndoRedoManager:
 			_preview.undo_redo = value
 			_palette_panel.undo_redo = value
 			_build_panel.undo_redo = value
+			_style_panel.undo_redo = value
 			_reference_panel.undo_redo = value
 
 var _definition: CharacterDefinition
@@ -39,6 +40,7 @@ var _presets: Dictionary[String, String] = {}
 @onready var _palette_panel: VBoxContainer = %PalettePanel
 @onready var _side_tabs: TabContainer = %SideTabs
 @onready var _build_panel: VBoxContainer = %BuildPanel
+@onready var _style_panel: VBoxContainer = %StylePanel
 @onready var _reference_panel: VBoxContainer = %ReferencePanel
 
 
@@ -48,6 +50,8 @@ func _ready() -> void:
 	_preview.undo_redo = undo_redo
 	_palette_panel.undo_redo = undo_redo
 	_build_panel.undo_redo = undo_redo
+	_style_panel.undo_redo = undo_redo
+	_style_panel.resource_selected.connect(_on_resource_selected)
 	_reference_panel.undo_redo = undo_redo
 	_reference_panel.preview = _preview
 	_reference_panel.palette_panel = _palette_panel
@@ -77,6 +81,7 @@ func open_definition(definition: CharacterDefinition) -> void:
 	_motion_stack.set_motion_set(definition.motion_set)
 	_palette_panel.set_palette(definition.palette)
 	_build_panel.set_definition(definition)
+	_style_panel.set_definition(definition)
 	_reference_panel.set_definition(definition)
 	_update_name()
 	_on_resource_selected(definition)
@@ -106,6 +111,8 @@ func _open_copy_of(path: String) -> void:
 	if preset == null:
 		return
 	var copy: CharacterDefinition = preset.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	# Styles are shared, so that improving one improves every character that uses it.
+	copy.style = preset.style
 	copy.display_name = "New %s" % preset.display_name
 	open_definition(copy)
 

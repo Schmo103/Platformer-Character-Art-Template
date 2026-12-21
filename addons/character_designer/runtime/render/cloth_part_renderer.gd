@@ -3,8 +3,8 @@ class_name ClothPartRenderer
 extends PosedPartRenderer
 ## Simulates and draws a [ClothPart]. The cloth is simulated in world space, so it trails
 ## behind and swings when the character moves, and is drawn as one smooth shape. A cloth
-## that wraps around the body is drawn in two pieces: the front one by a child node with
-## its own draw order.
+## that wraps around the body is drawn in two pieces: the front one by the node from
+## [method get_front], which has its own place in the draw order.
 
 ## Share of a bone's drawn thickness used as its collision radius.
 const THICKNESS_SHARE: float = 0.85
@@ -24,6 +24,8 @@ var _front: Node2D
 ## The simulated points in this node's space, row by row.
 var _local_points: PackedVector2Array = []
 var _turn: float = 0.0
+## The outline of each piece at rest, by its columns.
+var _painted_outlines: Dictionary[Vector2i, PackedVector2Array] = {}
 ## The details painted on each piece, by its columns, made the first time it is drawn.
 var _details: Dictionary[Vector2i, PaintMesh] = {}
 ## Where the points of each of [member _details] are, in shares of the sheet.
@@ -34,16 +36,19 @@ var _painter: PartPainter = PartPainter.new()
 ## Prepares [param part]. The thickness of each bone in [member ClothPart.collide_with]
 ## is measured from the [ShapePart]s of [param definition] drawn on it.
 func setup(
-	part: ClothPart, definition: CharacterDefinition, rest: Dictionary[StringName, Transform2D]
+	part: ClothPart,
+	definition: CharacterDefinition,
+	rest: Dictionary[StringName, Transform2D],
+	style: ArtStyle
 ) -> void:
 	_part = part
-	z_index = part.z_index
 	visible = part.visible
-	_painter.setup(part, definition.palette)
+	_painter.setup(part, definition.palette, style)
 	_rest_grid = part.get_rest_grid()
 	_cloth = VerletCloth.new()
 	_colliders.clear()
 	_details.clear()
+	_painted_outlines.clear()
 	_split_front_and_back()
 	if not rest.has(part.bone_name):
 		return
@@ -99,10 +104,14 @@ func _split_front_and_back() -> void:
 	if wrap > 0:
 		_front = Node2D.new()
 		_front.name = &"Front"
-		# z_index is relative to this node's own.
-		_front.z_index = _part.front_z_index - _part.z_index
 		_front.draw.connect(_draw_piece.bind(_front, _front_columns))
-		add_child(_front, false, Node.INTERNAL_MODE_FRONT)
+		_front.visible = _part.visible
+
+
+## Returns the node that draws the piece in front of the body, or null when the cloth
+## doesn't wrap around it. Whoever builds the character has to add it.
+func get_front() -> Node2D:
+	return _front
 
 
 func _column(grid: PackedVector2Array, column: int) -> PackedVector2Array:
@@ -241,14 +250,19 @@ func _draw_piece(canvas: CanvasItem, columns: Vector2i) -> void:
 	var outline: PackedVector2Array = ShapeSmoothing.smooth_closed(
 		_piece_outline(columns, _local_points), _part.smoothing
 	)
+	if not _painted_outlines.has(columns):
+		_painted_outlines[columns] = ShapeSmoothing.smooth_closed(
+			_piece_outline(columns, _rest_grid), _part.smoothing
+		)
 	if not _details.has(columns):
 		_paint_details(columns, SoftBrush.feather_on(canvas))
 	var detail_points: PackedVector2Array = _on_sheet(_detail_shares[columns], _local_points)
-	_painter.draw(canvas, outline, _turn, _details[columns], detail_points)
+	_painter.draw(
+		canvas, outline, _turn, _details[columns], detail_points, _painted_outlines[columns]
+	)
 	if not _part.folds:
 		return
-	var fold_color: Color = _painter.shade
-	fold_color.a = 0.55
+	var fold_color: Color = _painter.over_fill(_painter.shade, 0.55)
 	var rows: int = _local_points.size() / _part.columns
 	for column: int in range(columns.x + 1, columns.y):
 		var fold: PackedVector2Array = []

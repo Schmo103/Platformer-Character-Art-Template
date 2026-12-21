@@ -35,6 +35,13 @@ signal references_changed
 		palette = value
 		emit_changed()
 
+## The look it is drawn in. Without one, parts are drawn just as they are painted.
+@export var style: ArtStyle:
+	set(value):
+		ChangeRelay.relink(self, [style], [value])
+		style = value
+		emit_changed()
+
 ## How the character moves.
 @export var motion_set: MotionSet:
 	set(value):

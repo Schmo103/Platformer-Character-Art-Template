@@ -245,7 +245,7 @@ func test_legs_never_cut_through_the_edges_of_a_running_coat() -> void:
 	character.ground_probe_override = func(from: Vector2, _to: Vector2, _mask: int) -> Dictionary:
 		return {&"position": Vector2(from.x, 0), &"normal": Vector2.UP}
 	add_child_autofree(character)
-	var coats: Array[Node] = character.get_rig_root().get_children(true).filter(
+	var coats: Array[Node] = character.get_rig_root().find_children("*", "Node2D", true, false).filter(
 		func(node: Node) -> bool: return node is ClothPartRenderer
 	)
 	var coat: ClothPartRenderer = coats[0]

@@ -9,11 +9,16 @@ var triangles: PackedInt32Array = []
 
 
 ## Draws the triangles on [param canvas]. [param moved_points] says where each of
-## [member points] is now.
-func draw(canvas: CanvasItem, moved_points: PackedVector2Array = points) -> void:
+## [member points] is now. [param painted_points] says where they were when the part was
+## painted, so that an [ArtStyle]'s grit sticks to them; left out, [member points] is used.
+func draw(
+	canvas: CanvasItem,
+	moved_points: PackedVector2Array = points,
+	painted_points: PackedVector2Array = points
+) -> void:
 	if not triangles.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(
-			canvas.get_canvas_item(), triangles, moved_points, tints
+			canvas.get_canvas_item(), triangles, moved_points, tints, painted_points
 		)
 
 

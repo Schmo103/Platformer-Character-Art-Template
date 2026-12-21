@@ -23,6 +23,16 @@ signal rebuilt
 			definition.changed.connect(_queue_rebuild)
 		_queue_rebuild()
 
+## Draws the character in this style instead of its own.
+@export var style_override: ArtStyle:
+	set(value):
+		if style_override != null and style_override.changed.is_connected(_queue_rebuild):
+			style_override.changed.disconnect(_queue_rebuild)
+		style_override = value
+		if style_override != null:
+			style_override.changed.connect(_queue_rebuild)
+		_queue_rebuild()
+
 ## Body to follow. Left empty, the parent is used if it is a [CharacterBody2D].
 @export var body: CharacterBody2D
 
@@ -45,6 +55,7 @@ var _rig_root: Node2D
 var _bones: Dictionary[StringName, Node2D] = {}
 ## Parts that follow several bones or move on their own, updated after each pose.
 var _posed_parts: Array[PosedPartRenderer] = []
+var _layers: PartLayers
 var _layer_states: Dictionary[MotionLayer, RefCounted] = {}
 var _context: MotionContext = MotionContext.new()
 var _pose: Pose = Pose.new()
@@ -155,6 +166,7 @@ func _apply_pose() -> void:
 		node.rotation = bone.rest_rotation + _pose.get_rotation(bone.name)
 		node.position = bone.rest_position + _pose.get_offset(bone.name)
 		node.scale = _pose.get_scale(bone.name)
+	_layers.follow_bones(_rig_root)
 
 
 func _queue_rebuild() -> void:
@@ -181,6 +193,7 @@ func _rebuild() -> void:
 	_context.bones_parent_first = definition.rig.bones_parent_first()
 	_build_bones()
 	_build_parts(definition)
+	_layers.follow_bones(_rig_root)
 	for part: PosedPartRenderer in _posed_parts:
 		part.show_rest(_bones)
 	rebuilt.emit()
@@ -194,6 +207,7 @@ func _clear() -> void:
 		remove_child(_rig_root)
 		_rig_root.queue_free()
 	_rig_root = null
+	_layers = null
 
 
 func _build_bones() -> void:
@@ -211,6 +225,8 @@ func _build_parts(built: CharacterDefinition) -> void:
 	var rest: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
 		_context.bones_parent_first, null
 	)
+	var style: ArtStyle = style_override if style_override != null else built.style
+	_layers = PartLayers.new(style)
 	for part: BodyPart in built.parts:
 		if part == null:
 			continue
@@ -218,35 +234,42 @@ func _build_parts(built: CharacterDefinition) -> void:
 		if bone == null:
 			push_warning("%s: part is attached to unknown bone '%s'." % [name, part.bone_name])
 			continue
-		var posed: PosedPartRenderer = _create_posed_renderer(part, built, rest)
+		var posed: PosedPartRenderer = _create_posed_renderer(part, built, rest, style)
 		if posed != null:
-			_rig_root.add_child(posed)
+			_layers.add(posed, part.z_index, part.flush)
+			if posed is ClothPartRenderer and posed.get_front() != null:
+				_layers.add(posed.get_front(), (part as ClothPart).front_z_index)
 			_posed_parts.append(posed)
 			continue
-		var renderer: Node2D = _create_renderer(part, built.palette)
+		var renderer: Node2D = _create_renderer(part, built.palette, style)
 		if renderer != null:
-			bone.add_child(renderer)
+			_layers.add(renderer, part.z_index, part.flush, bone)
+	_layers.finish()
+	_rig_root.add_child(_layers.node)
 
 
 ## Returns a renderer for parts that are drawn in rig space, or null for other parts.
 func _create_posed_renderer(
-	part: BodyPart, built: CharacterDefinition, rest: Dictionary[StringName, Transform2D]
+	part: BodyPart,
+	built: CharacterDefinition,
+	rest: Dictionary[StringName, Transform2D],
+	style: ArtStyle
 ) -> PosedPartRenderer:
 	if part is BendPart:
 		var bend_renderer: BendPartRenderer = BendPartRenderer.new()
-		bend_renderer.setup(part as BendPart, built.palette, rest, built.rig)
+		bend_renderer.setup(part as BendPart, built, rest, style)
 		return bend_renderer
 	if part is ClothPart:
 		var cloth_renderer: ClothPartRenderer = ClothPartRenderer.new()
-		cloth_renderer.setup(part as ClothPart, built, rest)
+		cloth_renderer.setup(part as ClothPart, built, rest, style)
 		return cloth_renderer
 	return null
 
 
-func _create_renderer(part: BodyPart, palette: Palette) -> Node2D:
+func _create_renderer(part: BodyPart, palette: Palette, style: ArtStyle) -> Node2D:
 	if part is ShapePart:
 		var shape_renderer: ShapePartRenderer = ShapePartRenderer.new()
-		shape_renderer.setup(part as ShapePart, palette)
+		shape_renderer.setup(part as ShapePart, palette, style)
 		return shape_renderer
 	if part is SpritePart:
 		var sprite_renderer: SpritePartRenderer = SpritePartRenderer.new()

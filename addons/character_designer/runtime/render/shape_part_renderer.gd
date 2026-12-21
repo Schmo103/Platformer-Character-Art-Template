@@ -8,14 +8,13 @@ var _outline: PackedVector2Array = []
 var _painter: PartPainter = PartPainter.new()
 
 
-## Copies what is needed from [param part] and [param palette] and redraws.
-func setup(part: ShapePart, palette: Palette) -> void:
+## Copies what is needed from [param part] and [param palette], in [param style], and redraws.
+func setup(part: ShapePart, palette: Palette, style: ArtStyle = null) -> void:
 	position = part.offset
 	rotation = part.rotation
-	z_index = part.z_index
 	visible = part.visible
 	_outline = ShapeSmoothing.smooth_closed(part.points, part.smoothing)
-	_painter.setup(part, palette)
+	_painter.setup(part, palette, style)
 	queue_redraw()
 
 

@@ -34,6 +34,20 @@ extends Resource
 		group = value
 		emit_changed()
 
+## Lies flat on the part drawn right below it, like an eye on a face or a buckle on a
+## belt: an [ArtStyle] lights and outlines the two as one, with no shadow between them.
+@export var flush: bool = false:
+	set(value):
+		flush = value
+		emit_changed()
+
+## How much of the part sinks into darkness, from 0 to 1. Use it for far limbs, and for
+## hands and other small parts that look better hinted at. Needs an [ArtStyle].
+@export_range(0.0, 1.0, 0.01) var hidden_in_shadow: float = 0.0:
+	set(value):
+		hidden_in_shadow = value
+		emit_changed()
+
 ## Hidden parts are not drawn. Handy for alternate pieces like hats.
 @export var visible: bool = true:
 	set(value):

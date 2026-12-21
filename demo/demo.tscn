@@ -1,5 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=13 format=3]
 
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="style_heavy_ink"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/cel.tres" id="style_cel"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/painted.tres" id="style_painted"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/pixel.tres" id="style_pixel"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/silhouette.tres" id="style_silhouette"]
 [ext_resource type="Script" path="res://demo/demo_level.gd" id="5_level"]
 [ext_resource type="Script" path="res://addons/character_designer/runtime/controller/platformer_controller_2d.gd" id="1_player"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/movement/default_movement.tres" id="4_move"]
@@ -15,6 +20,7 @@ size = Vector2(1280, 80)
 
 [node name="Demo" type="Node2D"]
 script = ExtResource("5_level")
+styles = Array[Resource]([ExtResource("style_heavy_ink"), ExtResource("style_cel"), ExtResource("style_painted"), ExtResource("style_pixel"), ExtResource("style_silhouette")])
 start_character = ExtResource("3_human")
 
 [node name="Floor" type="StaticBody2D" parent="."]

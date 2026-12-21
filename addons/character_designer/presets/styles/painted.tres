@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ArtStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/style/art_style.gd" id="1_style"]
+[ext_resource type="Shader" path="res://addons/character_designer/runtime/shaders/painted.gdshader" id="2_finish"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("2_finish")
+
+[resource]
+script = ExtResource("1_style")
+display_name = "Painted"
+description = "Oil paint: soft light, muted colors, brush strokes, no lines."
+finish = SubResource("finish")
+grit = 0.3
+grit_size = 1.8
