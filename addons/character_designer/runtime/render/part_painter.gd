@@ -30,28 +30,43 @@ func setup(part: FilledPart, palette: Palette) -> void:
 func draw(canvas: CanvasItem, points: PackedVector2Array, turn: float = 0.0) -> void:
 	if points.size() < 3:
 		return
-	if Geometry2D.triangulate_polygon(points).is_empty():
-		_draw_crossing(canvas, points)
-		return
-	var colors: PackedColorArray = shade_colors(points, shade_direction.rotated(turn))
-	if colors.is_empty():
-		canvas.draw_colored_polygon(points, fill)
-	else:
-		canvas.draw_polygon(points, colors)
+	var direction: Vector2 = shade_direction.rotated(turn)
+	var colors: PackedColorArray = shade_colors(points, direction)
+	for piece: PackedVector2Array in fillable_pieces(points):
+		if colors.is_empty():
+			canvas.draw_colored_polygon(piece, fill)
+		else:
+			canvas.draw_polygon(piece, shade_colors(piece, direction, points))
 	if outline_width > 0.0:
 		var loop: PackedVector2Array = points.duplicate()
 		loop.append(points[0])
 		canvas.draw_polyline(loop, outline, outline_width, true)
 
 
+## Splits an outline that crosses itself, as folded cloth's does, into pieces that can each
+## be filled. An outline that doesn't is returned whole.
+static func fillable_pieces(points: PackedVector2Array) -> Array[PackedVector2Array]:
+	var pieces: Array[PackedVector2Array] = []
+	if not Geometry2D.triangulate_polygon(points).is_empty():
+		pieces.append(points)
+		return pieces
+	for piece: PackedVector2Array in Geometry2D.merge_polygons(points, PackedVector2Array()):
+		if not Geometry2D.triangulate_polygon(piece).is_empty():
+			pieces.append(piece)
+	return pieces
+
+
 ## Returns one color per point, fading from the fill to the shade color along
-## [param direction]. Returns an empty array for a flat part.
-func shade_colors(points: PackedVector2Array, direction: Vector2) -> PackedColorArray:
+## [param direction]. The fade spans [param whole], the outline the points are a piece of,
+## or the points themselves if it is empty. Returns an empty array for a flat part.
+func shade_colors(
+	points: PackedVector2Array, direction: Vector2, whole: PackedVector2Array = PackedVector2Array()
+) -> PackedColorArray:
 	if shade_amount <= 0.0 or points.is_empty():
 		return PackedColorArray()
 	var lowest: float = INF
 	var highest: float = -INF
-	for point: Vector2 in points:
+	for point: Vector2 in points if whole.is_empty() else whole:
 		lowest = minf(lowest, point.dot(direction))
 		highest = maxf(highest, point.dot(direction))
 	var span: float = maxf(highest - lowest, 0.001)
@@ -61,13 +76,3 @@ func shade_colors(points: PackedVector2Array, direction: Vector2) -> PackedColor
 		var along: float = (point.dot(direction) - lowest) / span
 		colors.append(fill.lerp(shade, smoothstep(start, 1.0, along)))
 	return colors
-
-
-## Draws an outline that crosses itself, which cannot be filled in one piece, as an
-## outlined strip so it never disappears.
-func _draw_crossing(canvas: CanvasItem, points: PackedVector2Array) -> void:
-	var loop: PackedVector2Array = points.duplicate()
-	loop.append(points[0])
-	if outline_width > 0.0:
-		canvas.draw_polyline(loop, outline, outline_width * 2.0 + 2.0, true)
-	canvas.draw_polyline(loop, fill, 2.0, true)

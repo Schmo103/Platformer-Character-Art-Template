@@ -2,23 +2,32 @@ class_name VerletCloth
 extends RefCounted
 ## A sheet of cloth made of hanging ropes, one per column, pinned along its first row.
 ##
-## Each column swings like the rope of a [VerletChain]: it keeps its length exactly and
-## each joint may only bend so far from the rest shape, which gives the soft, whipping
-## follow-through of a scarf. Neighboring columns are held together loosely, so the sheet
-## keeps its width but can bunch up into folds or turn edge-on and overlap itself, as real
-## cloth does seen from the side. Columns are kept on their own side of each [Capsule],
-## which stops cloth from passing through limbs. Sides are measured across the character,
-## left and right, so a limb that swings up pushes cloth ahead of it and the cloth hangs
-## over it like a curtain, rather than being flung up and over it.
+## Each column swings like a scarf: it keeps its length and its joints may only bend so
+## far. Neighboring columns are held together loosely, so the sheet keeps its width but
+## can bunch up or spread out as limbs move inside it.
+##
+## Three things keep it calm. Every frame is simulated in several short steps, with the
+## pinned edge and the limbs gliding from where they were to where they are now. Limits
+## share each correction between the points they join, so none of them adds energy. And
+## limbs move the cloth without throwing it: a push changes where a point is, not how fast
+## it is going.
 
 
-## A rounded stick that the cloth stays clear of.
+## A limb the cloth stays clear of, as a rounded stick. It pushes cloth sideways only, and
+## props it up a little above and below itself, as a knee does under a coat: the push fades
+## with height instead of ending at the limb's edge. That keeps it smooth however the limb
+## moves, so cloth never snaps from one side of a limb to the other.
 class Capsule:
 	extends RefCounted
+	## How much closer to the body cloth may be per pixel above the limb.
+	const SLOPE_ABOVE: float = 1.4
+	## How much closer to the body cloth may be per pixel below the limb.
+	const SLOPE_BELOW: float = 0.2
+
 	var start: Vector2
 	var end: Vector2
 	var radius: float
-	## For each column, which side of the capsule it must stay on: 1 for the right
+	## For each column, which side of the limb it must stay on: 1 for the right
 	## (larger x), -1 for the left, 0 for no limit.
 	var sides: PackedInt32Array
 
@@ -30,45 +39,54 @@ class Capsule:
 		radius = thickness
 		sides = column_sides
 
-	## Returns the left and right edges of the capsule along the horizontal line at
-	## [param height], or [code]Vector2.INF[/code] if the line misses it.
-	func span_at(height: float) -> Vector2:
-		var left: float = INF
-		var right: float = -INF
-		for center: Vector2 in [start, end]:
-			var rise: float = height - center.y
-			if absf(rise) <= radius:
-				var half: float = sqrt(radius * radius - rise * rise)
-				left = minf(left, center.x - half)
-				right = maxf(right, center.x + half)
-		var axis: Vector2 = end - start
-		if absf(axis.y) > 0.0001:
-			var normal: Vector2 = axis.orthogonal().normalized() * radius
-			for offset: Vector2 in [normal, -normal]:
-				var along: float = (height - start.y - offset.y) / axis.y
-				if along >= 0.0 and along <= 1.0:
-					var x: float = start.x + offset.x + axis.x * along
-					left = minf(left, x)
-					right = maxf(right, x)
-		return Vector2(left, right) if left <= right else Vector2.INF
+	## Returns this limb on its way here from [param earlier], [param share] of the way.
+	func blended_from(earlier: Capsule, share: float) -> Capsule:
+		return Capsule.new(
+			earlier.start.lerp(start, share), earlier.end.lerp(end, share), radius, sides
+		)
+
+	## Returns how far sideways [param point] must move to be clear on [param side], 0 or
+	## more.
+	func push_for(point: Vector2, side: int) -> float:
+		var reach: float = maxf(_reach_of(start, point.y, side), _reach_of(end, point.y, side))
+		# Between the rounded ends the limb's edge is a straight line.
+		var normal: Vector2 = (end - start).orthogonal().normalized()
+		if normal.x * side < 0.0:
+			normal = -normal
+		var rise: float = end.y - start.y
+		if absf(rise) > 0.001:
+			var along: float = (point.y - start.y - normal.y * radius) / rise
+			if along > 0.0 and along < 1.0:
+				var edge: float = lerpf(start.x, end.x, along) + normal.x * radius
+				reach = maxf(reach, edge * side)
+		return maxf(reach - point.x * side, 0.0)
+
+	## Returns how far toward [param side] one rounded end of the limb holds cloth at
+	## [param height]: along its circle, then down a slope that touches the circle.
+	func _reach_of(tip: Vector2, height: float, side: int) -> float:
+		var away: float = absf(height - tip.y)
+		var slope: float = SLOPE_BELOW if height > tip.y else SLOPE_ABOVE
+		var steepness: float = sqrt(1.0 + slope * slope)
+		if away * steepness < radius * slope:
+			return tip.x * side + sqrt(radius * radius - away * away)
+		return tip.x * side + radius * steepness - away * slope
 
 
-## Shortest the gap between two neighboring columns may get, as a share of its rest
-## length. Low values let the sheet fold and turn edge-on.
-const ROW_SQUEEZE: float = 0.3
+## Shortest the gap between two neighboring columns may get, as a share of its rest length.
+const ROW_SQUEEZE: float = 0.4
 ## Longest the gap between two neighboring columns may get, as a share of its rest length.
-const ROW_STRETCH: float = 1.8
+const ROW_STRETCH: float = 1.5
 ## Share of a gap's error fixed per pass. Below 1 keeps the sheet soft sideways.
-const ROW_STRENGTH: float = 0.5
-const ROW_PASSES: int = 3
-## Longest time simulated in one go. Longer frames are split into equal steps, as the
-## cloth's settings are tuned for 60 steps a second.
-const MAX_SUBSTEP: float = 1.0 / 60.0
+const ROW_STRENGTH: float = 0.4
+## Share of the way each point moves per pass toward the middle of its left and right
+## neighbors, so inner columns follow the edges and stay in order.
+const ROW_EVENNESS: float = 0.15
+const PASSES: int = 2
+## Longest step simulated in one go. Frames are split into equal steps no longer than this.
+const MAX_SUBSTEP: float = 1.0 / 240.0
 ## Longest frame simulated at all. A longer hitch is simulated as this long, so it can't
 ## fling the cloth.
 const MAX_FRAME: float = 1.0 / 20.0
-## Times a segment is swung to clear limbs before it is pushed clear instead.
-const DRAPE_TRIES: int = 3
 
 ## Current point positions, row by row.
 var points: PackedVector2Array = []
@@ -79,42 +97,38 @@ var columns: int = 0
 var drag: float = 0.08
 ## Share of the way points are pulled toward their rest shape per 1/60 of a second.
 var stiffness: float = 0.02
-## Largest bend at each joint of a column away from the rest shape, in radians.
+## Largest bend at each joint of a column, in radians. A strong push can bend it a bit more.
 var max_bend: float = deg_to_rad(70.0)
 ## Rows, from the top, held exactly at their target: the pinned edge, plus any fitted
 ## part of a garment such as a coat's bodice.
 var pinned_rows: int = 1
 
-var _previous: PackedVector2Array = []
+var _velocities: PackedVector2Array = []
 ## Rest length of each segment, indexed by the point at its lower end.
 var _segment_lengths: PackedFloat32Array = []
 ## Rest gap between each point and its right-hand neighbor.
 var _row_gaps: PackedFloat32Array = []
-## Last bend of each joint, so a bend past half a turn keeps its direction instead of
-## flipping to the other side.
-var _bends: PackedFloat32Array = []
-## Length of the last simulated step, to keep speeds right when steps change length.
-var _last_substep: float = 0.0
+## How far limbs and the floor moved each point in the current step.
+var _pushes: PackedVector2Array = []
+## Where the target and the limbs were last frame.
+var _last_target: PackedVector2Array = []
+var _last_capsules: Array[Capsule] = []
 
 
-## Returns which side of the capsule from [param start] to [param end] the [param points]
-## lie on: 1 for the right (larger x), -1 for the left. Points above or below the capsule
-## don't count. Returns 0 if they lie on both sides, or touch the capsule, or none are
-## beside it: such a column is left free.
+## Returns which side of the limb from [param start] to [param end] the [param line] of
+## points lies on: 1 for the right (larger x), -1 for the left. Points above or below the
+## limb don't count. Returns 0 if they lie on both sides, or touch the limb, or none are
+## beside it.
 static func side_of(
-	points: PackedVector2Array, start: Vector2, end: Vector2, radius: float = 0.0
+	line: PackedVector2Array, start: Vector2, end: Vector2, radius: float = 0.0
 ) -> int:
-	var capsule: Capsule = Capsule.new(start, end, radius, [])
 	var side: int = 0
-	for point: Vector2 in points:
-		var span: Vector2 = capsule.span_at(point.y)
-		if span == Vector2.INF:
+	for point: Vector2 in line:
+		if point.y < minf(start.y, end.y) or point.y > maxf(start.y, end.y):
 			continue
-		var here: int = 0
-		if point.x > span.y:
-			here = 1
-		elif point.x < span.x:
-			here = -1
+		var along: float = inverse_lerp(start.y, end.y, point.y) if start.y != end.y else 0.5
+		var across: float = point.x - lerpf(start.x, end.x, along)
+		var here: int = 0 if absf(across) < radius else int(signf(across))
 		if here == 0 or (side != 0 and here != side):
 			return 0
 		side = here
@@ -125,11 +139,12 @@ static func side_of(
 ## records its lengths.
 func reset(grid: PackedVector2Array, column_count: int) -> void:
 	points = grid.duplicate()
-	_previous = grid.duplicate()
 	columns = column_count
-	_last_substep = 0.0
-	_bends.resize(grid.size())
-	_bends.fill(0.0)
+	_last_target = grid.duplicate()
+	_last_capsules = []
+	_velocities.resize(grid.size())
+	_velocities.fill(Vector2.ZERO)
+	_pushes.resize(grid.size())
 	_segment_lengths.resize(grid.size())
 	_row_gaps.resize(grid.size())
 	for index: int in grid.size():
@@ -154,19 +169,24 @@ func get_column(column: int) -> PackedVector2Array:
 
 ## Moves the whole cloth by [param offset] without changing how it is moving.
 func carry(offset: Vector2) -> void:
-	for index: int in points.size():
-		points[index] += offset
-		_previous[index] += offset
+	var shift: Transform2D = Transform2D(0.0, offset)
+	points = shift * points
+	_last_target = shift * _last_target
+	for capsule: Capsule in _last_capsules:
+		capsule.start += offset
+		capsule.end += offset
 
 
 ## Flips the cloth left to right around the vertical line at [param axis_x], so it stays
-## put when the character turns around.
-func mirror(axis_x: float) -> void:
-	for index: int in points.size():
-		points[index].x = 2.0 * axis_x - points[index].x
-		_previous[index].x = 2.0 * axis_x - _previous[index].x
-	for index: int in _bends.size():
-		_bends[index] = -_bends[index]
+## put when the character turns around. [param axis_speed] is how fast that line moves
+## sideways: only movement relative to the character is flipped.
+func mirror(axis_x: float, axis_speed: float = 0.0) -> void:
+	var flip: Transform2D = Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2(2.0 * axis_x, 0.0))
+	points = flip * points
+	_last_target = flip * _last_target
+	_last_capsules = []
+	for index: int in _velocities.size():
+		_velocities[index].x = 2.0 * axis_speed - _velocities[index].x
 
 
 ## Advances the cloth by [param delta] seconds.
@@ -185,46 +205,51 @@ func step(
 	if points.size() != target.size() or columns == 0 or delta <= 0.0:
 		return
 	var frame: float = minf(delta, MAX_FRAME)
-	var count: int = ceili(frame / MAX_SUBSTEP)
-	var substep: float = frame / count
-	for _index: int in count:
-		_substep(substep, target, gravity, capsules, floor_y, air_velocity)
+	# The small allowance keeps rounding from adding a step.
+	var count: int = maxi(ceili(frame / MAX_SUBSTEP - 0.01), 1)
+	var glide: bool = _last_capsules.size() == capsules.size()
+	for index: int in count:
+		var share: float = float(index + 1) / count
+		var limbs: Array[Capsule] = capsules
+		if glide:
+			limbs = []
+			for limb: int in capsules.size():
+				limbs.append(capsules[limb].blended_from(_last_capsules[limb], share))
+		_substep(frame / count, target, share, gravity, limbs, floor_y, air_velocity)
+	_last_target = target.duplicate()
+	_last_capsules = capsules.duplicate()
 
 
 func _substep(
 	delta: float,
 	target: PackedVector2Array,
+	share: float,
 	gravity: Vector2,
 	capsules: Array[Capsule],
 	floor_y: float,
 	air_velocity: Vector2
 ) -> void:
-	var frames: float = delta * 60.0
-	var pull: float = 1.0 - pow(1.0 - clampf(stiffness, 0.0, 1.0), frames)
-	var keep: float = pow(1.0 - clampf(drag, 0.0, 1.0), frames)
-	# Verlet speeds are distances per step: rescale them if the step length changed.
-	var rescale: float = delta / _last_substep if _last_substep > 0.0 else 1.0
-	_last_substep = delta
-	var air_step: Vector2 = air_velocity * delta
+	var keep: float = pow(1.0 - clampf(drag, 0.0, 1.0), delta * 60.0)
+	var spring: float = clampf(stiffness, 0.0, 1.0) * 3600.0 * delta
 	var pinned: int = _pinned_count()
+	var before: PackedVector2Array = points.duplicate()
+	var goals: PackedVector2Array = []
 	for index: int in points.size():
-		if index < pinned:
-			points[index] = target[index]
-			_previous[index] = target[index]
-			continue
+		goals.append(_last_target[index].lerp(target[index], share))
+	for index: int in pinned:
+		points[index] = goals[index]
+	for index: int in range(pinned, points.size()):
 		# Drag slows the cloth relative to the air, not relative to the screen.
-		var travelled: Vector2 = (points[index] - _previous[index]) * rescale
-		var velocity: Vector2 = (travelled - air_step) * keep + air_step
-		_previous[index] = points[index]
-		var moved: Vector2 = points[index] + velocity + gravity * delta * delta
-		points[index] = moved.lerp(target[index], pull)
-	for _pass: int in ROW_PASSES:
-		_hold_rows_together()
-		_keep_clear(capsules)
-	_hang_columns(target, capsules)
-	if not is_nan(floor_y):
-		for index: int in range(pinned, points.size()):
-			points[index].y = minf(points[index].y, floor_y)
+		var velocity: Vector2 = (_velocities[index] - air_velocity) * keep + air_velocity
+		velocity += gravity * delta + (goals[index] - points[index]) * spring
+		points[index] += velocity * delta
+	_pushes.fill(Vector2.ZERO)
+	for _pass: int in PASSES:
+		_hold_rows_together(pinned)
+		_hold_columns(pinned, goals)
+		_keep_clear(pinned, capsules, floor_y)
+	for index: int in range(pinned, points.size()):
+		_velocities[index] = (points[index] - _pushes[index] - before[index]) / delta
 
 
 ## Returns how many points, from the start, are pinned.
@@ -232,89 +257,73 @@ func _pinned_count() -> int:
 	return clampi(pinned_rows, 1, maxi(get_rows(), 1)) * columns
 
 
-## Loosely keeps neighboring columns at their rest gap.
-func _hold_rows_together() -> void:
-	for index: int in range(_pinned_count(), points.size()):
+## Loosely keeps neighboring columns at their rest gap, and inner columns evenly spread.
+func _hold_rows_together(pinned: int) -> void:
+	for index: int in range(pinned, points.size()):
 		var rest: float = _row_gaps[index]
 		if rest <= 0.0:
 			continue
 		var between: Vector2 = points[index + 1] - points[index]
-		var distance: float = between.length()
-		if distance < 0.0001:
-			continue
+		var distance: float = maxf(between.length(), 0.0001)
 		var wanted: float = clampf(distance, rest * ROW_SQUEEZE, rest * ROW_STRETCH)
 		var fix: Vector2 = between * ((distance - wanted) / distance) * ROW_STRENGTH * 0.5
 		points[index] += fix
 		points[index + 1] -= fix
+		if index % columns == 0:
+			continue
+		var uneven: Vector2 = (points[index - 1] + points[index + 1]) * 0.5 - points[index]
+		points[index] += uneven * ROW_EVENNESS
+		points[index - 1] -= uneven * ROW_EVENNESS * 0.5
+		points[index + 1] -= uneven * ROW_EVENNESS * 0.5
 
 
-## Lays each column out from the pinned edge down, like a rope: every segment gets its
-## rest length back and bends no further than [member max_bend] from the rest shape.
-func _hang_columns(target: PackedVector2Array, capsules: Array[Capsule]) -> void:
-	for index: int in range(_pinned_count(), points.size()):
+## Gives every segment of the columns its rest length back, and keeps joints from bending
+## further than [member max_bend] by keeping the points on either side of them apart.
+func _hold_columns(pinned: int, goals: PackedVector2Array) -> void:
+	var straightness: float = cos(clampf(max_bend, 0.0, PI) * 0.5)
+	for index: int in range(pinned, points.size()):
 		var above: int = index - columns
-		var direction: Vector2 = points[index] - points[above]
-		if direction.length_squared() < 0.000001:
-			direction = target[index] - target[above]
-		var rest_direction: Vector2 = target[index] - target[above]
-		var bend: float = angle_difference(rest_direction.angle(), direction.angle())
-		if above >= columns:
-			# Measure the bend against the segment above, as a joint does.
-			var parent: Vector2 = points[above] - points[above - columns]
-			var rest_parent: Vector2 = target[above] - target[above - columns]
-			bend = angle_difference(
-				angle_difference(rest_parent.angle(), rest_direction.angle()),
-				angle_difference(parent.angle(), direction.angle())
-			)
-			rest_direction = rest_direction.rotated(
-				angle_difference(rest_parent.angle(), parent.angle())
-			)
-		# Measured bends wrap around at half a turn; carry on from the last one instead.
-		bend = _bends[index] + angle_difference(_bends[index], bend)
-		var limited: float = clampf(bend, -max_bend, max_bend)
-		_bends[index] = limited
-		var aim: Vector2 = Vector2.from_angle(rest_direction.angle() + limited)
-		points[index] = points[above] + aim * _segment_lengths[index]
-		_drape(index, above, capsules)
+		var length: float = _segment_lengths[index]
+		_hold_apart(above, index, length, length, above < pinned)
+		var top: int = above - columns
+		if top >= 0:
+			var span: float = length + _segment_lengths[above]
+			_hold_apart(top, index, span * straightness, span, top < pinned)
+		else:
+			# The first segment bends against the way the cloth hangs at rest.
+			var hang: Vector2 = goals[index] - goals[above]
+			var from_top: Vector2 = points[index] - (goals[above] - hang)
+			var nearest: float = 2.0 * length * straightness
+			if from_top.length() < nearest:
+				points[index] += from_top.normalized() * (nearest - from_top.length())
 
 
-## Keeps each column on its chosen side of every capsule.
-func _keep_clear(capsules: Array[Capsule]) -> void:
-	for index: int in range(_pinned_count(), points.size()):
-		points[index] = _clear_point(index, capsules)
+## Moves two points of a column so their distance is between [param nearest] and
+## [param furthest]. Both move, unless the upper one is [param fixed].
+func _hold_apart(upper: int, lower: int, nearest: float, furthest: float, fixed: bool) -> void:
+	var between: Vector2 = points[lower] - points[upper]
+	var distance: float = maxf(between.length(), 0.0001)
+	var wanted: float = clampf(distance, nearest, furthest)
+	if wanted == distance:
+		return
+	var fix: Vector2 = between * ((wanted - distance) / distance)
+	if fixed:
+		points[lower] += fix
+	else:
+		points[lower] += fix * 0.5
+		points[upper] -= fix * 0.5
 
 
-## Swings the segment from [param above] down to point [param index] around its top until
-## the point is on its column's side of every capsule, keeping the segment's length. Done
-## while laying out a column, it drapes the column over a limb: everything below hangs from
-## where the limb moved this point, and the point moves smoothly as the limb does.
-## A limb too far out to swing clear of pushes the point sideways instead.
-func _drape(index: int, above: int, capsules: Array[Capsule]) -> void:
-	var top: Vector2 = points[above]
-	var length: float = _segment_lengths[index]
-	for _attempt: int in DRAPE_TRIES:
-		var cleared: Vector2 = _clear_point(index, capsules)
-		if cleared == points[index]:
-			return
-		var reach: float = cleared.x - top.x
-		if absf(reach) >= length:
-			points[index] = cleared
-			return
-		var drop: float = sqrt(length * length - reach * reach)
-		points[index] = top + Vector2(reach, drop if points[index].y >= top.y else -drop)
-
-
-## Returns where point [param index] must move to be on its column's side of every capsule.
-## A point inside a capsule moves straight left or right to the capsule's edge; a point
-## already past the far edge has gone around the limb and is left alone.
-func _clear_point(index: int, capsules: Array[Capsule]) -> Vector2:
-	var point: Vector2 = points[index]
-	var column: int = index % columns
-	for capsule: Capsule in capsules:
-		if column >= capsule.sides.size() or capsule.sides[column] == 0:
-			continue
-		var span: Vector2 = capsule.span_at(point.y)
-		if span == Vector2.INF or point.x <= span.x or point.x >= span.y:
-			continue
-		point.x = span.y if capsule.sides[column] > 0 else span.x
-	return point
+## Pushes points to their column's side of every limb, and above the floor. Fitted rows
+## below the pinned edge give way too, as a coat's waist does to a raised thigh.
+func _keep_clear(pinned: int, capsules: Array[Capsule], floor_y: float) -> void:
+	for index: int in range(columns, points.size()):
+		var column: int = index % columns
+		var start: Vector2 = points[index]
+		for capsule: Capsule in capsules:
+			var side: int = capsule.sides[column] if column < capsule.sides.size() else 0
+			if side != 0:
+				points[index].x += capsule.push_for(points[index], side) * side
+		if index >= pinned and not is_nan(floor_y):
+			points[index].y = minf(points[index].y, floor_y)
+		_pushes[index] += points[index] - start

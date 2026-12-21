@@ -63,8 +63,10 @@ func setup(
 
 ## Gives each column one side for every collision bone: the side most of them have it on.
 ## Limbs swap places as they swing, as legs do when running, so a column that was in front
-## of one leg and behind the other at rest would be thrown from side to side. With one side
-## each, the front of a coat stays in front of both legs and its back behind both.
+## of one leg and behind the other at rest would be thrown from side to side.
+## A cloth with columns on both sides goes around the limbs, like a coat or a skirt. Only
+## its outer edges are kept clear then, and the cloth between them follows, spread out
+## over the limbs.
 func _share_sides() -> void:
 	var shared: PackedInt32Array = []
 	for column: int in _part.columns:
@@ -72,6 +74,9 @@ func _share_sides() -> void:
 		for collider: Dictionary in _colliders:
 			votes += (collider[&"sides"] as PackedInt32Array)[column]
 		shared.append(signi(votes))
+	if shared.has(1) and shared.has(-1):
+		for column: int in range(1, _part.columns - 1):
+			shared[column] = 0
 	# Packed arrays are copied on assignment, so each collider gets its own copy.
 	for collider: Dictionary in _colliders:
 		collider[&"sides"] = shared
@@ -127,7 +132,7 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 	var target: PackedVector2Array = _target_in_world(anchor)
 	var axis_x: float = get_parent().global_position.x
 	if context.facing != _facing:
-		_cloth.mirror(axis_x)
+		_cloth.mirror(axis_x, _root_speed(context.delta))
 		_facing = context.facing
 	if (
 		_cloth.points.size() != target.size()
@@ -165,6 +170,13 @@ func _follow_character(context: MotionContext) -> Vector2:
 		_cloth.carry((root_position - _last_root_position) * (1.0 - _part.inertia))
 	_last_root_position = root_position
 	return -(context.input.velocity - moved) * _part.inertia
+
+
+## Returns how fast the character has moved sideways since the last frame.
+func _root_speed(delta: float) -> float:
+	if _last_root_position == Vector2.INF or delta <= 0.0:
+		return 0.0
+	return (get_parent().global_position.x - _last_root_position.x) / delta
 
 
 func show_rest(bones: Dictionary[StringName, Node2D]) -> void:
@@ -224,10 +236,7 @@ func _draw_piece(canvas: CanvasItem, columns: Vector2i) -> void:
 	var outline: PackedVector2Array = ShapeSmoothing.smooth_closed(
 		_piece_outline(columns), _part.smoothing
 	)
-	if Geometry2D.triangulate_polygon(outline).is_empty():
-		_draw_folded_over(canvas, columns, outline)
-	else:
-		_painter.draw(canvas, outline, _turn)
+	_painter.draw(canvas, outline, _turn)
 	if not _part.folds:
 		return
 	var fold_color: Color = _painter.shade
@@ -256,24 +265,3 @@ func _piece_outline(columns: Vector2i) -> PackedVector2Array:
 	for column: int in range(columns.y - 1, columns.x, -1):
 		corners.append(_local_points[column])
 	return corners
-
-
-## Draws cloth that has folded over itself, which one outline cannot fill, cell by cell.
-func _draw_folded_over(canvas: CanvasItem, columns: Vector2i, outline: PackedVector2Array) -> void:
-	var width: int = _part.columns
-	var rows: int = _local_points.size() / width
-	for row: int in rows - 1:
-		var color: Color = _painter.fill.lerp(_painter.shade, float(row) / maxf(rows - 2, 1))
-		for column: int in range(columns.x, columns.y):
-			var top: int = row * width + column
-			var corner_a: Vector2 = _local_points[top]
-			var corner_b: Vector2 = _local_points[top + 1]
-			var corner_c: Vector2 = _local_points[top + width + 1]
-			var corner_d: Vector2 = _local_points[top + width]
-			# Two triangles always fill a cell, even one twisted into a bow tie.
-			canvas.draw_primitive([corner_a, corner_b, corner_d], [color, color, color], [])
-			canvas.draw_primitive([corner_b, corner_c, corner_d], [color, color, color], [])
-	if _painter.outline_width > 0.0:
-		var loop: PackedVector2Array = outline.duplicate()
-		loop.append(outline[0])
-		canvas.draw_polyline(loop, _painter.outline, _painter.outline_width * 0.6, true)
