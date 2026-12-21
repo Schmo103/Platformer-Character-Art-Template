@@ -17,6 +17,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `ShapePart` / `SpritePart` | What is drawn on a bone: a smooth outlined vector shape, or an image. |
 | `BendPart` | A shape that bends smoothly across joints: sleeves, trouser legs, boots. Drawn on its first bone; `bend_bones` lists the bones further down the limb. |
 | `ClothPart` | A sheet of cloth whose columns swing like scarf ropes: capes, cloaks, skirts, coat tails. Pinned along an edge of a bone, it swings and trails with the character, and can wrap over the front of the body. |
+| `PartDetail` | Something painted on a shape, bend or cloth part: a fold, seam, patch, strand of hair or highlight. It moves with the part. |
 | `Palette` | Named colors. Parts use color names, so a recolor is just a new palette file. |
 | `MotionSet` | Walk and run speeds plus an ordered list of motion layers. |
 | `MotionLayer` | One animation behavior (see below). |
@@ -37,10 +38,20 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 - **Capes, cloaks, skirts and coat tails** are `ClothPart`s. Set the pinned edge (`pin_start`, `pin_end`), `hang_direction`, `length` and `hem_width`, or drag the purple handles in Edit mode. `inertia` sets how much the cloth feels the character's movement (1 trails like the scarf); `stiffness` how well it keeps its rest shape; `max_bend` how sharply it may curl and whip.
 - **No clipping:** list limbs in `collide_with`. Cloth that hangs on one side of the limbs, like a cape, stays on that side. Cloth that goes around them, like a coat or skirt, keeps its front edge ahead of every limb and its back edge behind, and the cloth between follows. Limbs push cloth sideways without throwing it, and the push fades above and below them, so a raised knee makes a smooth bulge. Limb thickness is measured from the shapes drawn on each bone.
 - **Wrapping around the body:** set `front_share` above 0 and run the pinned edge from the front of the body (`pin_start`) to the back. That share of the cloth is drawn over the body at `front_z_index`, the rest behind, so a cloak goes over the shoulders and hangs down the chest. The Cloak kit does this.
-- **Fitted garments:** `fitted_rows` keeps the top rows of a cloth glued to its bone, so a long coat can be fitted down to the waist and swing only below. For heavy cloth lower `inertia` and `max_bend` and raise `drag`. See `characters/wanderer.tres` (hooded mantle, long coat, hat, held sword).
+- **Fitted garments:** `fitted_rows` keeps the top rows of a cloth glued to its bone, so a long coat can be fitted down to the waist and swing only below. For heavy cloth lower `inertia` and `max_bend` and raise `drag`. See `characters/wanderer.tres` (hooded mantle, long coat, sash, held sword). `waist_width` takes a garment in at the waist, and `hem_cut` gives it a worn or shaped bottom edge.
 - Kits to start from: **Back** (cape, cloak), **Waist** (skirt, long coat), **Arms** (long sleeves) and **Legs** (trousers, shorts).
 
 Make your own kits with **Save as kit**: it saves the character's parts in the chosen group to `res://characters/kits/<group>/`, and they show up next to the built-in kits.
+
+## Making a part look painted
+
+`characters/wanderer.tres` uses all of these. They are settings on every `ShapePart`, `BendPart` and `ClothPart`:
+
+- **Light and shadow bands:** `shadow_slot` and `light_slot` paint a crisp band along the shaded and the lit edge, `shadow_size` and `light_size` deep. Use them on top of the soft `shade_slot` fade. Give every material three palette colors, like `coat`, `coat_shade` and `coat_light`, with the shade leaning toward blue or purple instead of black.
+- **Brushed outline:** `outline_variation` makes the outline heavier in the shade and thinner in the light. A very dark warm or cool color looks better than black.
+- **Details:** each `PartDetail` in `details` is an area (`line_width` 0) or a brush stroke. For a cloth fold, draw a stroke in the shade color from the waist to the hem with `taper_start` 1, and a thinner one in the light color beside it. `dash_length` makes stitches. On cloth the points are shares of the sheet, from (0, 0) at `pin_start` to (1, 1) at the opposite corner of the hem.
+- **Cast shadows:** paint a dark, half transparent area where a part lies under another, like a coat under its belt.
+- **Far limbs** look best in the shade colors of the near ones.
 
 ## How animation works
 

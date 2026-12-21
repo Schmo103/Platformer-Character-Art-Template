@@ -21,6 +21,23 @@ static func smooth_closed(corners: PackedVector2Array, steps: int) -> PackedVect
 	return result
 
 
+## Returns a Catmull-Rom curve from the first to the last of [param corners], with
+## [param steps] extra points between each pair.
+static func smooth_open(corners: PackedVector2Array, steps: int) -> PackedVector2Array:
+	var last: int = corners.size() - 1
+	if last < 2 or steps <= 0:
+		return corners
+	var result: PackedVector2Array = []
+	for index: int in last:
+		var p0: Vector2 = corners[maxi(index - 1, 0)]
+		var p3: Vector2 = corners[mini(index + 2, last)]
+		for step: int in steps + 1:
+			var t: float = float(step) / float(steps + 1)
+			result.append(_catmull_rom(p0, corners[index], corners[index + 1], p3, t))
+	result.append(corners[last])
+	return result
+
+
 static func _catmull_rom(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vector2:
 	var t2: float = t * t
 	var t3: float = t2 * t

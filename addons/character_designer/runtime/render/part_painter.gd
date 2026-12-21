@@ -1,46 +1,86 @@
 class_name PartPainter
 extends RefCounted
-## Draws the outline of a [FilledPart]: fill, soft shade and outline. Shared by the
-## shape, bend and cloth renderers so every part looks alike.
+## Paints a [FilledPart]: fill, soft shade, shadow and light bands, details and outline.
+## Shared by the shape, bend and cloth renderers so every part looks alike.
 
 ## Colors of one [FilledPart], read from a [Palette].
 var fill: Color = Color.WHITE
 var shade: Color = Color.WHITE
 var outline: Color = Color.BLACK
-var outline_width: float = 0.0
-var shade_amount: float = 0.0
-var shade_direction: Vector2 = Vector2.DOWN
+
+var _part: FilledPart
+var _shade_amount: float = 0.0
+var _shade_direction: Vector2 = Vector2.DOWN
+var _shadow: Color = Color.TRANSPARENT
+var _light: Color = Color.TRANSPARENT
+var _detail_colors: PackedColorArray = []
 
 
 ## Reads the colors and shading settings of [param part] from [param palette].
 func setup(part: FilledPart, palette: Palette) -> void:
-	fill = palette.get_color(part.color_slot) if palette != null else Color.WHITE
-	outline = palette.get_color(part.outline_slot) if palette != null else Color.BLACK
-	outline_width = part.outline_width
-	var shaded: bool = palette != null and part.shade_slot != &""
-	shade = palette.get_color(part.shade_slot) if shaded else fill
-	shade_amount = part.shade_amount if shaded else 0.0
-	shade_direction = part.shade_direction.normalized()
-	if shade_direction == Vector2.ZERO:
-		shade_direction = Vector2.DOWN
+	_part = part
+	fill = _color(palette, part.color_slot, Color.WHITE)
+	outline = _color(palette, part.outline_slot, Color.BLACK)
+	shade = _color(palette, part.shade_slot, fill)
+	_shadow = _color(palette, part.shadow_slot, Color.TRANSPARENT)
+	_light = _color(palette, part.light_slot, Color.TRANSPARENT)
+	_shade_amount = part.shade_amount if palette != null and part.shade_slot != &"" else 0.0
+	_shade_direction = part.shade_direction.normalized()
+	if _shade_direction == Vector2.ZERO:
+		_shade_direction = Vector2.DOWN
+	_detail_colors.clear()
+	for detail: PartDetail in part.details:
+		var color: Color = Color.TRANSPARENT
+		if detail != null:
+			color = _color(palette, detail.color_slot, Color.WHITE)
+			color.a *= detail.opacity
+		_detail_colors.append(color)
 
 
-## Draws the closed [param points] on [param canvas], shaded along
-## [member shade_direction] turned by [param turn].
-func draw(canvas: CanvasItem, points: PackedVector2Array, turn: float = 0.0) -> void:
+## Paints the whole part once, in its rest shape, whose outline is [param points]. For
+## parts that keep their shape or whose painted points are simply moved along with it.
+func paint(points: PackedVector2Array, feather: float) -> PaintMesh:
+	var mesh: PaintMesh = PaintMesh.new()
+	if points.size() < 3:
+		return mesh
+	var unmoved: Callable = func(corners: PackedVector2Array) -> PackedVector2Array: return corners
+	_paint_area(mesh, points, _shade_direction, feather)
+	_paint_details(mesh, points, unmoved, feather)
+	_paint_outline(mesh, points, _shade_direction, feather)
+	return mesh
+
+
+## Draws a part that changes shape, with its outline now at the closed [param points], on
+## [param canvas]. It is shaded along the part's shade direction turned by [param turn].
+## [param details] are its painted details, from [method paint_details], with their points
+## at [param detail_points] now.
+func draw(
+	canvas: CanvasItem,
+	points: PackedVector2Array,
+	turn: float,
+	details: PaintMesh,
+	detail_points: PackedVector2Array
+) -> void:
 	if points.size() < 3:
 		return
-	var direction: Vector2 = shade_direction.rotated(turn)
-	var colors: PackedColorArray = shade_colors(points, direction)
-	for piece: PackedVector2Array in fillable_pieces(points):
-		if colors.is_empty():
-			canvas.draw_colored_polygon(piece, fill)
-		else:
-			canvas.draw_polygon(piece, shade_colors(piece, direction, points))
-	if outline_width > 0.0:
-		var loop: PackedVector2Array = points.duplicate()
-		loop.append(points[0])
-		canvas.draw_polyline(loop, outline, outline_width, true)
+	var feather: float = SoftBrush.feather_on(canvas)
+	var direction: Vector2 = _shade_direction.rotated(turn)
+	var area: PaintMesh = PaintMesh.new()
+	_paint_area(area, points, direction, feather)
+	area.draw(canvas)
+	details.draw(canvas, detail_points)
+	var line: PaintMesh = PaintMesh.new()
+	_paint_outline(line, points, direction, feather)
+	line.draw(canvas)
+
+
+## Paints only the part's details, in its rest shape, whose outline is [param area]. Moving
+## their points with the part is far quicker than painting them every frame.
+## [param place] moves a detail's corner points into the space of [param area].
+func paint_details(area: PackedVector2Array, place: Callable, feather: float) -> PaintMesh:
+	var mesh: PaintMesh = PaintMesh.new()
+	_paint_details(mesh, area, place, feather)
+	return mesh
 
 
 ## Splits an outline that crosses itself, as folded cloth's does, into pieces that can each
@@ -57,22 +97,102 @@ static func fillable_pieces(points: PackedVector2Array) -> Array[PackedVector2Ar
 
 
 ## Returns one color per point, fading from the fill to the shade color along
-## [param direction]. The fade spans [param whole], the outline the points are a piece of,
-## or the points themselves if it is empty. Returns an empty array for a flat part.
+## [param direction]. The fade spans [param whole], the outline the points are a piece of.
+## Returns a single color for a flat part.
 func shade_colors(
-	points: PackedVector2Array, direction: Vector2, whole: PackedVector2Array = PackedVector2Array()
+	points: PackedVector2Array, direction: Vector2, whole: PackedVector2Array
 ) -> PackedColorArray:
-	if shade_amount <= 0.0 or points.is_empty():
-		return PackedColorArray()
+	if _shade_amount <= 0.0:
+		return [fill]
 	var lowest: float = INF
 	var highest: float = -INF
-	for point: Vector2 in points if whole.is_empty() else whole:
+	for point: Vector2 in whole:
 		lowest = minf(lowest, point.dot(direction))
 		highest = maxf(highest, point.dot(direction))
 	var span: float = maxf(highest - lowest, 0.001)
-	var start: float = 1.0 - shade_amount
+	var start: float = 1.0 - _shade_amount
 	var colors: PackedColorArray = []
 	for point: Vector2 in points:
 		var along: float = (point.dot(direction) - lowest) / span
 		colors.append(fill.lerp(shade, smoothstep(start, 1.0, along)))
 	return colors
+
+
+## Returns the outline's width at each point: heavier where the outline faces along
+## [param direction], into the shade, and lighter where it faces the light.
+func outline_widths(points: PackedVector2Array, direction: Vector2) -> PackedFloat32Array:
+	var widths: PackedFloat32Array = []
+	var normals: PackedVector2Array = SoftBrush.outward_normals(points)
+	for normal: Vector2 in normals:
+		var facing: float = normal.normalized().dot(direction)
+		widths.append(_part.outline_width * (1.0 + _part.outline_variation * facing))
+	return widths
+
+
+func _paint_area(
+	mesh: PaintMesh, points: PackedVector2Array, direction: Vector2, feather: float
+) -> void:
+	for piece: PackedVector2Array in fillable_pieces(points):
+		SoftBrush.fill(mesh, piece, shade_colors(piece, direction, points), feather)
+	_paint_band(mesh, points, direction * _part.shadow_size, _shadow, feather)
+	_paint_band(mesh, points, -direction * _part.light_size, _light, feather)
+
+
+func _paint_outline(
+	mesh: PaintMesh, points: PackedVector2Array, direction: Vector2, feather: float
+) -> void:
+	if _part.outline_width > 0.0:
+		var widths: PackedFloat32Array = outline_widths(points, direction)
+		SoftBrush.stroke(mesh, points, widths, outline, feather, true)
+
+
+func _paint_details(
+	mesh: PaintMesh, area: PackedVector2Array, place: Callable, feather: float
+) -> void:
+	for index: int in _part.details.size():
+		var detail: PartDetail = _part.details[index]
+		if detail != null and detail.points.size() >= 2:
+			_paint_detail(
+				mesh, detail, place.call(detail.points), area, _detail_colors[index], feather
+			)
+
+
+## Paints the edge of [param points] that faces along [param reach], as deep as it is long:
+## what is left of the shape when a copy of it is moved away from that edge.
+func _paint_band(
+	mesh: PaintMesh, points: PackedVector2Array, reach: Vector2, color: Color, feather: float
+) -> void:
+	if color.a <= 0.0 or reach == Vector2.ZERO:
+		return
+	var moved: PackedVector2Array = Transform2D(0.0, -reach) * points
+	for band: PackedVector2Array in Geometry2D.clip_polygons(points, moved):
+		if not Geometry2D.is_polygon_clockwise(band):
+			SoftBrush.fill(mesh, band, [color], feather)
+
+
+func _paint_detail(
+	mesh: PaintMesh,
+	detail: PartDetail,
+	corners: PackedVector2Array,
+	area: PackedVector2Array,
+	color: Color,
+	feather: float
+) -> void:
+	if detail.line_width <= 0.0:
+		var patch: PackedVector2Array = ShapeSmoothing.smooth_closed(corners, detail.smoothing)
+		for piece: PackedVector2Array in Geometry2D.intersect_polygons(patch, area):
+			SoftBrush.fill(mesh, piece, [color], feather)
+		return
+	var line: PackedVector2Array = ShapeSmoothing.smooth_open(corners, detail.smoothing)
+	var strokes: Array[PackedVector2Array] = [line]
+	if detail.dash_length > 0.0:
+		strokes = SoftBrush.dashes(line, detail.dash_length)
+	for stroke: PackedVector2Array in strokes:
+		var widths: PackedFloat32Array = SoftBrush.tapered_widths(
+			stroke, detail.line_width, detail.taper_start, detail.taper_end
+		)
+		SoftBrush.stroke(mesh, stroke, widths, color, feather)
+
+
+static func _color(palette: Palette, slot: StringName, fallback: Color) -> Color:
+	return palette.get_color(slot) if palette != null and slot != &"" else fallback

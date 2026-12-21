@@ -24,6 +24,10 @@ var _front: Node2D
 ## The simulated points in this node's space, row by row.
 var _local_points: PackedVector2Array = []
 var _turn: float = 0.0
+## The details painted on each piece, by its columns, made the first time it is drawn.
+var _details: Dictionary[Vector2i, PaintMesh] = {}
+## Where the points of each of [member _details] are, in shares of the sheet.
+var _detail_shares: Dictionary[Vector2i, PackedVector2Array] = {}
 var _painter: PartPainter = PartPainter.new()
 
 
@@ -39,6 +43,7 @@ func setup(
 	_rest_grid = part.get_rest_grid()
 	_cloth = VerletCloth.new()
 	_colliders.clear()
+	_details.clear()
 	_split_front_and_back()
 	if not rest.has(part.bone_name):
 		return
@@ -234,9 +239,12 @@ func _draw_piece(canvas: CanvasItem, columns: Vector2i) -> void:
 	if columns.x < 0 or _local_points.size() != _rest_grid.size():
 		return
 	var outline: PackedVector2Array = ShapeSmoothing.smooth_closed(
-		_piece_outline(columns), _part.smoothing
+		_piece_outline(columns, _local_points), _part.smoothing
 	)
-	_painter.draw(canvas, outline, _turn)
+	if not _details.has(columns):
+		_paint_details(columns, SoftBrush.feather_on(canvas))
+	var detail_points: PackedVector2Array = _on_sheet(_detail_shares[columns], _local_points)
+	_painter.draw(canvas, outline, _turn, _details[columns], detail_points)
 	if not _part.folds:
 		return
 	var fold_color: Color = _painter.shade
@@ -249,19 +257,94 @@ func _draw_piece(canvas: CanvasItem, columns: Vector2i) -> void:
 		canvas.draw_polyline(fold, fold_color, 0.8, true)
 
 
+## Paints the details on the piece between [param columns] of the cloth at rest.
+func _paint_details(columns: Vector2i, feather: float) -> void:
+	var area: PackedVector2Array = ShapeSmoothing.smooth_closed(
+		_piece_outline(columns, _rest_grid), _part.smoothing
+	)
+	var mesh: PaintMesh = _painter.paint_details(area, _on_sheet.bind(_rest_grid), feather)
+	var from: float = float(columns.x) / (_part.columns - 1)
+	var to: float = float(columns.y) / (_part.columns - 1)
+	if from > 0.0 or to < 1.0:
+		mesh = mesh.filtered(
+			func(point: Vector2) -> bool:
+				var across: float = _part.share_at(point).x
+				return across >= from and across <= to
+		)
+	var shares: PackedVector2Array = []
+	for point: Vector2 in mesh.points:
+		shares.append(_part.share_at(point))
+	_details[columns] = mesh
+	_detail_shares[columns] = shares
+
+
 ## Returns the corners around the columns from [code]columns.x[/code] to
 ## [code]columns.y[/code]: down the first, along the hem, up the last and back along the
-## pinned edge.
-func _piece_outline(columns: Vector2i) -> PackedVector2Array:
-	var width: int = _part.columns
-	var rows: int = _local_points.size() / width
-	var corners: PackedVector2Array = []
-	for row: int in rows:
-		corners.append(_local_points[row * width + columns.x])
-	for column: int in range(columns.x + 1, columns.y + 1):
-		corners.append(_local_points[(rows - 1) * width + column])
-	for row: int in range(rows - 2, -1, -1):
-		corners.append(_local_points[row * width + columns.y])
+## pinned edge. [param grid] holds the points of the cloth, row by row.
+func _piece_outline(columns: Vector2i, grid: PackedVector2Array) -> PackedVector2Array:
+	var hem: PackedVector2Array = _hem_between(columns)
+	var corners: PackedVector2Array = _side(grid, columns.x, hem[0].y)
+	corners.append_array(_on_sheet(hem, grid))
+	var far_side: PackedVector2Array = _side(grid, columns.y, hem[-1].y)
+	far_side.reverse()
+	corners.append_array(far_side)
 	for column: int in range(columns.y - 1, columns.x, -1):
-		corners.append(_local_points[column])
+		corners.append(grid[column])
 	return corners
+
+
+## Returns the points of [param column] above the hem, which is at [param hem] there, as a
+## share of the sheet's length.
+func _side(grid: PackedVector2Array, column: int, hem: float) -> PackedVector2Array:
+	var side: PackedVector2Array = []
+	for row: int in _part.rows:
+		# A point right next to the hem would make a kink.
+		if row == 0 or float(row) / (_part.rows - 1) < hem - 0.02:
+			side.append(grid[row * _part.columns + column])
+	return side
+
+
+## Returns the bottom edge between two columns, in shares of the sheet.
+func _hem_between(columns: Vector2i) -> PackedVector2Array:
+	var last: float = _part.columns - 1
+	var hem: PackedVector2Array = []
+	if _part.hem_cut.size() < 2:
+		for column: int in range(columns.x, columns.y + 1):
+			hem.append(Vector2(column / last, 1.0))
+		return hem
+	var from: float = columns.x / last
+	var to: float = columns.y / last
+	hem.append(Vector2(from, _hem_height(from)))
+	for point: Vector2 in _part.hem_cut:
+		if point.x > from + 0.001 and point.x < to - 0.001:
+			hem.append(point)
+	hem.append(Vector2(to, _hem_height(to)))
+	return hem
+
+
+func _hem_height(across: float) -> float:
+	var cut: PackedVector2Array = _part.hem_cut
+	for index: int in range(1, cut.size()):
+		if across <= cut[index].x:
+			var gap: float = maxf(cut[index].x - cut[index - 1].x, 0.001)
+			var along: float = clampf((across - cut[index - 1].x) / gap, 0.0, 1.0)
+			return lerpf(cut[index - 1].y, cut[index].y, along)
+	return cut[-1].y
+
+
+## Returns where [param shares] of the sheet, as in [member PartDetail.points], are on the
+## cloth whose points are [param grid].
+func _on_sheet(shares: PackedVector2Array, grid: PackedVector2Array) -> PackedVector2Array:
+	var width: int = _part.columns
+	var placed: PackedVector2Array = []
+	for share: Vector2 in shares:
+		var across: float = clampf(share.x, 0.0, 1.0) * (width - 1)
+		var down: float = clampf(share.y, 0.0, 1.0) * (_part.rows - 1)
+		var column: int = mini(int(across), width - 2)
+		var row: int = mini(int(down), _part.rows - 2)
+		var corner: int = row * width + column
+		var upper: Vector2 = grid[corner].lerp(grid[corner + 1], across - column)
+		corner += width
+		var lower: Vector2 = grid[corner].lerp(grid[corner + 1], across - column)
+		placed.append(upper.lerp(lower, down - row))
+	return placed

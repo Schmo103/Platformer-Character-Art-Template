@@ -45,6 +45,14 @@ extends FilledPart
 		hem_width = value
 		emit_changed()
 
+## Width of the last fitted row compared to the pinned edge, for a garment that is taken in
+## at the waist and flares below it. 0 keeps the sides straight from the pinned edge to the
+## hem. Needs [member fitted_rows] above 1.
+@export_range(0.0, 3.0, 0.05) var waist_width: float = 0.0:
+	set(value):
+		waist_width = value
+		emit_changed()
+
 ## Points across the cloth. More gives softer folds.
 @export_range(2, 12) var columns: int = 4:
 	set(value):
@@ -62,6 +70,14 @@ extends FilledPart
 @export_range(1, 23) var fitted_rows: int = 1:
 	set(value):
 		fitted_rows = value
+		emit_changed()
+
+## The line the bottom edge is cut along, from the [member pin_start] side to the other,
+## in shares of the sheet like [member PartDetail.points]: (0.5, 0.9) is the middle, a tenth
+## short of the full length. Use it for worn, pointed or rounded hems. Empty is straight.
+@export var hem_cut: PackedVector2Array = []:
+	set(value):
+		hem_cut = value
 		emit_changed()
 
 ## Draws soft fold lines down the cloth.
@@ -153,17 +169,44 @@ extends FilledPart
 ## [member columns] points per row.
 func get_rest_grid() -> PackedVector2Array:
 	var grid: PackedVector2Array = []
-	var down: Vector2 = (
-		hang_direction.normalized() if hang_direction != Vector2.ZERO else Vector2.DOWN
-	)
+	var down: Vector2 = _get_down()
 	var middle: Vector2 = (pin_start + pin_end) * 0.5
 	for row: int in rows:
 		var along: float = float(row) / (rows - 1)
-		var spread: float = lerpf(1.0, hem_width, along)
+		var spread: float = _width_at(along)
 		for column: int in columns:
 			var top: Vector2 = pin_start.lerp(pin_end, float(column) / (columns - 1))
 			grid.append(middle + (top - middle) * spread + down * length * along)
 	return grid
+
+
+## Returns the share of the sheet at [param point], in the bone's space, with the cloth at
+## rest: the opposite of looking a share up on the sheet. See [member PartDetail.points].
+func share_at(point: Vector2) -> Vector2:
+	var pinned: Vector2 = pin_end - pin_start
+	var down: Vector2 = _get_down() * length
+	var from_middle: Vector2 = point - (pin_start + pin_end) * 0.5
+	var area: float = pinned.cross(down)
+	if is_zero_approx(area):
+		return Vector2.ZERO
+	var along: float = from_middle.cross(pinned) / -area
+	var across: float = from_middle.cross(down) / area
+	return Vector2(0.5 + across / _width_at(clampf(along, 0.0, 1.0)), along)
+
+
+func _get_down() -> Vector2:
+	return hang_direction.normalized() if hang_direction != Vector2.ZERO else Vector2.DOWN
+
+
+## Returns the width [param along] the length of the cloth, from 0 at the pinned edge to 1
+## at the hem, compared to the pinned edge.
+func _width_at(along: float) -> float:
+	var waist: float = float(fitted_rows - 1) / (rows - 1)
+	if waist_width <= 0.0 or waist <= 0.0 or waist >= 1.0:
+		return lerpf(1.0, hem_width, along)
+	if along < waist:
+		return lerpf(1.0, waist_width, along / waist)
+	return lerpf(waist_width, hem_width, (along - waist) / (1.0 - waist))
 
 
 ## Returns the column where the cloth passes from over the body to behind it: columns

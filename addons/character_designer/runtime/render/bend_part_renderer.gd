@@ -1,17 +1,40 @@
 @tool
 class_name BendPartRenderer
 extends PosedPartRenderer
-## Draws a [BendPart]: each corner point follows a blend of the bones nearest to it, so
-## the shape bends smoothly at joints instead of splitting apart.
+## Draws a [BendPart]: it is painted once in its rest pose, and every painted point then
+## follows a blend of the bones nearest to it, so the shape bends smoothly at joints instead
+## of splitting apart.
 
+
+## Points tied to the bones around them.
+class TiedPoints:
+	extends RefCounted
+	## For each bone, every point's position in the bone's rest space.
+	var locals: Array[PackedVector2Array] = []
+	## For each bone, how much every point follows it. A point's shares add up to 1.
+	var weights: Array[PackedFloat32Array] = []
+
+	## Returns where the points are with the bones at [param transforms].
+	func placed(transforms: Array[Transform2D]) -> PackedVector2Array:
+		var sum: PackedVector2Array = []
+		sum.resize(locals[0].size() if not locals.is_empty() else 0)
+		for bone: int in locals.size():
+			var moved: PackedVector2Array = transforms[bone] * locals[bone]
+			var shares: PackedFloat32Array = weights[bone]
+			for index: int in sum.size():
+				sum[index] += moved[index] * shares[index]
+		return sum
+
+
+var _part: BendPart
+var _rig: RigDefinition
+## Where the bones are at rest, in rig space.
+var _rest: Dictionary[StringName, Transform2D] = {}
 var _bones: Array[StringName] = []
-## For each corner, its position in each bone's rest space, one entry per bone.
-var _local_corners: Array[PackedVector2Array] = []
-## For each corner, how much it follows each bone, one entry per bone, adding up to 1.
-var _weights: Array[PackedFloat32Array] = []
-var _smoothing: int = 0
-var _outline: PackedVector2Array = []
-var _turn: float = 0.0
+## The painted part, made the first time it is drawn, and its points.
+var _paint: PaintMesh
+var _paint_points: TiedPoints
+var _transforms: Array[Transform2D] = []
 var _painter: PartPainter = PartPainter.new()
 
 
@@ -20,32 +43,40 @@ var _painter: PartPainter = PartPainter.new()
 func setup(
 	part: BendPart, palette: Palette, rest: Dictionary[StringName, Transform2D], rig: RigDefinition
 ) -> void:
+	_part = part
+	_rig = rig
+	_rest = rest
 	z_index = part.z_index
 	visible = part.visible
-	_smoothing = part.smoothing
 	_painter.setup(part, palette)
 	_bones.clear()
 	for bone_name: StringName in part.get_all_bones():
 		if rest.has(bone_name):
 			_bones.append(bone_name)
-	_local_corners.clear()
-	_weights.clear()
-	if _bones.is_empty():
-		return
-	var to_rig: Transform2D = rest[part.bone_name] * Transform2D(part.rotation, part.offset)
-	for point: Vector2 in part.points:
+	_paint = null
+
+
+## Ties [param points], in the part's space, to the bones around them.
+func _tie(points: PackedVector2Array) -> TiedPoints:
+	var tied: TiedPoints = TiedPoints.new()
+	for bone_name: StringName in _bones:
+		tied.locals.append(PackedVector2Array())
+		tied.weights.append(PackedFloat32Array())
+	var to_rig: Transform2D = _rest[_part.bone_name] * Transform2D(_part.rotation, _part.offset)
+	for point: Vector2 in points:
 		var corner: Vector2 = to_rig * point
-		var locals: PackedVector2Array = []
 		var distances: PackedFloat32Array = []
 		for bone_name: StringName in _bones:
-			locals.append(rest[bone_name].affine_inverse() * corner)
-			var start: Vector2 = rest[bone_name].origin
-			var end: Vector2 = rest[bone_name] * rig.find_bone(bone_name).tip
+			var start: Vector2 = _rest[bone_name].origin
+			var end: Vector2 = _rest[bone_name] * _rig.find_bone(bone_name).tip
 			distances.append(
 				Geometry2D.get_closest_point_to_segment(corner, start, end).distance_to(corner)
 			)
-		_local_corners.append(locals)
-		_weights.append(blend_weights(distances, part.bend_softness))
+		var shares: PackedFloat32Array = blend_weights(distances, _part.bend_softness)
+		for bone: int in _bones.size():
+			tied.locals[bone].append(_rest[_bones[bone]].affine_inverse() * corner)
+			tied.weights[bone].append(shares[bone])
+	return tied
 
 
 ## Returns how much a point follows each bone, given its distance to each bone.
@@ -77,19 +108,19 @@ func show_rest(bones: Dictionary[StringName, Node2D]) -> void:
 func _follow(bones: Dictionary[StringName, Node2D]) -> void:
 	if _bones.is_empty():
 		return
-	var transforms: Array[Transform2D] = []
+	_transforms.clear()
 	for bone_name: StringName in _bones:
-		transforms.append(bone_transform(bones[bone_name]))
-	var corners: PackedVector2Array = []
-	for corner: int in _local_corners.size():
-		var blended: Vector2 = Vector2.ZERO
-		for bone: int in _bones.size():
-			blended += transforms[bone] * _local_corners[corner][bone] * _weights[corner][bone]
-		corners.append(blended)
-	_outline = ShapeSmoothing.smooth_closed(corners, _smoothing)
-	_turn = transforms[0].get_rotation()
+		_transforms.append(bone_transform(bones[bone_name]))
 	queue_redraw()
 
 
 func _draw() -> void:
-	_painter.draw(self, _outline, _turn)
+	if _transforms.is_empty():
+		return
+	if _paint == null:
+		var outline: PackedVector2Array = ShapeSmoothing.smooth_closed(
+			_part.points, _part.smoothing
+		)
+		_paint = _painter.paint(outline, SoftBrush.feather_on(self))
+		_paint_points = _tie(_paint.points)
+	_paint.draw(self, _paint_points.placed(_transforms))

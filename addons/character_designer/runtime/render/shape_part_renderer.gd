@@ -20,4 +20,4 @@ func setup(part: ShapePart, palette: Palette) -> void:
 
 
 func _draw() -> void:
-	_painter.draw(self, _outline)
+	_painter.paint(_outline, SoftBrush.feather_on(self)).draw(self)

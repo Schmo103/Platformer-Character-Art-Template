@@ -47,6 +47,9 @@ static func capture(definition: CharacterDefinition) -> Dictionary[Resource, Dic
 	for part: BodyPart in definition.parts:
 		if part is ShapePart:
 			snapshot[part] = {&"offset": part.offset, &"points": (part as ShapePart).points}
+			for detail: PartDetail in (part as ShapePart).details:
+				if detail != null:
+					snapshot[detail] = {&"points": detail.points}
 		elif part != null:
 			snapshot[part] = {&"offset": part.offset}
 	return snapshot
@@ -82,7 +85,7 @@ static func apply(
 		var part_map: Transform2D = bone_maps[part.bone_name]
 		if not in_head.has(bone.name):
 			part_map = part_map * _across(snapshot[bone][&"tip"], factors.get(BUILD, 1.0))
-		_apply_to_part(part, snapshot[part], part_map)
+		_apply_to_part(part, snapshot, part_map)
 
 
 ## Returns the change that turns each bone's space from its saved shape into its new one.
@@ -100,12 +103,18 @@ static func _bone_map(
 	return Transform2D.IDENTITY
 
 
-static func _apply_to_part(part: BodyPart, saved: Dictionary, part_map: Transform2D) -> void:
-	part.offset = part_map * saved[&"offset"]
+static func _apply_to_part(
+	part: BodyPart, snapshot: Dictionary[Resource, Dictionary], part_map: Transform2D
+) -> void:
+	part.offset = part_map * snapshot[part][&"offset"]
 	if part is ShapePart:
 		# Points live in the part's own space, turned by the part's rotation.
 		var turn: Transform2D = Transform2D(part.rotation, Vector2.ZERO)
-		part.points = (turn.affine_inverse() * part_map * turn) * saved[&"points"]
+		var points_map: Transform2D = turn.affine_inverse() * part_map * turn
+		part.points = points_map * snapshot[part][&"points"]
+		for detail: PartDetail in part.details:
+			if detail != null:
+				detail.points = points_map * snapshot[detail][&"points"]
 
 
 ## Scales by [param factor] along the bone's direction and leaves the other direction alone.
