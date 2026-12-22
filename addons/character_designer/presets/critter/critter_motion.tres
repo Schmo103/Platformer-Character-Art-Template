@@ -19,6 +19,8 @@ script = ExtResource("2_kci58")
 chest_bone = &"body"
 head_bone = &"eye"
 chest_rise = 1.0
+hips_bone = &"body"
+sway = 0.4
 
 [sub_resource type="Resource" id="Resource_o8cxw"]
 resource_name = "Gait cycle"
@@ -26,15 +28,11 @@ script = ExtResource("3_vtmwv")
 hips_bone = &"body"
 upper_arms = Array[StringName]([])
 forearms = Array[StringName]([])
-walk_stride = 22.0
-walk_step_height = 2.0
-walk_foot_pitch = 0.13962634015954636
-walk_bounce = 0.7
-run_stride = 40.0
-run_step_height = 3.0
-run_foot_pitch = 0.20943951023931956
-run_bounce = 1.0
-run_crouch = 0.5
+spine_bone = &"body"
+head_bone = &"eye"
+stride_scale = 1.4
+lift_scale = 0.6
+torso_scale = 0.5
 
 [sub_resource type="Resource" id="Resource_n72wu"]
 resource_name = "Body lean"
@@ -73,6 +71,9 @@ max_stretch = 0.16
 max_squash = 0.3
 landing_dip = 2.0
 hips_bone = &"body"
+spine_bone = &"body"
+landing_fold = 0.0
+frequency = 4.0
 damping = 0.3
 
 [sub_resource type="Resource" id="Resource_1sgg8"]

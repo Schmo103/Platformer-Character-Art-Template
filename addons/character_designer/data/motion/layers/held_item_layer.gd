@@ -56,7 +56,7 @@ class State:
 
 ## How much less the holding arm swings while running, from 0 (swings like the other arm)
 ## to 1 (held still). A loaded arm stays close to the body.
-@export_range(0.0, 1.0, 0.01) var steady_arm: float = 0.6:
+@export_range(0.0, 1.0, 0.01) var steady_arm: float = 0.4:
 	set(value):
 		steady_arm = value
 		emit_changed()

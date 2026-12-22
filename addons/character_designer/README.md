@@ -97,7 +97,7 @@ Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `M
 | Layer | Does |
 | --- | --- |
 | `IdleBreathLayer` | Chest rises and falls, head nods. |
-| `GaitCycleLayer` | Walk and run: foot targets, hip bounce, arm swing, heels lifting on push-off. Driven by distance, so feet do not slide. |
+| `GaitCycleLayer` | Walk and run. Plays two `GaitStyle` files (`presets/gaits/walk.tres`, `run.tres`): thigh, knee, foot, arm, hip and torso curves you can edit in the inspector. Driven by distance, so feet do not slide. The Personality sliders change stride, lift, bounce, arm swing and torso. |
 | `BodyLeanLayer` | Leans into speed and acceleration with a spring. |
 | `AirPoseLayer` | Blends rising and falling `KeyPose`s by vertical speed, softly. |
 | `SquashStretchLayer` | Stretch in the air, squash on landing, springy recovery. |

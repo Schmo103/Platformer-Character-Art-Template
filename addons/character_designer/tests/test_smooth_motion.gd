@@ -119,11 +119,50 @@ func test_a_turn_swings_the_shoulders_across_the_body() -> void:
 
 
 func test_a_planted_foot_moves_with_the_ground() -> void:
-	var gait: GaitCycleLayer = GaitCycleLayer.new()
-	var before: Vector2 = gait._foot_step(0.10, 100.0, 0.36, 11.0)
-	var after: Vector2 = gait._foot_step(0.20, 100.0, 0.36, 11.0)
-	assert_almost_eq(before.x - after.x, 10.0, 0.001)
-	assert_almost_eq(gait._foot_step(0.36, 100.0, 0.36, 11.0).y, 0.0, 0.001)
+	# A foot on the ground must stay on its spot in the world, at a walk and at a run.
+	for speed: float in [100.0, 220.0]:
+		var spots: Array[float] = []
+		var worst: float = 0.0
+		for frame: int in 150:
+			_velocity.x = speed
+			_character.position += _velocity * STEP
+			_character.motion.set_state(_velocity, true, Vector2.UP)
+			_character.animate(STEP)
+			var foot: Node2D = _character.get_bone(&"foot_front")
+			var toes: Vector2 = foot.global_transform * Vector2(10.0, 0.0)
+			var heel: Vector2 = foot.global_position
+			var flat: bool = heel.y > -2.6 and absf(toes.y - heel.y) < 0.05
+			if frame < 60 or not flat:
+				spots.clear()
+				continue
+			spots.append(heel.x)
+			worst = maxf(worst, absf(heel.x - spots[0]))
+		assert_lt(worst, 0.8, "pixels a flat foot slides at speed %d" % int(speed))
+
+
+func test_a_run_has_push_off_flight_and_folded_knees() -> void:
+	var folded: float = 0.0
+	var behind: float = 0.0
+	var airborne: int = 0
+	for frame: int in 160:
+		_velocity.x = 220.0
+		_character.position += _velocity * STEP
+		_character.motion.set_state(_velocity, true, Vector2.UP)
+		_character.animate(STEP)
+		if frame < 60:
+			continue
+		folded = maxf(folded, _angle_on_body(&"shin_front") - _angle_on_body(&"thigh_front"))
+		behind = maxf(behind, _angle_on_body(&"thigh_front"))
+		var lowest: float = -INF
+		for foot: StringName in [&"foot_front", &"foot_back"]:
+			var bone: Node2D = _character.get_bone(foot)
+			lowest = maxf(lowest, bone.global_position.y)
+			lowest = maxf(lowest, (bone.global_transform * Vector2(10.0, 0.0)).y)
+		if lowest < -4.0:
+			airborne += 1
+	assert_gt(rad_to_deg(folded), 85.0, "knee bend as the leg swings through, in degrees")
+	assert_gt(rad_to_deg(behind), 15.0, "how far the thigh pushes back, in degrees")
+	assert_gt(airborne, 8, "frames with both feet off the ground")
 
 
 func test_springy_hair_stays_within_its_swing() -> void:

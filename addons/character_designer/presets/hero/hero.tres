@@ -1557,7 +1557,7 @@ script = ExtResource("9_newc7")
 name = &"foot_back"
 parent_name = &"shin_back"
 rest_position = Vector2(0, 24)
-tip = Vector2(8, 0)
+tip = Vector2(10, 0)
 
 [sub_resource type="Resource" id="Resource_wrshn"]
 resource_name = "thigh_front"
@@ -1581,7 +1581,7 @@ script = ExtResource("9_newc7")
 name = &"foot_front"
 parent_name = &"shin_front"
 rest_position = Vector2(0, 24)
-tip = Vector2(8, 0)
+tip = Vector2(10, 0)
 
 [sub_resource type="Resource" id="Resource_jbmxo"]
 resource_name = "upper_arm_back"

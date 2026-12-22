@@ -12,7 +12,7 @@ class State:
 
 @export_group("Stretch")
 ## Largest stretch in the air. 0.1 means 10 percent taller.
-@export_range(0.0, 0.5, 0.005) var max_stretch: float = 0.08:
+@export_range(0.0, 0.5, 0.005) var max_stretch: float = 0.03:
 	set(value):
 		max_stretch = value
 		emit_changed()
@@ -24,7 +24,7 @@ class State:
 
 @export_group("Landing")
 ## Largest squash on landing. 0.2 means 20 percent shorter.
-@export_range(0.0, 0.6, 0.005) var max_squash: float = 0.16:
+@export_range(0.0, 0.6, 0.005) var max_squash: float = 0.06:
 	set(value):
 		max_squash = value
 		emit_changed()
@@ -34,9 +34,24 @@ class State:
 		squash_speed = value
 		emit_changed()
 ## How far the hips dip at the largest squash, in character pixels.
-@export_range(0.0, 30.0, 0.5, "suffix:px") var landing_dip: float = 5.0:
+@export_range(0.0, 30.0, 0.5, "suffix:px") var landing_dip: float = 9.0:
 	set(value):
 		landing_dip = value
+		emit_changed()
+## How far the torso folds forward at the largest squash.
+@export_range(0.0, 45.0, 0.5, "radians_as_degrees") var landing_fold: float = deg_to_rad(12.0):
+	set(value):
+		landing_fold = value
+		emit_changed()
+## Bone that folds forward on landing.
+@export var spine_bone: StringName = &"spine":
+	set(value):
+		spine_bone = value
+		emit_changed()
+## Bone that stays level while the torso folds.
+@export var head_bone: StringName = &"head":
+	set(value):
+		head_bone = value
 		emit_changed()
 ## Bone that dips on landing.
 @export var hips_bone: StringName = &"hips":
@@ -51,12 +66,12 @@ class State:
 
 @export_group("Spring")
 ## How fast the body springs back, in cycles per second.
-@export_range(0.1, 12.0, 0.05) var frequency: float = 4.0:
+@export_range(0.1, 12.0, 0.05) var frequency: float = 2.6:
 	set(value):
 		frequency = value
 		emit_changed()
 ## Below 1 wobbles, 1 settles smoothly, above 1 is sluggish.
-@export_range(0.0, 2.0, 0.01) var damping: float = 0.45:
+@export_range(0.0, 2.0, 0.01) var damping: float = 0.65:
 	set(value):
 		damping = value
 		emit_changed()
@@ -82,7 +97,10 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var height: float = maxf(1.0 + amount, 0.1)
 	pose.body_scale *= Vector2(lerpf(1.0, 1.0 / height, keep_volume), height)
 	if amount < 0.0 and max_squash > 0.0:
-		pose.add_offset(hips_bone, Vector2(0.0, landing_dip * -amount / max_squash))
+		var impact_share: float = -amount / max_squash
+		pose.add_offset(hips_bone, Vector2(0.0, landing_dip * impact_share))
+		pose.add_rotation(spine_bone, landing_fold * impact_share)
+		pose.add_rotation(head_bone, -landing_fold * impact_share * 0.6)
 
 
 ## Spring speed that makes the spring swing out to a squash of exactly 1 from rest.

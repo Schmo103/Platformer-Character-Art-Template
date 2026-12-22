@@ -23,8 +23,9 @@ extends Resource
 		emit_changed()
 
 
-## Adds this pose to [param pose], scaled by [param amount] (0 to 1).
-func apply_to(pose: Pose, amount: float) -> void:
+## Adds this pose to [param pose], scaled by [param amount] (0 to 1). [param foot_spread]
+## places the feet further apart without lifting them higher.
+func apply_to(pose: Pose, amount: float, foot_spread: float = 1.0) -> void:
 	if amount <= 0.0:
 		return
 	for bone: StringName in bone_rotations:
@@ -32,7 +33,7 @@ func apply_to(pose: Pose, amount: float) -> void:
 	for foot: StringName in foot_offsets:
 		if pose.foot_targets.has(foot):
 			var offset: Vector2 = foot_offsets[foot] * amount
-			pose.foot_targets[foot].ground_point.x += offset.x
+			pose.foot_targets[foot].ground_point.x += offset.x * foot_spread
 			pose.foot_targets[foot].lift -= offset.y
 	for foot: StringName in foot_pitches:
 		if pose.foot_targets.has(foot):

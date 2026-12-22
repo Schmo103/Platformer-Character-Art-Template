@@ -23,6 +23,8 @@ script = ExtResource("2_02jtl")
 [sub_resource type="Resource" id="Resource_sxmrr"]
 resource_name = "Gait cycle"
 script = ExtResource("3_wnc3p")
+stand_spread = 5.0
+stand_ease = 1.0
 
 [sub_resource type="Resource" id="Resource_tmoe8"]
 resource_name = "Body lean"
@@ -32,46 +34,67 @@ script = ExtResource("4_e34s8")
 resource_name = "Falling"
 script = ExtResource("5_e34s8")
 bone_rotations = Dictionary[StringName, float]({
-&"forearm_back": -45.0,
-&"forearm_front": -40.0,
-&"head": 3.0,
-&"spine": -3.0,
-&"upper_arm_back": -30.0,
-&"upper_arm_front": 12.0
+&"forearm_back": -46.0,
+&"forearm_front": -42.0,
+&"head": -1.0,
+&"spine": 3.0,
+&"upper_arm_back": -22.0,
+&"upper_arm_front": 20.0
 })
 foot_offsets = Dictionary[StringName, Vector2]({
-&"foot_back": Vector2(-9, -9),
-&"foot_front": Vector2(7, -3)
+&"foot_back": Vector2(-9, -8),
+&"foot_front": Vector2(9, -2)
 })
 foot_pitches = Dictionary[StringName, float]({
-&"foot_back": 38.0,
+&"foot_back": 32.0,
 &"foot_front": 8.0
+})
+
+[sub_resource type="Resource" id="Resource_top"]
+resource_name = "Top of the jump"
+script = ExtResource("5_e34s8")
+bone_rotations = Dictionary[StringName, float]({
+&"forearm_back": -55.0,
+&"forearm_front": -58.0,
+&"head": -2.0,
+&"spine": 6.0,
+&"upper_arm_back": -14.0,
+&"upper_arm_front": 14.0
+})
+foot_offsets = Dictionary[StringName, Vector2]({
+&"foot_back": Vector2(-10, -11),
+&"foot_front": Vector2(10, -16)
+})
+foot_pitches = Dictionary[StringName, float]({
+&"foot_back": 52.0,
+&"foot_front": 14.0
 })
 
 [sub_resource type="Resource" id="Resource_nkwgd"]
 resource_name = "Rising"
 script = ExtResource("5_e34s8")
 bone_rotations = Dictionary[StringName, float]({
-&"forearm_back": -70.0,
-&"forearm_front": -45.0,
-&"head": 2.0,
-&"spine": 4.0,
-&"upper_arm_back": -40.0,
-&"upper_arm_front": 32.0
+&"forearm_back": -58.0,
+&"forearm_front": -55.0,
+&"head": -3.0,
+&"spine": 8.0,
+&"upper_arm_back": -24.0,
+&"upper_arm_front": 34.0
 })
 foot_offsets = Dictionary[StringName, Vector2]({
-&"foot_back": Vector2(-8, -4),
-&"foot_front": Vector2(8, -15)
+&"foot_back": Vector2(-12, -2),
+&"foot_front": Vector2(12, -18)
 })
 foot_pitches = Dictionary[StringName, float]({
-&"foot_back": 45.0,
-&"foot_front": 22.0
+&"foot_back": 58.0,
+&"foot_front": 18.0
 })
 
 [sub_resource type="Resource" id="Resource_hgjip"]
 resource_name = "Air pose"
 script = ExtResource("6_4u3ih")
 rise_pose = SubResource("Resource_nkwgd")
+top_pose = SubResource("Resource_top")
 fall_pose = SubResource("Resource_x6csp")
 
 [sub_resource type="Resource" id="Resource_shldr"]

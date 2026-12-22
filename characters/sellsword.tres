@@ -1,127 +1,16 @@
 [gd_resource type="Resource" script_class="CharacterDefinition" format=3]
 
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="1_8ophq"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/idle_breath_layer.gd" id="2_6hqoo"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/gait_cycle_layer.gd" id="3_yis66"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/body_lean_layer.gd" id="4_v27dp"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/key_pose.gd" id="5_7hg4a"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/air_pose_layer.gd" id="6_4543u"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/squash_stretch_layer.gd" id="7_dt64r"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/leg_ik_layer.gd" id="8_ujdrd"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/look_at_layer.gd" id="9_ya7h0"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/spring_bones_layer.gd" id="10_xh3it"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/chain_physics_layer.gd" id="11_gpq8t"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/blink_layer.gd" id="12_fwl3c"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/held_item_layer.gd" id="13_itb1j"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_set.gd" id="14_ikbj1"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid_motion.tres" id="30_motion"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="15_a45xu"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="16_q6v0v"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="17_cge5p"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="18_3lxsu"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="19_ivrwv"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/cloth_part.gd" id="20_qda4f"]
-[ext_resource type="Script" path="res://addons/character_designer/data/references/reference_image.gd" id="21_tpae7"]
 [ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="22_2kbat"]
 [ext_resource type="Script" path="res://addons/character_designer/data/rig/rig_definition.gd" id="23_lioyf"]
 [ext_resource type="Script" path="res://addons/character_designer/data/character_definition.gd" id="24_aesq7"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="25_jcldh"]
-[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/shoulder_layer.gd" id="14_shldr"]
-
-[sub_resource type="Resource" id="Resource_uxb8e"]
-resource_name = "Idle breath"
-script = ExtResource("2_6hqoo")
-
-[sub_resource type="Resource" id="Resource_nvvrk"]
-resource_name = "Gait cycle"
-script = ExtResource("3_yis66")
-
-[sub_resource type="Resource" id="Resource_xgp6c"]
-resource_name = "Body lean"
-script = ExtResource("4_v27dp")
-
-[sub_resource type="Resource" id="Resource_treno"]
-resource_name = "Falling"
-script = ExtResource("5_7hg4a")
-bone_rotations = Dictionary[StringName, float]({
-&"forearm_back": -45.0,
-&"forearm_front": -40.0,
-&"head": 3.0,
-&"spine": -3.0,
-&"upper_arm_back": -30.0,
-&"upper_arm_front": 12.0
-})
-foot_offsets = Dictionary[StringName, Vector2]({
-&"foot_back": Vector2(-9, -9),
-&"foot_front": Vector2(7, -3)
-})
-foot_pitches = Dictionary[StringName, float]({
-&"foot_back": 38.0,
-&"foot_front": 8.0
-})
-
-[sub_resource type="Resource" id="Resource_0atpg"]
-resource_name = "Rising"
-script = ExtResource("5_7hg4a")
-bone_rotations = Dictionary[StringName, float]({
-&"forearm_back": -70.0,
-&"forearm_front": -45.0,
-&"head": 2.0,
-&"spine": 4.0,
-&"upper_arm_back": -40.0,
-&"upper_arm_front": 32.0
-})
-foot_offsets = Dictionary[StringName, Vector2]({
-&"foot_back": Vector2(-8, -4),
-&"foot_front": Vector2(8, -15)
-})
-foot_pitches = Dictionary[StringName, float]({
-&"foot_back": 45.0,
-&"foot_front": 22.0
-})
-
-[sub_resource type="Resource" id="Resource_lytnq"]
-resource_name = "Air pose"
-script = ExtResource("6_4543u")
-rise_pose = SubResource("Resource_0atpg")
-fall_pose = SubResource("Resource_treno")
-
-[sub_resource type="Resource" id="Resource_shldr"]
-resource_name = "Shoulders"
-script = ExtResource("14_shldr")
-
-[sub_resource type="Resource" id="Resource_vw10u"]
-resource_name = "Squash and stretch"
-script = ExtResource("7_dt64r")
-
-[sub_resource type="Resource" id="Resource_gxgum"]
-resource_name = "Leg IK"
-script = ExtResource("8_ujdrd")
-
-[sub_resource type="Resource" id="Resource_806ht"]
-resource_name = "Look at"
-script = ExtResource("9_ya7h0")
-
-[sub_resource type="Resource" id="Resource_1gq33"]
-resource_name = "Spring bones"
-script = ExtResource("10_xh3it")
-bones = Array[StringName]([&"hair_tuft"])
-
-[sub_resource type="Resource" id="Resource_6edku"]
-resource_name = "Scarf"
-script = ExtResource("11_gpq8t")
-chain = Array[StringName]([&"scarf_1", &"scarf_2", &"scarf_3", &"scarf_4"])
-
-[sub_resource type="Resource" id="Resource_fmwbg"]
-resource_name = "Blink"
-script = ExtResource("12_fwl3c")
-
-[sub_resource type="Resource" id="Resource_m2i1r"]
-resource_name = "Held item"
-script = ExtResource("13_itb1j")
-
-[sub_resource type="Resource" id="Resource_ptwdo"]
-script = ExtResource("14_ikbj1")
-layers = Array[ExtResource("1_8ophq")]([SubResource("Resource_uxb8e"), SubResource("Resource_nvvrk"), SubResource("Resource_xgp6c"), SubResource("Resource_lytnq"), SubResource("Resource_shldr"), SubResource("Resource_vw10u"), SubResource("Resource_gxgum"), SubResource("Resource_806ht"), SubResource("Resource_1gq33"), SubResource("Resource_6edku"), SubResource("Resource_fmwbg"), SubResource("Resource_m2i1r")])
 
 [sub_resource type="Resource" id="Resource_18w7p"]
 script = ExtResource("15_a45xu")
@@ -2875,7 +2764,7 @@ script = ExtResource("22_2kbat")
 name = &"foot_back"
 parent_name = &"shin_back"
 rest_position = Vector2(0, 24)
-tip = Vector2(8, 0)
+tip = Vector2(10, 0)
 
 [sub_resource type="Resource" id="Resource_2nmwh"]
 resource_name = "thigh_front"
@@ -2899,7 +2788,7 @@ script = ExtResource("22_2kbat")
 name = &"foot_front"
 parent_name = &"shin_front"
 rest_position = Vector2(0, 24)
-tip = Vector2(8, 0)
+tip = Vector2(10, 0)
 
 [sub_resource type="Resource" id="Resource_kuq4a"]
 resource_name = "upper_arm_back"
@@ -2970,4 +2859,4 @@ rig = SubResource("Resource_winsn")
 parts = Array[ExtResource("16_q6v0v")]([SubResource("Resource_8tn73"), SubResource("Resource_o2gyi"), SubResource("Resource_u0trf"), SubResource("Resource_3hqau"), SubResource("Resource_lm2xm"), SubResource("Resource_pv77a"), SubResource("Resource_i8hrc"), SubResource("Resource_l1o7e"), SubResource("Resource_vtwk0"), SubResource("Resource_th533"), SubResource("Resource_7mmbb"), SubResource("Resource_t6sgb"), SubResource("Resource_jc7bs"), SubResource("Resource_xp75i"), SubResource("Resource_224pj"), SubResource("Resource_5duot"), SubResource("Resource_pl0qu"), SubResource("Resource_t3njn"), SubResource("Resource_j5baj"), SubResource("Resource_yx7g6"), SubResource("Resource_fs2so"), SubResource("Resource_gt31n"), SubResource("Resource_luvmc"), SubResource("Resource_5uy1k"), SubResource("Resource_4k66k"), SubResource("Resource_t22tf"), SubResource("Resource_52nw5"), SubResource("Resource_ixxsx"), SubResource("Resource_3gph7"), SubResource("Resource_ix56o"), SubResource("Resource_dqh0i"), SubResource("Resource_pa1f3"), SubResource("Resource_nheuw"), SubResource("Resource_hnsxx"), SubResource("Resource_cm162"), SubResource("Resource_ak0ea"), SubResource("Resource_b7xj0"), SubResource("Resource_xgpie"), SubResource("Resource_edmtg"), SubResource("Resource_obxbf"), SubResource("Resource_kcmvu"), SubResource("Resource_g83go")])
 palette = SubResource("Resource_18w7p")
 style = ExtResource("25_jcldh")
-motion_set = SubResource("Resource_ptwdo")
+motion_set = ExtResource("30_motion")

@@ -28,7 +28,7 @@ class State:
 		emit_changed()
 
 ## Lean at full run speed.
-@export_range(0.0, 45.0, 0.5, "radians_as_degrees") var speed_lean: float = deg_to_rad(10.0):
+@export_range(0.0, 45.0, 0.5, "radians_as_degrees") var speed_lean: float = deg_to_rad(13.0):
 	set(value):
 		speed_lean = value
 		emit_changed()
@@ -40,13 +40,13 @@ class State:
 		emit_changed()
 
 ## Largest lean allowed either way.
-@export_range(0.0, 60.0, 0.5, "radians_as_degrees") var max_lean: float = deg_to_rad(18.0):
+@export_range(0.0, 60.0, 0.5, "radians_as_degrees") var max_lean: float = deg_to_rad(24.0):
 	set(value):
 		max_lean = value
 		emit_changed()
 
 ## Share of the lean the head turns back, from 0 to 1.
-@export_range(0.0, 1.0, 0.01) var head_counter: float = 0.6:
+@export_range(0.0, 1.0, 0.01) var head_counter: float = 0.75:
 	set(value):
 		head_counter = value
 		emit_changed()

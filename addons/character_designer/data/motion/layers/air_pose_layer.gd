@@ -1,7 +1,7 @@
 @tool
 class_name AirPoseLayer
 extends MotionLayer
-## Blends the body toward a rising pose on the way up and a falling pose on the way down.
+## Blends the body from a rising pose, through a pose at the top of the jump, to a falling pose.
 ##
 ## The rise and fall blend is held when the character lands, so the pose fades out with
 ## the air blend instead of vanishing the instant vertical speed drops to zero. It follows
@@ -21,6 +21,13 @@ class State:
 		rise_pose = value
 		emit_changed()
 
+## Pose at the top of the jump, between rising and falling.
+@export var top_pose: KeyPose:
+	set(value):
+		ChangeRelay.relink(self, [top_pose], [value])
+		top_pose = value
+		emit_changed()
+
 ## Pose while moving down.
 @export var fall_pose: KeyPose:
 	set(value):
@@ -32,6 +39,13 @@ class State:
 @export_range(1.0, 2000.0, 1.0, "suffix:px/s") var full_pose_speed: float = 200.0:
 	set(value):
 		full_pose_speed = value
+		emit_changed()
+
+## How much further apart the feet are in a running leap than in a jump on the spot.
+## 1 is the same.
+@export_range(1.0, 3.0, 0.01) var leap_spread: float = 2.2:
+	set(value):
+		leap_spread = value
 		emit_changed()
 
 ## How quickly the body changes between the rise and fall poses. Higher is snappier.
@@ -66,7 +80,11 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var amount: float = context.air_amount * weight
 	if amount <= 0.001 or memory.direction == null:
 		return
+	var spread: float = lerpf(1.0, leap_spread, context.run_amount)
+	var direction: float = clampf(memory.direction.value, -1.0, 1.0)
 	if rise_pose != null:
-		rise_pose.apply_to(pose, clampf(-memory.direction.value, 0.0, 1.0) * amount)
+		rise_pose.apply_to(pose, maxf(-direction, 0.0) * amount, spread)
+	if top_pose != null:
+		top_pose.apply_to(pose, (1.0 - absf(direction)) * amount, spread)
 	if fall_pose != null:
-		fall_pose.apply_to(pose, clampf(memory.direction.value, 0.0, 1.0) * amount)
+		fall_pose.apply_to(pose, maxf(direction, 0.0) * amount, spread)
