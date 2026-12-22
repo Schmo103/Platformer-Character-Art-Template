@@ -8,6 +8,8 @@ extends MotionLayer
 ## the style's thigh and knee curves give it.
 ## Feet are only given targets here; put a [LegIKLayer] after this layer to move the legs.
 
+## A foot that takes this little part in the gait stands still.
+const STANDS_STILL: float = 0.00001
 ## Where in its cycle the leading foot is held while in the air: just before it lands.
 const LANDING_PHASE: float = 0.96
 ## Below this speed, in character pixels per second, the character is coming to a stop.
@@ -195,7 +197,9 @@ func _move_leg(
 	var hip_shift: float = cos(phase * TAU) * twist * torso_scale * memory.leg_length
 	pose.add_offset(leg.thigh_bone, Vector2(hip_shift * move, 0.0))
 
-	var step: Vector3 = _foot_step(leg, phase, context.run_amount, stride, twist * torso_scale)
+	var step: Vector3 = Vector3.ZERO
+	if move > STANDS_STILL:
+		step = _foot_step(leg, phase, context.run_amount, stride, twist * torso_scale)
 	var place: float = 1.0 if leg.rest_foot.x >= 0.0 else -1.0
 	var stand: float = place * stand_spread * 0.5 * (1.0 - move)
 	var standing: float = place * stand_spread * 0.5
@@ -269,11 +273,25 @@ func _heel_rise(leg: Leg, angle: float) -> float:
 func _read_leg(
 	walking: Curve, running: Curve, phase: float, planted: float, amount: float
 ) -> float:
-	return lerpf(
-		GaitStyle.read(walking, _matching_phase(phase, planted, walk.ground_share)),
-		GaitStyle.read(running, _matching_phase(phase, planted, run.ground_share)),
+	return _mix(
+		walking,
+		running,
+		_matching_phase(phase, planted, walk.ground_share),
+		_matching_phase(phase, planted, run.ground_share),
 		amount
 	)
+
+
+## Blends [param walking] at one phase with [param running] at another. Most of the time the
+## character does only one of the two.
+func _mix(
+	walking: Curve, running: Curve, walk_phase: float, run_phase: float, amount: float
+) -> float:
+	if amount <= 0.0:
+		return GaitStyle.read(walking, walk_phase)
+	if amount >= 1.0:
+		return GaitStyle.read(running, run_phase)
+	return lerpf(GaitStyle.read(walking, walk_phase), GaitStyle.read(running, run_phase), amount)
 
 
 func _matching_phase(phase: float, planted: float, ground_share: float) -> float:
@@ -284,11 +302,7 @@ func _matching_phase(phase: float, planted: float, ground_share: float) -> float
 
 ## Returns the height of the hips compared to standing, in leg lengths.
 func _hips_height(step_phase: float, running: float) -> float:
-	var height: float = lerpf(
-		GaitStyle.read(walk.hips_height, step_phase),
-		GaitStyle.read(run.hips_height, step_phase),
-		running
-	)
+	var height: float = _mix(walk.hips_height, run.hips_height, step_phase, step_phase, running)
 	return height * bounce_scale / 100.0
 
 
@@ -302,28 +316,20 @@ func _move_body(pose: Pose, memory: State, running: float, move: float) -> void:
 
 
 func _torso_lean(step_phase: float, running: float) -> float:
-	return deg_to_rad(
-		lerpf(
-			GaitStyle.read(walk.torso, step_phase), GaitStyle.read(run.torso, step_phase), running
-		)
-	)
+	return deg_to_rad(_mix(walk.torso, run.torso, step_phase, step_phase, running))
 
 
 func _move_arm(
 	pose: Pose, memory: State, index: int, phase: float, running: float, move: float
 ) -> void:
-	var swing: float = lerpf(
-		GaitStyle.read(walk.shoulder, phase), GaitStyle.read(run.shoulder, phase), running
-	)
+	var swing: float = _mix(walk.shoulder, run.shoulder, phase, phase, running)
 	swing *= arm_scale * _vary(memory.travel, float(index) * 2.1)
 	pose.add_rotation(upper_arms[index], -deg_to_rad(swing) * move)
 	var twist: float = lerpf(walk.chest_twist, run.chest_twist, running) / 100.0
 	var carried: float = cos((phase + 0.03) * TAU) * twist * torso_scale * memory.leg_length
 	pose.add_offset(upper_arms[index], Vector2(carried * move, 0.0))
 	if index < forearms.size():
-		var bend: float = lerpf(
-			GaitStyle.read(walk.elbow, phase), GaitStyle.read(run.elbow, phase), running
-		)
+		var bend: float = _mix(walk.elbow, run.elbow, phase, phase, running)
 		pose.add_rotation(forearms[index], -deg_to_rad(bend) * move)
 
 

@@ -31,16 +31,18 @@ func test_vector_spring_settles_on_target() -> void:
 func test_aim_bone_points_tip_along_direction() -> void:
 	var bone: BoneDefinition = BoneDefinition.new()
 	bone.name = &"arm"
-	var bones: Array[BoneDefinition] = [bone]
+	var rig: RigDefinition = RigDefinition.new()
+	rig.bones = [bone]
 	var pose: Pose = Pose.new()
-	RigKinematics.aim_bone(bones, pose, &"arm", Vector2(10, 0), Vector2(0, 1), PI, 1.0)
+	RigKinematics.aim_bone(rig, pose, &"arm", Vector2(10, 0), Vector2(0, 1), PI, 1.0)
 	assert_almost_eq(pose.get_rotation(&"arm"), PI / 2.0, 0.0001)
 
 
 func test_aim_bone_respects_max_angle() -> void:
 	var bone: BoneDefinition = BoneDefinition.new()
 	bone.name = &"arm"
-	var bones: Array[BoneDefinition] = [bone]
+	var rig: RigDefinition = RigDefinition.new()
+	rig.bones = [bone]
 	var pose: Pose = Pose.new()
-	RigKinematics.aim_bone(bones, pose, &"arm", Vector2(10, 0), Vector2(0, 1), 0.5, 1.0)
+	RigKinematics.aim_bone(rig, pose, &"arm", Vector2(10, 0), Vector2(0, 1), 0.5, 1.0)
 	assert_almost_eq(pose.get_rotation(&"arm"), 0.5, 0.0001)

@@ -54,9 +54,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		var bone: BoneDefinition = context.rig.find_bone(bone_name)
 		if bone == null:
 			continue
-		var transform: Transform2D = RigKinematics.bone_transform(
-			context.bones_parent_first, pose, bone_name
-		)
+		var transform: Transform2D = RigKinematics.bone_transform(context.rig, pose, bone_name)
 		var tip: Vector2 = transform * bone.tip
 		var spring: SecondOrderVector2 = memory.springs.get(bone_name)
 		if spring == null:
@@ -66,13 +64,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		var lag: Vector2 = spring.update(context.delta, tip + trail) - tip
 		lag = _within_swing(lag, bone.tip.length())
 		RigKinematics.aim_bone(
-			context.bones_parent_first,
-			pose,
-			bone_name,
-			bone.tip,
-			tip + lag - transform.origin,
-			PI,
-			weight
+			context.rig, pose, bone_name, bone.tip, tip + lag - transform.origin, PI, weight
 		)
 
 

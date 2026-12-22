@@ -40,6 +40,11 @@ const COVER_DEPTH: int = 27
 ## under it below the other. Two angles, so that it does not flicker between them.
 const LIMB_OUT_ANGLE: float = deg_to_rad(50.0)
 const LIMB_UNDER_ANGLE: float = deg_to_rad(38.0)
+## Frames after appearing somewhere before the character may count as unseen.
+const SIGHT_DELAY: int = 10
+## Room around the feet, in leg lengths, that has to be out of view before the character counts
+## as unseen. It is far more than the character fills, so that cloth has time to settle.
+const SEEN_ROOM: Rect2 = Rect2(-6.0, -7.0, 12.0, 11.0)
 
 ## The character to show.
 @export var definition: CharacterDefinition:
@@ -69,6 +74,11 @@ const LIMB_UNDER_ANGLE: float = deg_to_rad(38.0)
 
 ## Animate on every physics frame. Turn off to drive the animation yourself with [method animate].
 @export var auto_animate: bool = true
+
+## While nobody can see the character, only move its bones and leave out its cloth and drawing.
+## Clips, hits and movement stay the same, and its cloth hangs again before it comes into view.
+## Turn it off to take single pictures of a character with a [SubViewport].
+@export var rest_unseen: bool = true
 
 ## Draw a streak behind the weapon when it strikes.
 @export var show_swing_trail: bool = true
@@ -112,6 +122,13 @@ var _context: MotionContext = MotionContext.new()
 var _pose: Pose = Pose.new()
 var _turn_view: TurnView = TurnView.new()
 var _rebuild_queued: bool = false
+## Tells whether the character is in view, in any viewport. Null in the editor and wherever
+## nothing is ever drawn.
+var _sight: VisibleOnScreenNotifier2D
+var _was_unseen: bool = false
+## Frames for which the character counts as seen whatever [member _sight] says. That only knows
+## of a new place once something was drawn there.
+var _sight_delay: int = 0
 var _trail: SwingTrail
 ## The streak of the other end of a weapon that cuts with both.
 var _back_trail: SwingTrail
@@ -147,7 +164,15 @@ func _init() -> void:
 func _ready() -> void:
 	if body == null and get_parent() is CharacterBody2D:
 		body = get_parent() as CharacterBody2D
+	if not Engine.is_editor_hint() and DisplayServer.get_name() != "headless":
+		_sight = VisibleOnScreenNotifier2D.new()
+		add_child(_sight, false, Node.INTERNAL_MODE_BACK)
 	_rebuild()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_ENTER_TREE:
+		_sight_delay = SIGHT_DELAY
 
 
 func _process(_delta: float) -> void:
@@ -198,12 +223,31 @@ func animate(delta: float) -> void:
 		if layer != null and layer.enabled:
 			layer.finish(_pose, _context, _get_layer_state(layer))
 	_stack_arms()
-	_apply_pose()
+	_move_bones()
+	_sight_delay = maxi(_sight_delay - 1, 0)
+	if is_unseen():
+		_was_unseen = true
+		_draw_trail(delta)
+		return
+	_layers.follow_bones(_bones.values())
 	for part: PosedPartRenderer in _posed_parts:
+		if _was_unseen:
+			part.settle(_bones, _context)
 		part.update_pose(_bones, _context)
+	_was_unseen = false
 	if _context.is_turning():
 		_show_turn()
 	_draw_trail(delta)
+
+
+## Returns whether nobody can see the character: it is hidden, or out of view with room to
+## spare. Its cloth and drawing are left out then, unless [member rest_unseen] is off.
+func is_unseen() -> bool:
+	if not rest_unseen or Engine.is_editor_hint():
+		return false
+	if not is_visible_in_tree():
+		return true
+	return _sight != null and _sight_delay == 0 and not _sight.is_on_screen()
 
 
 ## Plays [param clip] once, over whatever the character is doing. If the clip repeats, it
@@ -215,12 +259,12 @@ func play_action(clip: ActionClip, direction: float = 0.0) -> void:
 
 
 ## Plays the character's clip called [param id]. Returns false if it does not have that clip,
-## or it is turned off for this character.
-func play_action_by_id(id: StringName) -> bool:
+## or it is turned off for this character. See [method play_action] for [param direction].
+func play_action_by_id(id: StringName, direction: float = 0.0) -> bool:
 	var clip: ActionClip = definition.find_action(id) if definition != null else null
 	if clip == null:
 		return false
-	play_action(clip)
+	play_action(clip, direction)
 	return true
 
 
@@ -310,6 +354,7 @@ func plan_action_velocity(delta: float) -> Vector2:
 ## Call this after putting the character somewhere else at once, so that hair and other
 ## chains start fresh there instead of being dragged along.
 func settle_chains() -> void:
+	_sight_delay = SIGHT_DELAY
 	for layer: MotionLayer in _layer_states.keys():
 		if layer is ChainPhysicsLayer or layer is WeaponChainLayer or layer is HoverLayer:
 			_layer_states.erase(layer)
@@ -512,14 +557,23 @@ func _get_layer_state(layer: MotionLayer) -> RefCounted:
 
 
 func _apply_pose() -> void:
+	_move_bones()
+	_layers.follow_bones(_bones.values())
+
+
+func _move_bones() -> void:
 	_rig_root.scale = Vector2(_context.facing, 1.0) * _pose.body_scale
+	var rotations: Dictionary[StringName, float] = _pose.rotations
+	var offsets: Dictionary[StringName, Vector2] = _pose.offsets
+	var scales: Dictionary[StringName, Vector2] = _pose.scales
 	for bone: BoneDefinition in _context.bones_parent_first:
-		var node: Node2D = _bones[bone.name]
-		node.rotation = bone.rest_rotation + _pose.get_rotation(bone.name)
-		node.position = bone.rest_position + _pose.get_offset(bone.name)
-		node.scale = _pose.get_scale(bone.name)
-		node.skew = 0.0
-	_layers.follow_bones(_rig_root)
+		var bone_name: StringName = bone.name
+		_bones[bone_name].transform = Transform2D(
+			bone.rest_rotation + rotations.get(bone_name, 0.0),
+			scales.get(bone_name, Vector2.ONE),
+			0.0,
+			bone.rest_position + offsets.get(bone_name, Vector2.ZERO)
+		)
 
 
 ## Draws the finished pose partway through a turn. Only the drawing changes: cloth and other
@@ -535,7 +589,7 @@ func _show_turn() -> void:
 	for part: PosedPartRenderer in _posed_parts:
 		part.before_turn(_bones)
 	_turn_view.apply_to(_bones, _context.bones_parent_first, _pose)
-	_layers.follow_bones(_rig_root, _turn_view)
+	_layers.follow_bones(_bones.values(), _turn_view)
 	for part: PosedPartRenderer in _posed_parts:
 		part.show_turn(_bones, _turn_view)
 
@@ -573,11 +627,14 @@ func _rebuild() -> void:
 	_own_and_shared_layers = definition.get_layers()
 	_context.bones_parent_first = definition.rig.bones_parent_first()
 	_context.leg_length = _measure_leg()
+	if _sight != null:
+		var leg: float = _context.leg_length
+		_sight.rect = Rect2(SEEN_ROOM.position * leg, SEEN_ROOM.size * leg)
 	_find_ground_layers()
 	_build_bones()
 	_build_parts(definition)
 	_build_trail()
-	_layers.follow_bones(_rig_root)
+	_layers.follow_bones(_bones.values())
 	for part: PosedPartRenderer in _posed_parts:
 		part.show_rest(_bones)
 	rebuilt.emit()

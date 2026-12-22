@@ -130,10 +130,7 @@ func _missing_reach(pose: Pose, context: MotionContext, foot: StringName, ground
 	var shin_bone: BoneDefinition = context.rig.find_bone(foot_bone.parent_name)
 	if shin_bone == null or shin_bone.is_root():
 		return 0.0
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
-	var hip: Vector2 = bones[shin_bone.parent_name].origin
+	var hip: Vector2 = RigKinematics.bone_transform(context.rig, pose, shin_bone.parent_name).origin
 	var leg_length: float = shin_bone.rest_position.length() + foot_bone.rest_position.length()
 	var ahead: float = minf(absf(ground.x - hip.x) / (leg_length * NEARLY_STRAIGHT), 1.0)
 	var reach: float = leg_length * NEARLY_STRAIGHT * sqrt(1.0 - ahead * ahead)
@@ -216,10 +213,7 @@ func _solve_leg(
 		return
 	var thigh_bone: BoneDefinition = context.rig.find_bone(shin_bone.parent_name)
 
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
-	var thigh: Transform2D = bones[thigh_bone.name]
+	var thigh: Transform2D = RigKinematics.bone_transform(context.rig, pose, thigh_bone.name)
 	var leg_length: float = shin_bone.rest_position.length() + foot_bone.rest_position.length()
 	target = thigh.origin + _within_reach(target - thigh.origin, leg_length)
 	var knee: Vector2 = TwoBoneIK.solve_joint(
@@ -238,19 +232,20 @@ func _solve_leg(
 	knee = thigh.origin + (knee - thigh.origin).rotated(beyond)
 	target = thigh.origin + (target - thigh.origin).rotated(beyond)
 	var current_thigh: Vector2 = thigh.basis_xform(shin_bone.rest_position)
-	pose.add_rotation(thigh_bone.name, current_thigh.angle_to(knee - thigh.origin) * weight)
+	var thigh_turn: float = current_thigh.angle_to(knee - thigh.origin) * weight
+	pose.add_rotation(thigh_bone.name, thigh_turn)
 
-	bones = RigKinematics.global_transforms(context.bones_parent_first, pose)
-	var shin: Transform2D = bones[shin_bone.name]
+	var shin: Transform2D = thigh.rotated_local(thigh_turn)
+	shin *= RigKinematics.local_transform(shin_bone, pose)
 	var current_shin: Vector2 = shin.basis_xform(foot_bone.rest_position)
-	pose.add_rotation(shin_bone.name, current_shin.angle_to(target - shin.origin) * weight)
+	var shin_turn: float = current_shin.angle_to(target - shin.origin) * weight
+	pose.add_rotation(shin_bone.name, shin_turn)
 
-	bones = RigKinematics.global_transforms(context.bones_parent_first, pose)
-	var foot_angle: float = bones[foot].get_rotation()
-	var ankle: float = angle_difference(bones[shin_bone.name].get_rotation(), ground_angle)
-	var wanted: float = (
-		bones[shin_bone.name].get_rotation() + LegJoints.within(LegJoints.ANKLE, ankle)
-	)
+	shin = shin.rotated_local(shin_turn)
+	var foot_place: Transform2D = shin * RigKinematics.local_transform(foot_bone, pose)
+	var foot_angle: float = foot_place.get_rotation()
+	var ankle: float = angle_difference(shin.get_rotation(), ground_angle)
+	var wanted: float = shin.get_rotation() + LegJoints.within(LegJoints.ANKLE, ankle)
 	pose.add_rotation(foot, angle_difference(foot_angle, wanted) * weight)
 
 

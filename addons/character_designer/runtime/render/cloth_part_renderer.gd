@@ -7,6 +7,12 @@ extends PosedPartRenderer
 ## that wraps around the body is drawn in two pieces: the front one by the node from
 ## [method get_front], which has its own place in the draw order.
 
+const PLAIN: Shader = preload(
+	"res://addons/character_designer/runtime/shaders/sheet_plain.gdshader"
+)
+const SURFACE: Shader = preload(
+	"res://addons/character_designer/runtime/shaders/sheet_surface.gdshader"
+)
 ## Share of a bone's drawn thickness used as its collision radius.
 const THICKNESS_SHARE: float = 0.85
 ## How long, and how strongly, cloth is pulled back into shape after a roll.
@@ -21,16 +27,30 @@ const LEAN_PER_SPEED: float = 0.026
 const FLARE_PER_SPEED: float = 0.0009
 
 
-## A part of the cloth that is drawn as one shape.
-class Piece:
+## What is painted on a part of the cloth that is drawn as one shape.
+class Paint:
 	extends RefCounted
 	## The corners around it.
 	var corners: SheetPoints
 	## Its smooth outline at rest.
 	var painted_outline: PackedVector2Array = []
-	var details: PaintMesh
-	## The points of [member details].
-	var detail_points: SheetPoints
+	var details: PosedPaint.Model
+
+
+## A part of the cloth that is drawn as one shape: its area on [member canvas], then its details
+## and its lines above that.
+class Piece:
+	extends RefCounted
+	var canvas: Node2D
+	## The first and last column.
+	var columns: Vector2i
+	## Made the first time it is drawn.
+	var paint: Paint
+	var details: PosedPaint
+	## Draws the outline and folds. Null for cloth that has neither.
+	var lines: Node2D
+	## The smooth outline as it is now.
+	var outline: PackedVector2Array = []
 
 
 var _part: ClothPart
@@ -48,17 +68,15 @@ var _colliders: Array[Dictionary] = []
 var _tangled: float = 0.0
 var _facing: int = 1
 var _last_root_position: Vector2 = Vector2.INF
-## Column ranges drawn by this node and by [member _front], as [first, last].
-var _back_columns: Vector2i = Vector2i.ZERO
-var _front_columns: Vector2i = Vector2i(-1, -1)
+## Draws the piece in front of the body, if there is one.
 var _front: Node2D
 ## The simulated points in this node's space, row by row.
 var _local_points: PackedVector2Array = []
 var _turn: float = 0.0
 ## How far each point is from its place at rest, while the character turns around.
 var _swings: PackedVector2Array = []
-## The pieces the cloth is drawn in, by their columns, made the first time they are drawn.
-var _pieces: Dictionary[Vector2i, Piece] = {}
+## The one or two pieces the cloth is drawn in.
+var _pieces: Array[Piece] = []
 var _painter: PartPainter = PartPainter.new()
 
 
@@ -77,8 +95,7 @@ func setup(
 	_cloth = VerletCloth.new()
 	_drape = null
 	_colliders.clear()
-	_pieces.clear()
-	_split_front_and_back()
+	_split_front_and_back(style)
 	if not rest.has(part.bone_name):
 		return
 	var rest_grid: PackedVector2Array = (
@@ -172,19 +189,32 @@ func _share_sides() -> void:
 
 
 ## Splits the columns between this node and a front node drawn over the body.
-func _split_front_and_back() -> void:
+func _split_front_and_back(style: ArtStyle) -> void:
+	_pieces.clear()
 	var last: int = _part.columns - 1
 	var wrap: int = _part.get_wrap_column()
-	_back_columns = Vector2i(wrap, last) if wrap < last else Vector2i(-1, -1)
-	_front_columns = Vector2i(0, wrap) if wrap > 0 else Vector2i(-1, -1)
-	if _front != null:
-		_front.queue_free()
-		_front = null
+	if wrap < last:
+		_add_piece(self, Vector2i(wrap, last), style)
 	if wrap > 0:
 		_front = Node2D.new()
 		_front.name = &"Front"
-		_front.draw.connect(_draw_piece.bind(_front, _front_columns))
 		_front.visible = _part.visible
+		_add_piece(_front, Vector2i(0, wrap), style)
+
+
+func _add_piece(canvas: Node2D, columns: Vector2i, style: ArtStyle) -> void:
+	var piece: Piece = Piece.new()
+	piece.canvas = canvas
+	piece.columns = columns
+	piece.details = PosedPaint.new(PLAIN if style == null else SURFACE)
+	piece.details.set_value(&"columns", _part.columns)
+	canvas.draw.connect(_draw_area.bind(piece))
+	canvas.add_child(piece.details)
+	if _part.folds or _painter.has_outline():
+		piece.lines = Node2D.new()
+		piece.lines.draw.connect(_draw_lines.bind(piece))
+		canvas.add_child(piece.lines)
+	_pieces.append(piece)
 
 
 ## Returns the node that draws the piece in front of the body, or null when the cloth
@@ -252,8 +282,7 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 	var air_velocity: Vector2 = _follow_character(context)
 	var floors: PackedFloat32Array = []
 	if _part.collide_with_ground and context.ground != null and context.ground.has_ground():
-		for point: Vector2 in _cloth.points:
-			floors.append(context.ground.world_height_at(point))
+		floors = context.ground.world_heights_at(_cloth.points)
 	_cloth.drag = _part.drag
 	_cloth.stiffness = _part.stiffness + _untangle(context)
 	_cloth.max_bend = _part.max_bend
@@ -364,6 +393,12 @@ func show_rest(bones: Dictionary[StringName, Node2D]) -> void:
 	_redraw_from_world(anchor)
 
 
+func settle(bones: Dictionary[StringName, Node2D], context: MotionContext) -> void:
+	show_rest(bones)
+	_facing = context.facing
+	_last_root_position = Vector2.INF
+
+
 func _target_in_world(anchor: Node2D) -> PackedVector2Array:
 	return (anchor.global_transform * _on_bone()) * _rest_grid
 
@@ -400,9 +435,16 @@ func _redraw_from_world(anchor: Node2D) -> void:
 func _show(local_points: PackedVector2Array, place: Transform2D) -> void:
 	_local_points = local_points
 	_turn = place.get_rotation()
-	queue_redraw()
-	if _front != null:
-		_front.queue_redraw()
+	_redraw()
+
+
+## Draws every piece again with the points where they are now.
+func _redraw() -> void:
+	for piece: Piece in _pieces:
+		piece.outline.clear()
+		piece.canvas.queue_redraw()
+		if piece.lines != null:
+			piece.lines.queue_redraw()
 
 
 ## Remembers how far each point hangs from its place at rest, before the bones move.
@@ -434,9 +476,7 @@ func show_turn(bones: Dictionary[StringName, Node2D], view: TurnView) -> void:
 			var swing: Vector2 = _swings[index] * Vector2(seen.turn, 1.0)
 			_local_points[index] = place * (on_bone[index] + shift) + swing
 	_turn = place.get_rotation()
-	queue_redraw()
-	if _front != null:
-		_front.queue_redraw()
+	_redraw()
 
 
 ## Returns where the cloth is on its bone.
@@ -444,50 +484,62 @@ func _on_bone() -> Transform2D:
 	return Transform2D(_part.rotation, _part.offset)
 
 
-func _draw() -> void:
-	_draw_piece(self, _back_columns)
-
-
-## Draws the columns from [code]columns.x[/code] to [code]columns.y[/code] on
-## [param canvas] as one smooth shape with soft fold lines.
-func _draw_piece(canvas: CanvasItem, columns: Vector2i) -> void:
-	if columns.x < 0 or _local_points.size() != _rest_grid.size():
+## Draws what is below the lines of [param piece]: one smooth shape and what is painted on it.
+func _draw_area(piece: Piece) -> void:
+	if _local_points.size() != _rest_grid.size():
 		return
-	if not _pieces.has(columns):
-		var feather: float = SoftBrush.feather_on(canvas)
-		var look: Array = ["cloth", PaintCache.settings_of(_part), columns, feather]
+	if piece.paint == null:
+		var feather: float = SoftBrush.feather_on(piece.canvas)
+		var look: Array = ["cloth", PaintCache.settings_of(_part), piece.columns, feather]
 		look.append(_painter.get_look())
-		_pieces[columns] = PaintCache.fetch(look, _create_piece.bind(columns, feather))
-	var piece: Piece = _pieces[columns]
-	_painter.draw(
-		canvas,
-		ShapeSmoothing.smooth_closed(piece.corners.placed(_local_points), _part.smoothing),
-		_turn,
-		piece.details,
-		piece.detail_points.placed(_local_points),
-		piece.painted_outline
-	)
+		piece.paint = PaintCache.fetch(look, _create_paint.bind(piece.columns, feather))
+		piece.details.show_model(piece.paint.details)
+	_painter.draw_area(piece.canvas, _outline_of(piece), _turn, piece.paint.painted_outline)
+	if piece.paint.details.meshes.is_empty():
+		return
+	piece.details.set_value(&"grid", _local_points)
+	var least: Vector2 = _local_points[0]
+	var most: Vector2 = least
+	for point: Vector2 in _local_points:
+		least = least.min(point)
+		most = most.max(point)
+	piece.details.set_reach(Rect2(least, most - least))
+
+
+## Draws the outline of [param piece] and soft fold lines.
+func _draw_lines(piece: Piece) -> void:
+	if _local_points.size() != _rest_grid.size() or piece.paint == null:
+		return
+	_painter.draw_outline(piece.lines, _outline_of(piece), _turn)
 	if not _part.folds:
 		return
 	var fold_color: Color = _painter.over_fill(_painter.shade, 0.55)
 	var rows: int = _local_points.size() / _part.columns
-	for column: int in range(columns.x + 1, columns.y):
+	for column: int in range(piece.columns.x + 1, piece.columns.y):
 		var fold: PackedVector2Array = []
 		for row: int in range(1, rows):
 			fold.append(_local_points[row * _part.columns + column])
-		canvas.draw_polyline(fold, fold_color, 0.8, true)
+		piece.lines.draw_polyline(fold, fold_color, 0.8, true)
+
+
+func _outline_of(piece: Piece) -> PackedVector2Array:
+	if piece.outline.is_empty():
+		piece.outline = ShapeSmoothing.smooth_closed(
+			piece.paint.corners.placed(_local_points), _part.smoothing
+		)
+	return piece.outline
 
 
 ## Paints the piece between [param columns] on the cloth at rest.
-func _create_piece(columns: Vector2i, feather: float) -> Piece:
-	var piece: Piece = Piece.new()
-	piece.corners = _on_sheet(_piece_outline(columns))
-	piece.painted_outline = ShapeSmoothing.smooth_closed(
-		piece.corners.placed(_rest_grid), _part.smoothing
+func _create_paint(columns: Vector2i, feather: float) -> Paint:
+	var paint: Paint = Paint.new()
+	paint.corners = _on_sheet(_piece_outline(columns))
+	paint.painted_outline = ShapeSmoothing.smooth_closed(
+		paint.corners.placed(_rest_grid), _part.smoothing
 	)
 	var place: Callable = func(shares: PackedVector2Array) -> PackedVector2Array:
 		return _on_sheet(shares).placed(_rest_grid)
-	var mesh: PaintMesh = _painter.paint_details(piece.painted_outline, place, feather)
+	var mesh: PaintMesh = _painter.paint_details(paint.painted_outline, place, feather)
 	var from: float = float(columns.x) / (_part.columns - 1)
 	var to: float = float(columns.y) / (_part.columns - 1)
 	if from > 0.0 or to < 1.0:
@@ -499,9 +551,8 @@ func _create_piece(columns: Vector2i, feather: float) -> Piece:
 	var shares: PackedVector2Array = []
 	for point: Vector2 in mesh.points:
 		shares.append(_part.share_at(point))
-	piece.details = mesh
-	piece.detail_points = _on_sheet(shares)
-	return piece
+	paint.details = PosedPaint.create_model(mesh, mesh.points, _on_sheet(shares).for_shader())
+	return paint
 
 
 ## Returns the corners around the columns from [code]columns.x[/code] to

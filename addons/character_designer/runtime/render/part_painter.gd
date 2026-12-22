@@ -108,17 +108,12 @@ func _paint(points: PackedVector2Array, feather: float) -> PaintMesh:
 	return mesh
 
 
-## Draws a part that changes shape, with its outline now at the closed [param points], on
-## [param canvas]. It is shaded along the part's shade direction turned by [param turn].
-## [param details] are its painted details, from [method paint_details], with their points
-## at [param detail_points] now. [param painted_points] is the outline at rest.
-func draw(
-	canvas: CanvasItem,
-	points: PackedVector2Array,
-	turn: float,
-	details: PaintMesh,
-	detail_points: PackedVector2Array,
-	painted_points: PackedVector2Array
+## Draws the area of a part that changes shape, with its outline now at the closed
+## [param points], on [param canvas]. It is shaded along the part's shade direction turned by
+## [param turn]. [param painted_points] is the outline at rest. Its details, from
+## [method paint_details], and [method draw_outline] go on top.
+func draw_area(
+	canvas: CanvasItem, points: PackedVector2Array, turn: float, painted_points: PackedVector2Array
 ) -> void:
 	if points.size() < 3:
 		return
@@ -131,10 +126,21 @@ func draw(
 	if painted.size() == painted_points.size() * 2:
 		painted = painted_points + painted_points
 	area.draw(canvas, area.points, painted)
-	details.draw(canvas, detail_points)
+
+
+## Draws the outline of the same part.
+func draw_outline(canvas: CanvasItem, points: PackedVector2Array, turn: float) -> void:
+	if not has_outline() or points.size() < 3:
+		return
 	var line: PaintMesh = PaintMesh.new()
-	_paint_outline(line, points, direction, feather)
+	var feather: float = SoftBrush.feather_on(canvas)
+	_paint_outline(line, points, _shade_direction.rotated(turn), feather)
 	line.draw(canvas)
+
+
+## Returns whether the part gets an outline.
+func has_outline() -> bool:
+	return _part.outline_width > 0.0 and (_style == null or _style.keep_outlines)
 
 
 ## Paints only the part's details, in its rest shape, whose outline is [param area]. Moving
@@ -205,9 +211,7 @@ func _paint_area(
 func _paint_outline(
 	mesh: PaintMesh, points: PackedVector2Array, direction: Vector2, feather: float
 ) -> void:
-	if _style != null and not _style.keep_outlines:
-		return
-	if _part.outline_width > 0.0:
+	if has_outline():
 		var widths: PackedFloat32Array = outline_widths(points, direction)
 		SoftBrush.stroke(mesh, points, widths, outline, feather, true)
 

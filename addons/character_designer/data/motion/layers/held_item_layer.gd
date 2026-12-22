@@ -144,16 +144,11 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		_follow_hold(pose, context, memory, item)
 		return
 	_hold_arm_steady(pose, context, item.parent_name)
-	var transforms: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
-	var hand: Transform2D = transforms.get(item.parent_name, Transform2D.IDENTITY)
+	var hand: Transform2D = RigKinematics.bone_transform(context.rig, pose, item.parent_name)
 	if memory.swing == null:
-		var rest: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-			context.bones_parent_first, null
-		)
-		memory.rest_hand_rotation = rest.get(item.parent_name, Transform2D.IDENTITY).get_rotation()
-	var grip: Vector2 = transforms[bone].origin
+		var rest: Transform2D = RigKinematics.bone_transform(context.rig, null, item.parent_name)
+		memory.rest_hand_rotation = rest.get_rotation()
+	var grip: Vector2 = hand * RigKinematics.local_transform(item, pose).origin
 	var length: float = item.tip.length()
 
 	var arm_swing: float = angle_difference(memory.rest_hand_rotation, hand.get_rotation())
@@ -168,7 +163,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	memory.swing.kick(_throw(memory, context, length))
 	var angle: float = memory.swing.update(context.delta, carry)
 	var direction: Vector2 = keep_off_ground(direction_at(angle), grip, length, ground_clearance)
-	RigKinematics.aim_bone(context.bones_parent_first, pose, bone, item.tip, direction, PI, weight)
+	RigKinematics.aim_bone(context.rig, pose, bone, item.tip, direction, PI, weight)
 
 
 ## Points the item the way [member Pose.held] says, with its weight on top, and puts the far
@@ -191,16 +186,14 @@ func _follow_hold(pose: Pose, context: MotionContext, memory: State, item: BoneD
 	if held.firmness >= 1.0:
 		memory.swing = SecondOrderFloat.new(frequency, damping, 0.0, held.angle)
 
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
-	var grip: Vector2 = bones[bone].origin
-	if held.stowed > 0.0 and context.weapon != null and bones.has(back_bone):
+	var hand: Transform2D = RigKinematics.bone_transform(context.rig, pose, item.parent_name)
+	var held_at: Vector2 = hand * RigKinematics.local_transform(item, pose).origin
+	var grip: Vector2 = held_at
+	if held.stowed > 0.0 and context.weapon != null and context.rig.find_bone(back_bone) != null:
+		var back: Transform2D = RigKinematics.bone_transform(context.rig, pose, back_bone)
 		var place: Vector2 = context.weapon.stowed_place * context.leg_length / 100.0
-		grip = grip.lerp(bones[back_bone] * place, held.stowed)
-		var on_back: float = (
-			deg_to_rad(context.weapon.stowed_angle) - bones[back_bone].get_rotation()
-		)
+		grip = grip.lerp(back * place, held.stowed)
+		var on_back: float = deg_to_rad(context.weapon.stowed_angle) - back.get_rotation()
 		angle = lerpf(angle, on_back, held.stowed)
 	var clearance: float = lerpf(ground_clearance, 0.0, held.firmness)
 	if context.ground != null:
@@ -209,9 +202,8 @@ func _follow_hold(pose: Pose, context: MotionContext, memory: State, item: BoneD
 	var direction: Vector2 = direction_at(angle)
 	if context.air_amount < 0.5 and is_zero_approx(pose.spin):
 		direction = keep_off_ground(direction, grip, length + held.slide, clearance)
-	RigKinematics.aim_bone(context.bones_parent_first, pose, bone, item.tip, direction, PI, weight)
-	var hand: Transform2D = bones[item.parent_name]
-	var moved: Vector2 = grip - bones[bone].origin + direction * held.slide * (1.0 - held.stowed)
+	RigKinematics.aim_bone(context.rig, pose, bone, item.tip, direction, PI, weight)
+	var moved: Vector2 = grip - held_at + direction * held.slide * (1.0 - held.stowed)
 	pose.add_offset(bone, hand.basis_xform_inv(moved))
 	pose.multiply_scale(bone, _seen_scale(item, held))
 

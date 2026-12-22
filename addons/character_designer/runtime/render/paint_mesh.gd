@@ -14,6 +14,8 @@ class Batch:
 	var texture: Texture2D
 	var first_point: int = 0
 	var first_index: int = 0
+	## How many points it has. Only known in the result of [method PaintMesh.get_batches].
+	var point_count: int = 0
 	## The batch's part of [member PaintMesh.triangles], counted from its first point.
 	var local_triangles: PackedInt32Array = []
 
@@ -73,17 +75,9 @@ func draw(
 			item, triangles, moved_points, tints, painted_points
 		)
 		return
-	for index: int in _batches.size():
-		var batch: Batch = _batches[index]
-		var is_last: bool = index == _batches.size() - 1
+	for batch: Batch in get_batches():
 		var from: int = batch.first_point
-		var to: int = points.size() if is_last else _batches[index + 1].first_point
-		if batch.local_triangles.is_empty():
-			var end: int = triangles.size() if is_last else _batches[index + 1].first_index
-			for corner: int in range(batch.first_index, end):
-				batch.local_triangles.append(triangles[corner] - from)
-		if batch.local_triangles.is_empty():
-			continue
+		var to: int = from + batch.point_count
 		var places: PackedVector2Array = uvs if batch.texture != null else painted_points
 		RenderingServer.canvas_item_add_triangle_array(
 			item,
@@ -95,6 +89,27 @@ func draw(
 			[],
 			batch.texture.get_rid() if batch.texture != null else RID()
 		)
+
+
+## Returns the parts that are drawn one by one, each with a single texture or none. Only call
+## it once everything is painted.
+func get_batches() -> Array[Batch]:
+	var all: Array[Batch] = _batches
+	if all.is_empty():
+		all = [Batch.new()]
+	var filled: Array[Batch] = []
+	for index: int in all.size():
+		var batch: Batch = all[index]
+		var is_last: bool = index == all.size() - 1
+		if batch.local_triangles.is_empty():
+			var end: int = triangles.size() if is_last else all[index + 1].first_index
+			for corner: int in range(batch.first_index, end):
+				batch.local_triangles.append(triangles[corner] - batch.first_point)
+			var last: int = points.size() if is_last else all[index + 1].first_point
+			batch.point_count = last - batch.first_point
+		if not batch.local_triangles.is_empty():
+			filled.append(batch)
+	return filled
 
 
 ## Returns the triangles whose middle passes [param test], a function that takes a point and

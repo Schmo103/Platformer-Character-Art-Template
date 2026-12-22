@@ -84,9 +84,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	memory.spring.configure(frequency, damping, 0.0)
 	var angle: float = 0.0
 	if context.input.has_look_target:
-		var head: Transform2D = RigKinematics.bone_transform(
-			context.bones_parent_first, pose, head_bone
-		)
+		var head: Transform2D = RigKinematics.bone_transform(context.rig, pose, head_bone)
 		angle = _follow(context, head.origin)
 	else:
 		angle = atan2(context.rig_velocity.y * look_ahead_time, 100.0)

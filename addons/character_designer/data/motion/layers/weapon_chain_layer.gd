@@ -67,11 +67,9 @@ func finish(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	if not fits(context.rig):
 		return
 	var rope: WeightedChain = (state as State).chain
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
+	var item: Transform2D = RigKinematics.bone_transform(context.rig, pose, item_bone)
 	var hook: Vector2 = _find_hook(context.rig) * pose.get_scale(item_bone)
-	var end: Vector2 = bones[item_bone] * hook
+	var end: Vector2 = item * hook
 	var root: Vector2 = context.rig_to_world * end
 	if rope.points.is_empty() or rope.points[0].distance_to(root) > snap_distance:
 		rope.reset(root, _link_lengths(context))
@@ -118,12 +116,10 @@ func _floor_at(spot: Vector2, context: MotionContext) -> float:
 ## Lays the bones along [param rope], whose held end is at [param end].
 func _place_bones(pose: Pose, context: MotionContext, rope: WeightedChain, end: Vector2) -> void:
 	var to_rig: Transform2D = context.rig_to_world.affine_inverse()
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
 	var first: BoneDefinition = context.rig.find_bone(chain[0])
-	var hand: Transform2D = bones[first.parent_name]
-	pose.add_offset(first.name, hand.basis_xform_inv(end - bones[first.name].origin))
+	var hand: Transform2D = RigKinematics.bone_transform(context.rig, pose, first.parent_name)
+	var start: Vector2 = hand * RigKinematics.local_transform(first, pose).origin
+	pose.add_offset(first.name, hand.basis_xform_inv(end - start))
 	var turned: float = hand.get_rotation()
 	for index: int in chain.size():
 		var bone: BoneDefinition = context.rig.find_bone(chain[index])

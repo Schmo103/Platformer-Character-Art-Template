@@ -57,9 +57,7 @@ func apply(pose: Pose, context: MotionContext) -> void:
 	if _pieces.is_empty() or context.ground == null or not context.ground.has_ground():
 		return
 	for piece: Piece in _pieces:
-		var place: Transform2D = RigKinematics.bone_transform(
-			context.bones_parent_first, pose, piece.bone
-		)
+		var place: Transform2D = RigKinematics.bone_transform(context.rig, pose, piece.bone)
 		# It drops back to where it would hang by itself, so that a tail lies down piece by
 		# piece instead of standing up straight behind its first one.
 		var carried: float = piece.parent.turn if piece.parent != null else 0.0
@@ -108,14 +106,7 @@ func _refine(
 
 ## Returns how deep the lowest corner is in the ground after [param turn].
 func _depth_at(turn: float, piece: Piece, place: Transform2D, ground: GroundProfile) -> float:
-	var turned: Transform2D = place.rotated_local(turn)
-	var deepest: float = -INF
-	for corner: Vector2 in piece.outline:
-		var spot: Vector2 = turned * corner
-		var height: float = ground.height_at(spot.x)
-		if height != GroundProfile.NONE:
-			deepest = maxf(deepest, spot.y - height)
-	return deepest
+	return ground.depth_of(place.rotated_local(turn) * piece.outline)
 
 
 ## Returns the corners around everything that is nearer to [param bone_name] than to the other

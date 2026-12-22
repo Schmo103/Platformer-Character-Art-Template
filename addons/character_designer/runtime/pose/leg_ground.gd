@@ -19,6 +19,8 @@ const TOE_STEPS: int = 3
 ## How quickly the ankle comes up for the toes.
 const LIFT_SPEED: float = 22.0
 
+## Thigh, shin and foot.
+var _bones: Array[StringName] = []
 var _thigh: StringName
 var _shin: StringName
 var _foot: StringName
@@ -35,6 +37,7 @@ var _lift: float = 0.0
 
 ## [param rooms] is how high the knee, ankle and toes stay above the ground.
 func _init(bones: Array[StringName], toes: Vector2, rooms: Vector3) -> void:
+	_bones = bones
 	_thigh = bones[0]
 	_shin = bones[1]
 	_foot = bones[2]
@@ -46,8 +49,8 @@ func _init(bones: Array[StringName], toes: Vector2, rooms: Vector3) -> void:
 
 ## Moves the leg in [param pose] out of the ground in [param profile].
 func clear(pose: Pose, context: MotionContext, profile: GroundProfile) -> void:
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
+	var bones: Dictionary[StringName, Transform2D] = RigKinematics.limb_transforms(
+		context.rig, pose, _bones
 	)
 	var lift: float = 0.0
 	var turns: Vector3 = _turns_out(bones, profile, lift)
@@ -61,7 +64,9 @@ func clear(pose: Pose, context: MotionContext, profile: GroundProfile) -> void:
 		turns = _turns_out(bones, profile, lift)
 	# A toe that suddenly points down lifts its leg gently.
 	_lift = lerpf(_lift, lift, 1.0 - exp(-LIFT_SPEED * context.delta))
-	_turn_toward(context, _turns_out(bones, profile, _lift))
+	if _lift != lift:
+		turns = _turns_out(bones, profile, _lift)
+	_turn_toward(context, turns)
 	# While the turns catch up with the pose, the knee still bends no further than it can.
 	var pose_bend: float = bones[_shin].get_rotation() - bones[_thigh].get_rotation()
 	var bend: float = wrapf(pose_bend + _turns.y - _turns.x, -PI, PI)

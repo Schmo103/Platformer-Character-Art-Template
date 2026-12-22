@@ -55,16 +55,15 @@ static func read(
 	var fore: BoneDefinition = context.rig.find_bone(forearm)
 	if fore == null or fore.is_root():
 		return null
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
+	var shoulder: Transform2D = RigKinematics.bone_transform(context.rig, pose, fore.parent_name)
+	var elbow: Transform2D = shoulder * RigKinematics.local_transform(fore, pose)
 	var arm: Arm = Arm.new()
 	arm.fore = forearm
 	arm.upper = fore.parent_name
 	arm.palm = grip if grip != Vector2.ZERO else fore.tip * PALM
-	arm.shoulder = bones[arm.upper].origin
-	arm.elbow = bones[forearm].origin
-	arm.hand = bones[forearm] * arm.palm
+	arm.shoulder = shoulder.origin
+	arm.elbow = elbow.origin
+	arm.hand = elbow * arm.palm
 	arm.upper_length = fore.rest_position.length()
 	arm.fore_length = arm.palm.length()
 	return arm
@@ -83,22 +82,10 @@ static func reach(context: MotionContext, pose: Pose, arm: Arm, target: Vector2)
 	)
 	var fore: BoneDefinition = context.rig.find_bone(arm.fore)
 	RigKinematics.aim_bone(
-		context.bones_parent_first,
-		pose,
-		arm.upper,
-		fore.rest_position,
-		elbow - arm.shoulder,
-		PI,
-		1.0
+		context.rig, pose, arm.upper, fore.rest_position, elbow - arm.shoulder, PI, 1.0
 	)
 	RigKinematics.aim_bone(
-		context.bones_parent_first,
-		pose,
-		arm.fore,
-		arm.palm,
-		arm.shoulder + to_target - elbow,
-		PI,
-		1.0
+		context.rig, pose, arm.fore, arm.palm, arm.shoulder + to_target - elbow, PI, 1.0
 	)
 
 
@@ -142,12 +129,8 @@ static func settle_elbow(
 		return
 
 	var rest_elbow: Vector2 = context.rig.find_bone(forearm).rest_position
-	RigKinematics.aim_bone(
-		context.bones_parent_first, pose, arm.upper, rest_elbow, elbow - arm.shoulder, PI, 1.0
-	)
+	RigKinematics.aim_bone(context.rig, pose, arm.upper, rest_elbow, elbow - arm.shoulder, PI, 1.0)
 	var seen_length: float = elbow.distance_to(arm.shoulder)
 	pose.add_offset(forearm, rest_elbow * (seen_length / arm.upper_length - 1.0))
-	RigKinematics.aim_bone(
-		context.bones_parent_first, pose, forearm, arm.palm, arm.hand - elbow, PI, 1.0
-	)
+	RigKinematics.aim_bone(context.rig, pose, forearm, arm.palm, arm.hand - elbow, PI, 1.0)
 	pose.multiply_scale(forearm, Vector2(1.0, arm.hand.distance_to(elbow) / arm.fore_length))

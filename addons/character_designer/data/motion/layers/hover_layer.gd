@@ -55,16 +55,15 @@ func create_state() -> RefCounted:
 func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var memory: State = state as State
 	memory.phase = fposmod(memory.phase + pace * context.delta, 1.0)
-	var transforms: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
 	for index: int in bones.size():
 		var bone: BoneDefinition = context.rig.find_bone(bones[index])
 		if bone == null:
 			continue
 		# The golden ratio spreads any number of bones evenly over the round.
 		var angle: float = (memory.phase + index * 0.618) * TAU
-		var home: Vector2 = context.rig_to_world * transforms[bone.name].origin
+		var parent: Transform2D = RigKinematics.bone_transform(context.rig, pose, bone.parent_name)
+		var place: Transform2D = parent * RigKinematics.local_transform(bone, pose)
+		var home: Vector2 = context.rig_to_world * place.origin
 		var follower: SecondOrderVector2 = memory.followers.get(bone.name)
 		if follower == null:
 			follower = SecondOrderVector2.new(follow_speed, 0.75, 0.0, home)
@@ -72,7 +71,6 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		follower.configure(follow_speed * (1.0 - 0.12 * (index % 3)), 0.75, 0.0)
 		var behind: Vector2 = follower.update(context.delta, home) - home
 		var lag: Vector2 = _limited(context.rig_to_world.affine_inverse().basis_xform(behind))
-		var parent: Transform2D = transforms.get(bone.parent_name, Transform2D.IDENTITY)
 		var float_by: Vector2 = Vector2(cos(angle), sin(angle)) * drift
 		pose.add_offset(bone.name, parent.affine_inverse().basis_xform(lag + float_by) * weight)
 		pose.add_rotation(bone.name, sin(angle + 1.0) * tilt * weight)
