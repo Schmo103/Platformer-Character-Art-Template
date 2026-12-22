@@ -23,7 +23,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `ShieldStyle` / `ShieldHold` | How a shield is carried next to any weapon, and its guard and attacks. |
 | `WeaponStyle` / `WeaponHold` | How a kind of weapon is held standing, walking, running and in the air, and the attacks and guard made for it. |
 | `ActionClip` / `ActionKey` | A movement with a start and an end: an attack, a roll, a pull-up. |
-| `TurnView` | Draws a turn as a body rotating in depth. `MotionSet.turn_time` sets how long it takes. |
+| `TurnView` | Draws a slow turn as a body rotating in depth. Characters turn at once unless `MotionSet.turn_time` is above 0. |
 | `MotionLayer` | One animation behavior (see below). |
 | `KeyPose` | A hand-made pose (bone angles in degrees, foot offsets) that layers blend toward. |
 | `PartKit` | A swappable set of parts, like a hairstyle or a head. Parts with the same `group` are swapped together. Kits like tails and wings also bring their own `bones` and the `layers` that move them. |

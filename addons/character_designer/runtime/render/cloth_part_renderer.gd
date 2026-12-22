@@ -275,9 +275,6 @@ func _update_drape(
 	var place: Transform2D = bone_transform(anchor)
 	if _drape.points.is_empty():
 		_drape.reset(place * _on_bone())
-	if context.facing != _facing:
-		_drape.swap_sides()
-		_facing = context.facing
 	var joints: Array[GarmentDrape.Joint] = []
 	for leg: Dictionary in _colliders:
 		var node: Node2D = bones.get(leg[&"name"])

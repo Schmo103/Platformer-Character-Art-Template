@@ -8,9 +8,10 @@ extends RefCounted
 ## thighs, keeps its length, and can't tangle or be thrown, whatever the legs do. The columns
 ## between the edges are spread evenly over the legs.
 ##
-## Everything is in rig space, with angles from straight down: positive is outward, so to the
-## front for the front edge and to the back for the back edge. When the whole body is turned
-## over, as in a roll, the cloth doesn't hang but goes along the legs, however they are tucked.
+## Everything is in rig space, so a character that turns around takes the cloth along, mirrored.
+## Angles are from straight down: positive is outward, so to the front for the front edge and to
+## the back for the back edge. When the whole body is turned over, as in a roll, the cloth doesn't
+## hang but goes along the legs, however they are tucked.
 
 
 ## A round spot on a leg that the cloth lies over: on the thigh, the knee or the ankle.
@@ -144,16 +145,6 @@ func reset(bone: Transform2D) -> void:
 	for edge: Edge in [_front, _back]:
 		edge.swings.fill(0.0)
 		edge.speeds.fill(0.0)
-
-
-## Call when the character turned around: what trailed behind is now in front.
-func swap_sides() -> void:
-	var swings: PackedFloat32Array = _front.swings
-	var speeds: PackedFloat32Array = _front.speeds
-	_front.swings = _back.swings
-	_front.speeds = _back.speeds
-	_back.swings = swings
-	_back.speeds = speeds
 
 
 ## Moves on by [param delta] seconds.

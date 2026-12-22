@@ -56,7 +56,7 @@ func test_arms_and_weapon_never_jump_between_frames() -> void:
 	for frame: int in 320:
 		var facing: int = _character.get_facing()
 		_advance(frame)
-		# The lean is mirrored on the frame the character flips, while it is side-on.
+		# The lean is mirrored on the frame the character flips, so it stays the same in the world.
 		var flipped: bool = _character.get_facing() != facing
 		for bone: StringName in bones:
 			var angle: float = _angle_on_body(bone)
@@ -95,7 +95,32 @@ func test_the_head_stays_nearly_level_in_a_jump() -> void:
 	assert_gt(rad_to_deg(farthest_back), -8.0, "degrees the head tilts back")
 
 
-func test_a_turn_swings_the_shoulders_across_the_body() -> void:
+func test_a_character_turns_around_at_once() -> void:
+	var before: Dictionary[StringName, Vector2] = {}
+	var farthest: float = 0.0
+	var narrowest: float = 1.0
+	var flips: int = 0
+	for frame: int in 145:
+		var facing: int = _character.get_facing()
+		_advance(frame)
+		var flipped: bool = _character.get_facing() != facing
+		flips += int(flipped)
+		narrowest = minf(narrowest, _character.get_bone(&"spine").global_scale.abs().x)
+		for bone: StringName in [&"head", &"forearm_front", &"forearm_back", &"held_item"]:
+			var place: Vector2 = _character.get_bone(bone).global_position - _character.position
+			place.x *= _character.get_facing()
+			if flipped:
+				farthest = maxf(farthest, place.distance_to(before[bone]))
+			before[bone] = place
+	assert_eq(flips, 1)
+	assert_gt(narrowest, 0.95, "the body keeps its width")
+	assert_lt(farthest, 6.0, "the pose carries on, only mirrored")
+
+
+func test_a_slow_turn_swings_the_shoulders_across_the_body() -> void:
+	_character.definition = _character.definition.duplicate()
+	_character.definition.motion_set = _character.definition.motion_set.duplicate()
+	_character.definition.motion_set.turn_time = 0.2
 	var flips: int = 0
 	var facing: int = 1
 	var last: float = 0.0

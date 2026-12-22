@@ -22,8 +22,9 @@ extends Resource
 		turn_threshold = value
 		emit_changed()
 
-## Time to turn around. The body swings around in depth; 0 flips at once.
-@export_range(0.0, 0.6, 0.01, "suffix:s") var turn_time: float = 0.2:
+## Time to turn around. At 0 the character faces the other way at once. Above 0 the body swings
+## around in depth, see [TurnView].
+@export_range(0.0, 0.6, 0.01, "suffix:s") var turn_time: float = 0.0:
 	set(value):
 		turn_time = value
 		emit_changed()
