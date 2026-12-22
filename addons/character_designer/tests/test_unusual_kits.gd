@@ -64,6 +64,23 @@ func test_floating_things_fall_behind_but_never_far() -> void:
 	assert_gt(moved, -32.0)
 
 
+func test_floating_things_do_not_turn_over_with_a_roll() -> void:
+	_put_on("companion/hero_wisps")
+	var character: ProceduralCharacter2D = _show(_hero)
+	_run(character, Vector2.ZERO, true, 60)
+	var wisp: Node2D = character.get_bone(&"float_1")
+	var rest: Vector2 = wisp.global_position
+	character.play_action_by_id(&"roll")
+	var farthest: float = 0.0
+	var most_turned: float = 0.0
+	for step: int in 50:
+		_run(character, Vector2.ZERO, true, 1)
+		farthest = maxf(farthest, wisp.global_position.distance_to(rest))
+		most_turned = maxf(most_turned, absf(wisp.global_rotation))
+	assert_lt(farthest, 12.0)
+	assert_lt(most_turned, 0.3)
+
+
 func test_a_tail_lies_on_the_ground_when_its_owner_is_knocked_down() -> void:
 	_put_on("tail/hero_drake")
 	var character: ProceduralCharacter2D = ProceduralCharacter2D.new()

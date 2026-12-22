@@ -75,6 +75,9 @@ var held: HeldPose
 var shield: ShieldPose
 ## Draw the far arm in front of the body and the weapon.
 var far_arm_in_front: bool = false
+## Bones on a root bone that float beside the body. They stay where they are when it turns over
+## or is lifted out of the ground.
+var afloat: Array[StringName] = []
 ## Turn of the finished pose around [member spin_center], as in a roll. In radians.
 var spin: float = 0.0
 ## Point the body spins around, in rig space.
@@ -96,6 +99,7 @@ func reset() -> void:
 	rest_feet.clear()
 	held = null
 	shield = null
+	afloat.clear()
 	far_arm_in_front = false
 	spin = 0.0
 	ground_tilt = 0.0
@@ -134,22 +138,35 @@ func apply_turns(bones: Array[BoneDefinition]) -> void:
 	turn_around(bones, Vector2.ZERO, ground_tilt)
 
 
-## Turns the whole pose around [param center] by [param angle].
+## Turns the whole pose around [param center] by [param angle], except for what is afloat.
 func turn_around(bones: Array[BoneDefinition], center: Vector2, angle: float) -> void:
 	if is_zero_approx(angle):
 		return
+	var turned: Dictionary[StringName, Transform2D] = {}
 	for bone: BoneDefinition in bones:
 		if bone.is_root():
 			var origin: Vector2 = bone.rest_position + get_offset(bone.name)
+			var before: Transform2D = Transform2D(get_rotation(bone.name), origin)
 			add_offset(bone.name, (origin - center).rotated(angle) + center - origin)
 			add_rotation(bone.name, angle)
+			origin = bone.rest_position + get_offset(bone.name)
+			# Undoes the turn for a child of this bone.
+			turned[bone.name] = (
+				Transform2D(get_rotation(bone.name), origin).affine_inverse() * before
+			)
+		elif bone.name in afloat and turned.has(bone.parent_name):
+			var place: Vector2 = bone.rest_position + get_offset(bone.name)
+			add_offset(bone.name, turned[bone.parent_name] * place - place)
+			add_rotation(bone.name, -angle)
 
 
-## Moves the whole pose by [param amount], in rig space.
+## Moves the whole pose by [param amount], in rig space, except for what is afloat.
 func move(bones: Array[BoneDefinition], amount: Vector2) -> void:
 	for bone: BoneDefinition in bones:
 		if bone.is_root():
 			add_offset(bone.name, amount)
+		elif bone.name in afloat:
+			add_offset(bone.name, -amount.rotated(-get_rotation(bone.parent_name)))
 
 
 func set_foot_target(

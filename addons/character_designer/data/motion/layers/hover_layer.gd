@@ -76,6 +76,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		var float_by: Vector2 = Vector2(cos(angle), sin(angle)) * drift
 		pose.add_offset(bone.name, parent.affine_inverse().basis_xform(lag + float_by) * weight)
 		pose.add_rotation(bone.name, sin(angle + 1.0) * tilt * weight)
+		pose.afloat.append(bone.name)
 
 
 ## Shortens [param lag] to at most [member longest_lag], slowing down as it gets there.
