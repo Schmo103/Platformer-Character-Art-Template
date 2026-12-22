@@ -279,6 +279,12 @@ func get_bone_names() -> Array[StringName]:
 	return _bones.keys()
 
 
+## Turns the character to the right if [param direction] is above 0, to the left if below.
+## Walking or running the other way wins over it.
+func face(direction: float) -> void:
+	_context.turn_target = signf(direction)
+
+
 ## Returns 1 when facing right and -1 when facing left.
 func get_facing() -> int:
 	return _context.facing

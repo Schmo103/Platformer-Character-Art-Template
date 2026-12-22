@@ -3,7 +3,7 @@ extends Node2D
 ##
 ## In the Inspector, set [member start_character] and add folders to [member character_folders];
 ## every character saved in those folders (and their subfolders) can be loaded.
-## While playing, press Tab for the next character, 1 to 9 to pick one, or F to see it in
+## While playing, press Tab for the next character, 1 to 9 to pick one, or T to see it in
 ## the next art style. The panel on the right plays the character's animations.
 
 ## Character to start with. Leave empty to start with the first one found.
@@ -13,7 +13,7 @@ extends Node2D
 	"res://characters", "res://addons/character_designer/presets"
 ]
 
-## Art styles to try with F, after the character's own.
+## Art styles to try with T, after the character's own.
 @export var styles: Array[ArtStyle] = []
 
 var _style: int = -1
@@ -42,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key.keycode == KEY_TAB:
 		_show((_current + 1) % _characters.size())
-	elif key.keycode == KEY_F:
+	elif key.keycode == KEY_T:
 		_style = wrapi(_style + 1, -1, styles.size())
 		_show(_current)
 	elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
@@ -63,7 +63,7 @@ func _show(index: int) -> void:
 	if style == null:
 		style = _characters[index].style
 	_name_label.text = (
-		"Character %d of %d: %s    (Tab or 1-%d to switch)    Style: %s    (F to switch)"
+		"Character %d of %d: %s    (Tab or 1-%d to switch)    Style: %s    (T to switch)"
 		% [
 			index + 1,
 			_characters.size(),

@@ -72,14 +72,15 @@ definition = ExtResource("3_human")
 offset_left = 24.0
 offset_top = 20.0
 offset_right = 600.0
-offset_bottom = 60.0
-text = "Arrows or A/D: move    Shift: run    Space: jump (hold for higher)    Down: fall faster    J: attack    K: heavy attack    L: guard"
+offset_bottom = 72.0
+text = "Left click: attack    Middle click or R: heavy attack    Hold right click: guard    Q: roll    E: dash    Ctrl or C: crouch, or slide while running
+A/D: move    Shift: run    Space: jump (hold for higher)    S: fall faster    F: kick    G: throw"
 
 [node name="CharacterName" type="Label" parent="."]
 offset_left = 24.0
-offset_top = 48.0
+offset_top = 76.0
 offset_right = 800.0
-offset_bottom = 74.0
+offset_bottom = 102.0
 text = "Character"
 
 [node name="Interface" type="CanvasLayer" parent="."]
