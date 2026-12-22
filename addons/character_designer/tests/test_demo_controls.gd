@@ -115,7 +115,9 @@ func test_clicking_the_panel_does_not_attack() -> void:
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
 	# On the title, where there is no button.
-	event.position = get_viewport().get_screen_transform() * (panel.global_position + Vector2(60, 12))
+	event.position = (
+		get_viewport().get_screen_transform() * (panel.global_position + Vector2(60, 12))
+	)
 	Input.parse_input_event(event)
 	await wait_physics_frames(5)
 	assert_null(_character.get_action())

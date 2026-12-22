@@ -190,10 +190,20 @@ func _clip_for_action(action: StringName) -> ActionClip:
 		return character.definition.find_action(CLIPS[action])
 	var usable: Array[ActionClip] = character.definition.get_weapon_actions()
 	if action == GUARD:
-		for clip: ActionClip in usable:
-			if clip.kind == ActionClip.Kind.DEFENSE:
-				return clip
-		return null
+		return _guard_clip(usable)
+	return _attack_clip(action, usable)
+
+
+## Returns the first defense among [param usable], or null.
+func _guard_clip(usable: Array[ActionClip]) -> ActionClip:
+	for clip: ActionClip in usable:
+		if clip.kind == ActionClip.Kind.DEFENSE:
+			return clip
+	return null
+
+
+## Returns the attack to play for [param action] among [param usable], or null.
+func _attack_clip(action: StringName, usable: Array[ActionClip]) -> ActionClip:
 	var attacks: Array[ActionClip] = usable.filter(
 		func(clip: ActionClip) -> bool: return clip.kind == ActionClip.Kind.ATTACK
 	)
