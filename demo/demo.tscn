@@ -58,6 +58,7 @@ floor_max_angle = 0.872665
 floor_snap_length = 24.0
 script = ExtResource("1_player")
 movement = ExtResource("4_move")
+faces_pointer = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 position = Vector2(0, -90)
@@ -73,8 +74,8 @@ offset_left = 24.0
 offset_top = 20.0
 offset_right = 600.0
 offset_bottom = 72.0
-text = "Left click: attack    Middle click or R: heavy attack    Hold right click: guard    Q: roll    E: dash    Ctrl or C: crouch, or slide while running
-A/D: move    Shift: run    Space: jump (hold for higher)    S: fall faster    F: kick    G: throw"
+text = "Mouse: face    Left click: attack    Middle click or R: heavy attack    Hold right click: guard    Q: roll    E: dash, or backstep while going backward
+A/D: move    Shift: run    Space: jump (hold for higher)    S: fall faster    Hold Ctrl or C: crouch, or slide while running    F: kick    G: throw"
 
 [node name="CharacterName" type="Label" parent="."]
 offset_left = 24.0

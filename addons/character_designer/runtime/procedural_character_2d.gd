@@ -87,6 +87,14 @@ var only_part: BodyPart:
 			only_part = value
 			_queue_rebuild()
 
+## Side to face whichever way the body moves: above 0 for right, below 0 for left. 0 faces the
+## way it moves.
+var aim: float:
+	get:
+		return _context.aim
+	set(value):
+		_context.aim = signf(value)
+
 ## What the character is doing. Filled from [member body] every physics frame when there is one.
 var motion: MotionInput:
 	get:
@@ -155,7 +163,13 @@ func animate(delta: float) -> void:
 	_context.rig_to_world = _rig_root.global_transform
 	_context.weapon = definition.get_weapon_style()
 	_context.shield = definition.shield
-	_context.action.advance(delta, _context.rig_velocity * delta, _context.leg_length)
+	_context.action.advance(
+		delta,
+		_context.clip_step(),
+		_context.leg_length,
+		_context.input.on_floor,
+		_context.move_amount
+	)
 
 	_pose.reset()
 	for layer: MotionLayer in _own_and_shared_layers:
@@ -178,8 +192,10 @@ func animate(delta: float) -> void:
 
 
 ## Plays [param clip] once, over whatever the character is doing. If the clip repeats, it
-## goes on until [method release_action].
-func play_action(clip: ActionClip) -> void:
+## goes on until [method release_action]. A [param direction] above 0 plays it toward the
+## right and below 0 toward the left; 0 is the side the character faces.
+func play_action(clip: ActionClip, direction: float = 0.0) -> void:
+	_context.choose_clip_side(direction)
 	_context.action.play(clip)
 
 
@@ -193,9 +209,11 @@ func play_action_by_id(id: StringName) -> bool:
 	return true
 
 
-## Lets a repeating clip, such as a block, go on to its end.
-func release_action() -> void:
-	_context.action.release()
+## Ends a repeating clip. A guard or crouch is let go of at once; climbing goes on to its last
+## poses. See [member ActionClip.finishes_when_released]. With [param plays_out], every clip
+## does.
+func release_action(plays_out: bool = false) -> void:
+	_context.action.release(plays_out)
 
 
 ## Breaks off the clip that is playing.
@@ -254,10 +272,7 @@ func guide_action_flight(seconds: float) -> void:
 ## Returns true while a clip needs both feet for itself, so that the character should not
 ## walk or jump meanwhile.
 func is_action_using_legs() -> bool:
-	var player: ActionPlayer = _context.action
-	return (
-		player.clip != null and player.clip.needs_ground() and player.time < player.clip.lead_out()
-	)
+	return _context.action.is_using_legs()
 
 
 ## Returns the speed, in world pixels per second, at which the clip moves the body during the
@@ -265,7 +280,7 @@ func is_action_using_legs() -> bool:
 func plan_action_velocity(delta: float) -> Vector2:
 	_context.action.plan(delta, _context.leg_length)
 	var speed: Vector2 = _context.action.velocity * absf(global_scale.x)
-	return Vector2(speed.x * _context.facing, speed.y)
+	return Vector2(speed.x * _context.clip_side, speed.y)
 
 
 ## Call this after putting the character somewhere else at once, so that hair and other

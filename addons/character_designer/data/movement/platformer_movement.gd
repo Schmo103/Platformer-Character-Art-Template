@@ -26,6 +26,9 @@ extends Resource
 ## Time to stop in the air after letting go. Longer keeps more momentum.
 @export_range(0.0, 2.0, 0.005, "suffix:s") var air_decel_time: float = 0.3
 
+## How often a dash or backstep can be used in the air before touching the ground again.
+@export_range(0, 10, 1) var air_dashes: int = 1
+
 @export_group("Jump")
 ## Height of a full jump, with the jump button held to the top.
 @export_range(1.0, 1000.0, 1.0, "suffix:px") var jump_height: float = 190.0

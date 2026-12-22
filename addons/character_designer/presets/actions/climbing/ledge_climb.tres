@@ -203,3 +203,4 @@ follow_through = 0.0
 handholds = true
 stows_weapon = true
 flies = true
+finishes_when_released = true

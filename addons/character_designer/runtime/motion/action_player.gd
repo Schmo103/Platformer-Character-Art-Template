@@ -18,6 +18,9 @@ const STOP_TIME: float = 0.16
 const LANDING_RUSH: float = 3.0
 ## Part of a jump that is kept for the moment of landing, in seconds.
 const LANDING_MARGIN: float = 0.02
+## How quickly the feet come back under a body that has moved while a clip such as a guard or
+## a crouch is held.
+const FEET_RETURN_SPEED: float = 10.0
 
 ## The clip that is playing, or null.
 var clip: ActionClip
@@ -73,9 +76,15 @@ func play(new_clip: ActionClip) -> void:
 	started.emit(clip)
 
 
-## Lets a looping clip go on to its end.
-func release() -> void:
-	_released = true
+## Ends a looping clip: right away, or by its last poses if it
+## [member ActionClip.finishes_when_released] or [param plays_out] is true.
+func release(plays_out: bool = false) -> void:
+	if clip == null or not clip.loops:
+		return
+	if plays_out or clip.finishes_when_released:
+		_released = true
+	else:
+		stop()
 
 
 ## Leaves the clip right away, wherever it is.
@@ -91,12 +100,24 @@ func pause(seconds: float) -> void:
 
 ## Returns true from the moment another clip may follow.
 func can_follow() -> bool:
-	return clip == null or (clip.next_from > 0.0 and time >= clip.next_from)
+	return clip == null or _stopping >= 0.0 or (clip.next_from > 0.0 and time >= clip.next_from)
 
 
 ## Returns true while the body goes back to its stance after the last pose of the clip.
 func is_leaving() -> bool:
 	return clip != null and (time >= clip.lead_out() or _stopping >= 0.0)
+
+
+## Returns true while the clip needs both feet for itself.
+func is_using_legs() -> bool:
+	return clip != null and clip.uses_legs() and not is_leaving()
+
+
+## Returns true while the character has to keep facing the side the clip was started toward.
+func is_holding_side() -> bool:
+	if clip == null or is_leaving():
+		return false
+	return clip.kind == ActionClip.Kind.ATTACK or clip.leaves_ground() or is_moving_character()
 
 
 ## Returns true while the clip, and not gravity or the player, moves the character.
@@ -168,8 +189,11 @@ func _next_time(delta: float) -> float:
 
 
 ## Moves on by [param delta] seconds. [param step] is how far the character really moved
-## meanwhile, in character pixels, facing right.
-func advance(delta: float, step: Vector2, leg_length: float) -> void:
+## meanwhile, in character pixels, facing right. [param walking] is how much of a walk or run
+## the legs are in, from 0 to 1.
+func advance(
+	delta: float, step: Vector2, leg_length: float, on_floor: bool = true, walking: float = 0.0
+) -> void:
 	if clip == null:
 		return
 	if _pause > 0.0:
@@ -178,7 +202,7 @@ func advance(delta: float, step: Vector2, leg_length: float) -> void:
 	var before: float = time
 	var was_jumping: bool = is_jumping() and _until_landing >= 0.0
 	time = _next_time(delta)
-	if was_jumping:
+	if was_jumping or not (on_floor or clip.flies):
 		# The body flies as gravity has it. The feet stay with it as they were drawn.
 		moved = _travel_at(time)
 	else:
@@ -190,6 +214,7 @@ func advance(delta: float, step: Vector2, leg_length: float) -> void:
 	if clip.loops and not _released and time >= clip.loop_to and clip.loop_to > clip.loop_from:
 		time -= clip.loop_to - clip.loop_from
 		moved -= _travel_at(clip.loop_to) - _travel_at(clip.loop_from)
+	_bring_feet_along(delta, walking)
 	if clip.strikes() and before < clip.strike_from and time >= clip.strike_from:
 		struck.emit(clip)
 	var stopping: bool = _stopping >= 0.0
@@ -200,6 +225,15 @@ func advance(delta: float, step: Vector2, leg_length: float) -> void:
 	_update_weight()
 	frame.values = _curve.sample(time)
 	_fade_leftover()
+
+
+## Forgets the way that was walked during a clip. Without this, the feet of a guard that is
+## held while walking would be drawn back to where it was first raised.
+func _bring_feet_along(delta: float, walking: float) -> void:
+	var share: float = 0.0 if clip.uses_legs() else walking
+	if clip.loops and not clip.travels():
+		share = maxf(share, 1.0 - exp(-FEET_RETURN_SPEED * delta))
+	moved = moved.lerp(_travel_at(time), share)
 
 
 func _update_weight() -> void:

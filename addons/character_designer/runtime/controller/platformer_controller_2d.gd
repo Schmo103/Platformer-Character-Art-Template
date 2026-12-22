@@ -20,6 +20,10 @@ signal landed(impact_speed: float)
 ## Steps in which the way down is looked along, and how far ahead, in seconds.
 const LANDING_STEPS: int = 12
 const LANDING_LOOKAHEAD: float = 1.2
+## The pointer has to be this far to a side of the body, in pixels, to turn it.
+const POINTER_MARGIN: float = 8.0
+## How far a gamepad stick has to move before it counts as being used.
+const STICK_IN_USE: float = 0.3
 
 ## How this body moves.
 @export var movement: PlatformerMovement = PlatformerMovement.new()
@@ -30,6 +34,10 @@ const LANDING_LOOKAHEAD: float = 1.2
 ## The character that shows this body. Clips such as rolls move the body through it. Left
 ## empty, a child is used.
 @export var character: ProceduralCharacter2D
+
+## Face the mouse pointer and walk backward away from it. While a gamepad is used, the
+## character faces the way it goes.
+@export var faces_pointer: bool = false
 
 @export_group("Input actions")
 @export var move_left_action: StringName = &"move_left"
@@ -45,6 +53,11 @@ var _jump_held: bool = false
 var _was_on_floor: bool = true
 ## True while a clip that jumps has thrown the body.
 var _is_thrown: bool = false
+## How many more clips that float can start before the body touches the ground again.
+var _air_dashes_left: int = 0
+## Where the mouse pointer is in the window, if it was the last thing used to aim.
+var _pointer: Vector2 = Vector2.ZERO
+var _has_pointer: bool = false
 
 
 func _ready() -> void:
@@ -54,6 +67,19 @@ func _ready() -> void:
 		for child: Node in get_children():
 			if child is ProceduralCharacter2D:
 				character = child as ProceduralCharacter2D
+	if character != null:
+		character.action_started.connect(_on_action_started)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_pointer = (event as InputEventMouse).position
+		_has_pointer = true
+	elif event is InputEventJoypadButton:
+		_has_pointer = false
+	elif event is InputEventJoypadMotion:
+		var stick: InputEventJoypadMotion = event as InputEventJoypadMotion
+		_has_pointer = _has_pointer and absf(stick.axis_value) < STICK_IN_USE
 
 
 func _physics_process(delta: float) -> void:
@@ -62,31 +88,47 @@ func _physics_process(delta: float) -> void:
 	var direction: float = _axis()
 	var down_held: bool = _pressed(move_down_action)
 	var jump_down: bool = _pressed(jump_action)
-	if character != null and character.is_action_using_legs():
-		direction = 0.0
-		_buffer_left = 0.0
 	var on_floor: bool = is_on_floor()
+	if faces_pointer:
+		_aim_at_pointer()
+	# A clip moves the body when it goes somewhere. In the air the others leave that to the
+	# player.
+	var is_led: bool = character != null and character.is_action_moving_body()
+	if character != null and character.is_action_using_legs():
+		direction = 0.0 if on_floor or is_led else direction
+		_buffer_left = 0.0
+	if on_floor:
+		_air_dashes_left = movement.air_dashes
 
 	_update_timers(delta, on_floor)
 	_jump_held = _jump_held and jump_down
 	var at_apex: bool = _jump_held and absf(velocity.y) < movement.apex_speed
 
 	velocity.x = movement.next_speed(
-		velocity.x, direction, _pressed(run_action), on_floor, at_apex, delta
+		velocity.x,
+		direction,
+		_pressed(run_action) and not is_backing_away(),
+		on_floor,
+		at_apex,
+		delta
 	)
 	# A clip goes as far along a slope as it does on level ground, or its feet would slide.
-	floor_constant_speed = character != null and character.is_action_moving_body()
-	if floor_constant_speed:
+	floor_constant_speed = is_led
+	var is_floating: bool = false
+	if is_led:
 		if character.get_action().flies:
 			_climb(delta)
 			return
 		if character.is_action_jumping() and not _is_thrown:
-			_take_off()
-		velocity.x = character.plan_action_velocity(delta).x
+			_take_off(on_floor)
+		is_floating = character.get_action().floats and not on_floor
+		_move_with_clip(delta, on_floor)
 	_is_thrown = _is_thrown and character.is_action_jumping()
 	# Gravity is applied in two halves around the move so the arc is exact at any frame
 	# rate and a full jump reaches exactly the jump height.
-	if not on_floor or _is_thrown:
+	if is_floating:
+		velocity.y = 0.0
+	elif not on_floor or _is_thrown:
 		_fall(delta * 0.5, down_held)
 	if _buffer_left > 0.0 and _coyote_left > 0.0:
 		jump()
@@ -95,7 +137,7 @@ func _physics_process(delta: float) -> void:
 
 	var falling_speed: float = maxf(velocity.y, 0.0)
 	move_and_slide()
-	if not is_on_floor():
+	if not is_on_floor() and not is_floating:
 		_fall(delta * 0.5, down_held)
 	if is_on_ceiling() and velocity.y < 0.0:
 		velocity.y = 0.0
@@ -106,6 +148,50 @@ func _physics_process(delta: float) -> void:
 	_was_on_floor = now_on_floor
 	if _is_thrown:
 		character.guide_action_flight(0.0 if now_on_floor else _time_to_landing())
+
+
+## Returns which way the player steers, from -1 (left) to 1 (right).
+func get_move_direction() -> float:
+	return _axis()
+
+
+## Returns whether the player steers away from the side the character is made to face.
+func is_backing_away() -> bool:
+	return character != null and _axis() * character.aim < 0.0
+
+
+## Returns whether [param clip] can start now. Some need the ground, and those that float in
+## the air can only be used [member PlatformerMovement.air_dashes] times before landing.
+func can_start(clip: ActionClip) -> bool:
+	if is_on_floor():
+		return true
+	return not clip.needs_ground() and (not clip.floats or _air_dashes_left > 0)
+
+
+func _on_action_started(clip: ActionClip) -> void:
+	if clip.floats and not is_on_floor():
+		_air_dashes_left -= 1
+
+
+func _aim_at_pointer() -> void:
+	if character == null:
+		return
+	if not _has_pointer:
+		character.aim = 0.0
+		return
+	var place: Vector2 = get_canvas_transform().affine_inverse() * _pointer
+	var side: float = place.x - global_position.x
+	if absf(side) > POINTER_MARGIN:
+		character.aim = side
+
+
+## Moves the body along the ground as the clip has it. In the air it keeps up to its running
+## speed if that is faster.
+func _move_with_clip(delta: float, on_floor: bool) -> void:
+	var planned: float = character.plan_action_velocity(delta).x
+	var own: float = clampf(velocity.x, -movement.run_speed, movement.run_speed)
+	var is_faster: bool = own * planned > 0.0 and absf(own) > absf(planned)
+	velocity.x = own if is_faster and not on_floor and not _is_thrown else planned
 
 
 ## Moves the body the way a climbing clip goes, holding on instead of falling.
@@ -120,10 +206,13 @@ func _climb(delta: float) -> void:
 
 
 ## Throws the body up just hard enough for the jump of the clip to last as long as it was
-## drawn, when it lands as high as it started.
-func _take_off() -> void:
+## drawn, when it lands as high as it started. A body that is in the air already gets no push.
+func _take_off(on_floor: bool) -> void:
 	_is_thrown = true
 	_jump_held = false
+	if not on_floor:
+		character.guide_action_flight(_time_to_landing())
+		return
 	var rise: float = _thrown_gravity(-1.0)
 	var fall: float = _thrown_gravity(1.0)
 	velocity.y = -character.get_action_flight_time() / (1.0 / rise + 1.0 / sqrt(rise * fall))
