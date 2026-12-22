@@ -82,6 +82,8 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 		for foot: StringName in [near_foot, far_foot]:
 			pose.ground_contacts[foot] = 0.0
 			pose.ground_contacts[_parent_of(context, foot)] = thickness * 0.5
+		for forearm: StringName in [near_forearm, far_forearm]:
+			pose.ground_joints[_parent_of(context, forearm)] = thickness
 
 
 func _legs_amount(clip: ActionClip, context: MotionContext) -> float:

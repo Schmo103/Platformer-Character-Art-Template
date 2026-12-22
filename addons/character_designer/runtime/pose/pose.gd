@@ -64,6 +64,9 @@ var spin_center: Vector2 = Vector2.ZERO
 ## Points of the body that may touch the ground while it rolls or lies down, as bone names
 ## and how thick the body is there, in character pixels. Empty for a body in the air.
 var ground_contacts: Dictionary[StringName, float] = {}
+## The same for bones of which only the joint counts, such as the shoulder of an arm that may
+## hang below the body.
+var ground_joints: Dictionary[StringName, float] = {}
 ## Scale of the whole body around the feet, for squash and stretch. Layers multiply into it.
 var body_scale: Vector2 = Vector2.ONE
 
@@ -79,6 +82,7 @@ func reset() -> void:
 	far_arm_in_front = false
 	spin = 0.0
 	ground_contacts.clear()
+	ground_joints.clear()
 	body_scale = Vector2.ONE
 
 
@@ -134,6 +138,8 @@ func _rest_on_ground(bones: Array[BoneDefinition]) -> void:
 			var place: Transform2D = transforms[bone.name]
 			var deepest: float = maxf(place.origin.y, (place * bone.tip).y)
 			lowest = maxf(lowest, deepest + ground_contacts[bone.name])
+		if ground_joints.has(bone.name):
+			lowest = maxf(lowest, transforms[bone.name].origin.y + ground_joints[bone.name])
 	# An upright body stands on its feet, so this comes in as the body tips over.
 	var tipped: float = smoothstep(0.0, TIPPED_OVER, absf(wrapf(spin, -PI, PI)))
 	for bone: BoneDefinition in bones:

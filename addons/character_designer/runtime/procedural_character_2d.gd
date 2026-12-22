@@ -24,6 +24,10 @@ const FAR_ARM_DEPTH: int = 24
 
 ## Depth of a weapon that is put away on the back.
 const BACK_DEPTH: int = -8
+## A covered arm comes out from under its cloth when raised further than this, and goes back
+## under it below the other. Two angles, so that it does not flicker between them.
+const LIMB_OUT_ANGLE: float = deg_to_rad(50.0)
+const LIMB_UNDER_ANGLE: float = deg_to_rad(38.0)
 
 ## The character to show.
 @export var definition: CharacterDefinition:
@@ -79,6 +83,8 @@ var _bones: Dictionary[StringName, Node2D] = {}
 ## Parts that follow several bones or move on their own, updated after each pose.
 var _posed_parts: Array[PosedPartRenderer] = []
 var _layers: PartLayers
+## Limbs covered by cloth that lets them out, and how deep that cloth is drawn.
+var _covered_limbs: Dictionary[StringName, int] = {}
 var _layer_states: Dictionary[MotionLayer, RefCounted] = {}
 var _context: MotionContext = MotionContext.new()
 var _pose: Pose = Pose.new()
@@ -128,6 +134,7 @@ func animate(delta: float) -> void:
 			layer.apply(_pose, _context, _get_layer_state(layer))
 	_pose.apply_spin(_context.bones_parent_first)
 	_stack_far_arm()
+	_let_out_limbs()
 	_apply_pose()
 	if _context.facing != previous_facing:
 		# Turn around in one frame; with physics interpolation on, the flip would
@@ -269,6 +276,17 @@ func _stack_far_arm() -> void:
 			_layers.lower(_trail.bone)
 
 
+## Draws raised arms in front of the cloth that covers them while they hang down.
+func _let_out_limbs() -> void:
+	for limb: StringName in _covered_limbs:
+		var bone: BoneDefinition = definition.rig.find_bone(limb)
+		var raised: float = absf(wrapf(bone.rest_rotation + _pose.get_rotation(limb), -PI, PI))
+		if raised > LIMB_OUT_ANGLE:
+			_layers.raise(limb, _covered_limbs[limb])
+		elif raised < LIMB_UNDER_ANGLE:
+			_layers.lower(limb)
+
+
 func _draw_trail(delta: float) -> void:
 	if _trail == null:
 		return
@@ -408,6 +426,7 @@ func _build_parts(built: CharacterDefinition) -> void:
 	)
 	var style: ArtStyle = style_override if style_override != null else built.style
 	_layers = PartLayers.new(style)
+	_covered_limbs.clear()
 	for part: BodyPart in built.parts:
 		if part == null or (only_part != null and part != only_part):
 			continue
@@ -420,6 +439,10 @@ func _build_parts(built: CharacterDefinition) -> void:
 			_layers.add(posed, part.z_index, part.flush, null, part.bone_name)
 			if posed is ClothPartRenderer and posed.get_front() != null:
 				_layers.add(posed.get_front(), (part as ClothPart).front_z_index)
+			if part is ClothPart:
+				for limb: StringName in (part as ClothPart).lets_out:
+					if _bones.has(limb):
+						_covered_limbs[limb] = part.z_index
 			_posed_parts.append(posed)
 			continue
 		var renderer: Node2D = _create_renderer(part, built.palette, style)

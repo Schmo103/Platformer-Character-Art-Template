@@ -176,6 +176,13 @@ const RESHAPE_GRID: Vector2i = Vector2i(5, 8)
 		stays_behind = value
 		emit_changed()
 
+## Limbs that come out in front of this cloth while they are raised, like
+## [code]upper_arm_front[/code] from under a mantle.
+@export var lets_out: Array[StringName] = []:
+	set(value):
+		lets_out = value
+		emit_changed()
+
 ## Keeps the cloth above the ground under the feet while standing.
 @export var collide_with_ground: bool = true:
 	set(value):

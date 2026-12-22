@@ -168,3 +168,24 @@ func test_a_curve_passes_through_its_keys_without_overshooting() -> void:
 		var value: float = curve.sample_channel(ActionFrame.TORSO, step * 0.01)
 		assert_between(value, previous - 0.001, 80.001)
 		previous = value
+
+
+func test_a_raised_arm_comes_out_from_under_a_mantle() -> void:
+	var character: ProceduralCharacter2D = _create(WANDERER)
+	assert_false(_sleeve_is_over_mantle(character), "covered while the arm hangs down")
+	character.play_action_by_id(&"sword_cut")
+	_advance(character, 14)
+	assert_true(_sleeve_is_over_mantle(character), "in front while the arm is up")
+	_advance(character, 60)
+	assert_false(_sleeve_is_over_mantle(character), "covered again")
+
+
+func _sleeve_is_over_mantle(character: ProceduralCharacter2D) -> bool:
+	var parts: Array[BodyPart] = character.definition.parts
+	var order: Dictionary[String, int] = {}
+	for layer: PartLayers.Layer in character._layers._layers:
+		for part: BodyPart in parts:
+			if part.resource_name in ["Mantle", "Sleeve front"]:
+				if layer.z_index == part.z_index and layer.bone_name == part.bone_name:
+					order[part.resource_name] = layer.item.get_index()
+	return order["Sleeve front"] > order["Mantle"]
