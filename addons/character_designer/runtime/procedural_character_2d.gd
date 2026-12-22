@@ -95,6 +95,8 @@ var _posed_parts: Array[PosedPartRenderer] = []
 var _layers: PartLayers
 ## Limbs covered by cloth that lets them out, and how deep that cloth is drawn.
 var _covered_limbs: Dictionary[StringName, int] = {}
+## Every layer that moves the character, see [method CharacterDefinition.get_layers].
+var _own_and_shared_layers: Array[MotionLayer] = []
 var _layer_states: Dictionary[MotionLayer, RefCounted] = {}
 var _context: MotionContext = MotionContext.new()
 var _pose: Pose = Pose.new()
@@ -105,6 +107,8 @@ var _trail: SwingTrail
 var _action_layer: ActionLayer
 ## Keeps the body out of the ground, or null for a character without an [ActionLayer].
 var _ground: BodyGround
+## Does the same for tails and wings.
+var _appendages: AppendageGround
 
 
 func _init() -> void:
@@ -144,12 +148,13 @@ func animate(delta: float) -> void:
 	_context.action.advance(delta, _context.rig_velocity * delta, _context.leg_length)
 
 	_pose.reset()
-	for layer: MotionLayer in definition.motion_set.layers:
+	for layer: MotionLayer in _own_and_shared_layers:
 		if layer != null and layer.enabled:
 			layer.apply(_pose, _context, _get_layer_state(layer))
 	_pose.apply_turns(_context.bones_parent_first)
 	if _ground != null:
 		_ground.apply(_pose, _context)
+		_appendages.apply(_pose, _context)
 	_stack_arms()
 	_apply_pose()
 	for part: PosedPartRenderer in _posed_parts:
@@ -254,7 +259,7 @@ func plan_action_velocity(delta: float) -> Vector2:
 ## chains start fresh there instead of being dragged along.
 func settle_chains() -> void:
 	for layer: MotionLayer in _layer_states.keys():
-		if layer is ChainPhysicsLayer:
+		if layer is ChainPhysicsLayer or layer is HoverLayer:
 			_layer_states.erase(layer)
 
 
@@ -464,6 +469,7 @@ func _rebuild() -> void:
 	_rig_root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_rig_root, false, Node.INTERNAL_MODE_BACK)
 	_context.rig = definition.rig
+	_own_and_shared_layers = definition.get_layers()
 	_context.bones_parent_first = definition.rig.bones_parent_first()
 	_context.leg_length = _measure_leg()
 	_find_ground_layers()
@@ -490,6 +496,7 @@ func _clear() -> void:
 	_trail = null
 	_action_layer = null
 	_ground = null
+	_appendages = null
 	_context.ground = null
 	_context.action.stop()
 
@@ -529,6 +536,8 @@ func _find_ground_layers() -> void:
 		_ground = BodyGround.new()
 		_ground.setup(definition, _action_layer, legs.ground_mask)
 		_context.ground = _ground.profile
+		_appendages = AppendageGround.new()
+		_appendages.setup(definition)
 
 
 func _build_trail() -> void:

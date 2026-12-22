@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
-## Changes a character's proportions: head size, torso, arm and leg length and how
-## thick the body is.
+## Changes a character's proportions: head size, torso, arm and leg length, how thick the body
+## is, how wide the shoulders and hips are and how big the hands and feet.
 ##
 ## Works from a snapshot taken before the change, so sliders can be moved back and forth
 ## without the shapes drifting. Bones are found by name: a bone belongs to a group when
@@ -18,6 +18,20 @@ const ARMS: StringName = &"arms"
 const LEGS: StringName = &"legs"
 ## Makes every part except the head thicker or thinner, across its bone.
 const BUILD: StringName = &"build"
+## Moves the arms apart and widens the upper torso with them.
+const SHOULDERS: StringName = &"shoulders"
+## Moves the legs apart and widens the hips and the lower torso with them.
+const HIPS: StringName = &"hips"
+## Grows or shrinks the hands.
+const HANDS: StringName = &"hands"
+## Makes the feet longer or shorter.
+const FEET: StringName = &"feet"
+
+## Where the hand starts on a forearm, and the ankle on a shin, as a share of its length.
+const HAND_START: float = 0.8
+const ANKLE_START: float = 0.75
+## How soon after that a foot has its full new length, as a share of the shin.
+const ANKLE_LENGTH: float = 0.3
 
 ## Words that put a bone in a group.
 const GROUP_WORDS: Dictionary[StringName, PackedStringArray] = {
@@ -25,6 +39,10 @@ const GROUP_WORDS: Dictionary[StringName, PackedStringArray] = {
 	TORSO: ["spine", "torso", "chest", "neck", "body"],
 	ARMS: ["arm", "hand"],
 	LEGS: ["thigh", "shin", "calf", "leg"],
+	SHOULDERS: ["upper_arm"],
+	HIPS: ["thigh"],
+	HANDS: ["forearm"],
+	FEET: ["foot"],
 }
 
 
@@ -50,6 +68,12 @@ static func capture(definition: CharacterDefinition) -> Dictionary[Resource, Dic
 			for detail: PartDetail in (part as ShapePart).details:
 				if detail != null:
 					snapshot[detail] = {&"points": detail.points}
+		elif part is ClothPart:
+			snapshot[part] = {
+				&"offset": part.offset,
+				&"pin_start": (part as ClothPart).pin_start,
+				&"pin_end": (part as ClothPart).pin_end,
+			}
 		elif part != null:
 			snapshot[part] = {&"offset": part.offset}
 	return snapshot
@@ -75,7 +99,12 @@ static func apply(
 	for bone: BoneDefinition in rig.bones_parent_first():
 		var saved: Dictionary = snapshot[bone]
 		var parent_map: Transform2D = bone_maps.get(bone.parent_name, Transform2D.IDENTITY)
-		bone.rest_position = parent_map * saved[&"rest_position"]
+		var pivot: Vector2 = saved[&"rest_position"]
+		if _in_group(bone.name, SHOULDERS):
+			pivot.x *= factors.get(SHOULDERS, 1.0)
+		elif _in_group(bone.name, HIPS):
+			pivot.x *= factors.get(HIPS, 1.0)
+		bone.rest_position = parent_map * pivot
 		bone.tip = bone_maps[bone.name] * saved[&"tip"]
 	_keep_feet_on_ground(rig, before_low)
 	for part: BodyPart in definition.parts:
@@ -85,7 +114,8 @@ static func apply(
 		var part_map: Transform2D = bone_maps[part.bone_name]
 		if not in_head.has(bone.name):
 			part_map = part_map * _across(snapshot[bone][&"tip"], factors.get(BUILD, 1.0))
-		_apply_to_part(part, snapshot, part_map)
+		var widen: Callable = _find_widening(rig, bone, snapshot, factors)
+		_apply_to_part(part, snapshot, part_map, widen)
 
 
 ## Returns the change that turns each bone's space from its saved shape into its new one.
@@ -103,18 +133,93 @@ static func _bone_map(
 	return Transform2D.IDENTITY
 
 
+## Changes [param part] by [param part_map], after moving its points with [param widen] if that
+## is valid. See [method _find_widening].
 static func _apply_to_part(
-	part: BodyPart, snapshot: Dictionary[Resource, Dictionary], part_map: Transform2D
+	part: BodyPart,
+	snapshot: Dictionary[Resource, Dictionary],
+	part_map: Transform2D,
+	widen: Callable
 ) -> void:
-	part.offset = part_map * snapshot[part][&"offset"]
+	var saved: Dictionary = snapshot[part]
+	part.offset = part_map * saved[&"offset"]
+	# Points live in the part's own space, turned by the part's rotation.
+	var from_part: Transform2D = Transform2D(part.rotation, saved[&"offset"])
+	var to_part: Transform2D = Transform2D(part.rotation, part.offset).affine_inverse() * part_map
 	if part is ShapePart:
-		# Points live in the part's own space, turned by the part's rotation.
-		var turn: Transform2D = Transform2D(part.rotation, Vector2.ZERO)
-		var points_map: Transform2D = turn.affine_inverse() * part_map * turn
-		part.points = points_map * snapshot[part][&"points"]
+		var on_bone: PackedVector2Array = from_part * (saved[&"points"] as PackedVector2Array)
+		if widen.is_valid():
+			widen = widen.bind(_center_of(on_bone))
+		part.points = to_part * _moved(on_bone, widen)
 		for detail: PartDetail in part.details:
 			if detail != null:
-				detail.points = points_map * snapshot[detail][&"points"]
+				var marks: PackedVector2Array = snapshot[detail][&"points"]
+				detail.points = to_part * _moved(from_part * marks, widen)
+	elif part is ClothPart:
+		if widen.is_valid():
+			widen = widen.bind(from_part * saved[&"pin_start"])
+		var pins: PackedVector2Array = [saved[&"pin_start"], saved[&"pin_end"]]
+		pins = to_part * _moved(from_part * pins, widen)
+		part.pin_start = pins[0]
+		part.pin_end = pins[1]
+
+
+static func _moved(points: PackedVector2Array, widen: Callable) -> PackedVector2Array:
+	if not widen.is_valid():
+		return points
+	var moved: PackedVector2Array = []
+	for point: Vector2 in points:
+		moved.append(widen.call(point))
+	return moved
+
+
+## Returns how the points of parts on [param bone] move for wider shoulders and hips and bigger
+## hands and feet, as a function of a point in the bone's space and the middle of its part.
+## Returns an empty [Callable] when none of those change the bone's parts.
+static func _find_widening(
+	rig: RigDefinition,
+	bone: BoneDefinition,
+	snapshot: Dictionary[Resource, Dictionary],
+	factors: Dictionary[StringName, float]
+) -> Callable:
+	var tip: Vector2 = snapshot[bone][&"tip"]
+	var shoulders: float = factors.get(SHOULDERS, 1.0)
+	var hips: float = factors.get(HIPS, 1.0)
+	var hands: float = factors.get(HANDS, 1.0)
+	var feet: float = factors.get(FEET, 1.0)
+	for child: BoneDefinition in rig.bones:
+		if child == null or child.parent_name != bone.name:
+			continue
+		if _in_group(child.name, SHOULDERS) and (shoulders != 1.0 or hips != 1.0):
+			var height: float = minf(snapshot[child][&"rest_position"].y, -1.0)
+			return func(point: Vector2, _middle: Vector2) -> Vector2:
+				var up: float = smoothstep(0.0, 1.0, point.y / height)
+				return Vector2(point.x * lerpf(hips, shoulders, up), point.y)
+		if _in_group(child.name, HIPS) and hips != 1.0:
+			return func(point: Vector2, _middle: Vector2) -> Vector2:
+				return Vector2(point.x * hips, point.y)
+		if _in_group(child.name, FEET) and feet != 1.0:
+			var shin: float = maxf(snapshot[child][&"rest_position"].length(), 1.0)
+			return func(point: Vector2, _middle: Vector2) -> Vector2:
+				var down: float = (point.y / shin - ANKLE_START) / ANKLE_LENGTH
+				return Vector2(point.x * lerpf(1.0, feet, clampf(down, 0.0, 1.0)), point.y)
+	if _in_group(bone.name, FEET) and feet != 1.0:
+		return func(point: Vector2, _middle: Vector2) -> Vector2:
+			return Vector2(point.x * feet, point.y)
+	if _in_group(bone.name, HANDS) and hands != 1.0:
+		return func(point: Vector2, middle: Vector2) -> Vector2:
+			var on_hand: bool = middle.dot(tip) > tip.length_squared() * HAND_START
+			return tip + (point - tip) * hands if on_hand else point
+	return Callable()
+
+
+static func _center_of(points: PackedVector2Array) -> Vector2:
+	if points.is_empty():
+		return Vector2.ZERO
+	var bounds: Rect2 = Rect2(points[0], Vector2.ZERO)
+	for point: Vector2 in points:
+		bounds = bounds.expand(point)
+	return bounds.get_center()
 
 
 ## Scales by [param factor] along the bone's direction and leaves the other direction alone.

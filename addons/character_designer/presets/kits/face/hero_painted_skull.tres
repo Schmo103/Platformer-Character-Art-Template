@@ -1,0 +1,170 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_2vawh"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_f04g8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_utr1h"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="4_0tr51"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="5_b3i8o"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="6_wiakl"]
+
+[sub_resource type="Resource" id="Resource_5xn83"]
+resource_name = "Shade"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(-2.3799999, -11.759999, -2.06, -12.12, -1.49, -12.38, -1.12, -12.32, -1.0799999, -11.38, -1.28, -10.21, -1.4, -9.24, -1.3, -8.349999, -1.09, -7.2999997, -0.84, -6.44, -0.51, -5.99, -0.04, -5.49, 0.28, -5.04, 0.42999998, -4.3399997, 0.48, -3.5, 0.28, -3.22, -0.64, -4.0699997, -1.54, -5.31, -2.1, -6.44, -2.3899999, -8.08, -2.49, -10.09)
+smoothing = 0
+color_slot = &"bone_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_tm346"]
+resource_name = "Shadow"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(-1.4, -9.38, -0.88, -9.58, -0.25, -9.82, 0.28, -9.94, 0.87, -9.86, 1.5699999, -9.65, 2.1, -9.38, 2.36, -8.86, 2.52, -8.26, 2.3799999, -7.8399997, 2.2, -7.3399997, 1.9599999, -7, 1.4599999, -6.81, 0.82, -6.71, 0.28, -6.72, -0.17999999, -6.92, -0.69, -7.27, -1.12, -7.56)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_lhq81"]
+resource_name = "Shadow"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(2.9399998, -8.96, 3.28, -9.21, 3.6899998, -9.5, 4.06, -9.66, 4.45, -9.5, 4.83, -9.24, 4.7999997, -8.7, 4.75, -8.059999, 4.62, -7.56, 4.18, -7.2599998, 3.6399999, -7.14, 3.34, -7.3799996, 3.08, -7.7)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_w4bjo"]
+resource_name = "Shadow"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(2.6599998, -6.8599997, 3.36, -5.74, 2.52, -5.3199997)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_2dwb7"]
+resource_name = "Shadow"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(3.57, -6.8599997, 3.9199998, -5.74, 3.5, -5.6)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_xwv11"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(0.28, -3.9199998, 0.69, -3.99, 1.1899999, -4.0699997, 1.6899999, -4.15, 2.1, -4.2, 2.54, -4.24, 3.08, -4.2799997, 3.62, -4.31, 4.06, -4.3399997)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.54
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_trqu4"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(0.84, -4.9, 0.84, -4.56, 0.84, -4.13, 0.84, -3.6999998, 0.84, -3.36)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.44999999999999996
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_p5yo3"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(1.54, -4.9, 1.54, -4.56, 1.54, -4.13, 1.54, -3.6999998, 1.54, -3.36)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.44999999999999996
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_jvjwp"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(2.24, -4.9, 2.24, -4.56, 2.24, -4.13, 2.24, -3.6999998, 2.24, -3.36)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.44999999999999996
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_04cn2"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(2.9399998, -4.9, 2.9399998, -4.56, 2.9399998, -4.13, 2.9399998, -3.6999998, 2.9399998, -3.36)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.44999999999999996
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_8u4q8"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(3.6399999, -4.9, 3.6399999, -4.56, 3.6399999, -4.13, 3.6399999, -3.6999998, 3.6399999, -3.36)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.44999999999999996
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_02gb7"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(0.7, -12.88, 0.94, -12.4, 1.12, -11.9, 1.01, -11.48, 0.84, -11.059999)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.36
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_1bcqc"]
+resource_name = "Line"
+script = ExtResource("4_0tr51")
+points = PackedVector2Array(3.5, -12.04, 3.36, -11.62, 3.22, -11.2)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.36
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_lpl6w"]
+resource_name = "Bone paint"
+script = ExtResource("5_b3i8o")
+points = PackedVector2Array(-2.3799999, -11.759999, -1.89, -12.41, -1.14, -13.04, -0.42, -13.44, 0.53, -13.59, 1.6999999, -13.58, 2.6599998, -13.44, 3.21, -13.15, 3.79, -12.66, 4.2, -12.179999, 4.43, -11.59, 4.61, -10.849999, 4.7599998, -10.219999, 4.41, -8.82, 4.5899997, -8.429999, 4.7999997, -7.96, 4.9, -7.56, 4.8199997, -7.16, 4.64, -6.69, 4.48, -6.2999997, 3.9199998, -5.6, 4.04, -5.0299997, 4.17, -4.35, 4.2, -3.78, 4.04, -3.37, 3.75, -2.8999999, 3.5, -2.52, 1.4, -2.24, 1.03, -2.53, 0.59, -2.8799999, 0.28, -3.22, 0.099999994, -3.6799998, -0.03, -4.27, -0.14, -4.7599998, -1.68, -5.74, -2.08, -6.3799996, -2.54, -7.16, -2.8, -7.8399997, -2.82, -9.08, -2.6799998, -10.57)
+smoothing = 0
+color_slot = &"bone"
+shade_slot = &"bone_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"bone_shade"
+shadow_size = 1.2
+light_slot = &"bone_light"
+light_size = 0.4
+details = Array[ExtResource("4_0tr51")]([SubResource("Resource_5xn83"), SubResource("Resource_tm346"), SubResource("Resource_lhq81"), SubResource("Resource_w4bjo"), SubResource("Resource_2dwb7"), SubResource("Resource_xwv11"), SubResource("Resource_trqu4"), SubResource("Resource_p5yo3"), SubResource("Resource_jvjwp"), SubResource("Resource_04cn2"), SubResource("Resource_8u4q8"), SubResource("Resource_02gb7"), SubResource("Resource_1bcqc")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 18
+group = &"face"
+flush = true
+
+[resource]
+script = ExtResource("6_wiakl")
+display_name = "Painted Skull"
+group = &"face"
+body = &"hero"
+families = Array[StringName]([&"undead"])
+parts = Array[ExtResource("3_utr1h")]([SubResource("Resource_lpl6w")])
+colors = Dictionary[StringName, Color]({
+&"bone": Color(0.7607843, 0.7058824, 0.5882353, 1),
+&"bone_light": Color(0.89411765, 0.85490197, 0.7490196, 1),
+&"bone_shade": Color(0.49019608, 0.4392157, 0.36078432, 1),
+&"deep": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

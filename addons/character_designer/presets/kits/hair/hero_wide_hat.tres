@@ -266,6 +266,7 @@ script = ExtResource("4_1o0ko")
 display_name = "Wide-Brim Hat"
 group = &"hair"
 body = &"hero"
+clashes = Array[StringName]([&"horns"])
 parts = Array[ExtResource("1_knk2v")]([SubResource("Resource_5f0im"), SubResource("Resource_cd8ec"), SubResource("Resource_gvm6x"), SubResource("Resource_d8bnl"), SubResource("Resource_eg1mg")])
 colors = Dictionary[StringName, Color]({
 &"cloth_light": Color(0.7411765, 0.7176471, 0.6509804, 1),

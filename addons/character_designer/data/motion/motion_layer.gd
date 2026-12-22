@@ -19,6 +19,12 @@ extends Resource
 		weight = value
 		emit_changed()
 
+## The [member PartKit.group] of the kit that brought the layer. It leaves with that kit.
+@export var group: StringName = &"":
+	set(value):
+		group = value
+		emit_changed()
+
 
 ## Returns a fresh object holding this layer's per-character memory, or null if it needs none.
 ## Layers are shared between characters, so anything that changes over time lives here.

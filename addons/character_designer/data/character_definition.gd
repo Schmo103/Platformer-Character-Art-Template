@@ -51,6 +51,14 @@ signal actions_changed
 		motion_set = value
 		emit_changed()
 
+## Motion of this character alone, such as the swing of its tail. It runs after the layers of
+## the [member motion_set]. Kits with moving parts put their layers here.
+@export var own_layers: Array[MotionLayer] = []:
+	set(value):
+		ChangeRelay.relink(self, own_layers, value)
+		own_layers = value
+		emit_changed()
+
 ## How the character holds and uses its weapon. Empty for bare hands.
 @export var weapon: WeaponStyle:
 	set(value):
@@ -81,6 +89,15 @@ signal actions_changed
 	set(value):
 		references = value
 		references_changed.emit()
+
+
+## Returns the layers of the motion set followed by the character's own.
+func get_layers() -> Array[MotionLayer]:
+	var all: Array[MotionLayer] = []
+	if motion_set != null:
+		all.append_array(motion_set.layers)
+	all.append_array(own_layers)
+	return all
 
 
 ## Returns every clip the character knows: those of its weapon, or of bare hands, and then

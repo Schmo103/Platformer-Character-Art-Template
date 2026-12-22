@@ -442,6 +442,8 @@ script = ExtResource("4_nalbg")
 display_name = "Orc"
 group = &"head"
 body = &"hero"
+families = Array[StringName]([&"horned"])
+clashes = Array[StringName]([&"face"])
 parts = Array[ExtResource("1_3l1fk")]([SubResource("Resource_m2tea"), SubResource("Resource_i2bkp"), SubResource("Resource_bfdrf"), SubResource("Resource_fglqg"), SubResource("Resource_koqn4"), SubResource("Resource_cnacf"), SubResource("Resource_jrfoy"), SubResource("Resource_kspi0"), SubResource("Resource_bidwa"), SubResource("Resource_60p1u"), SubResource("Resource_dr5cu")])
 colors = Dictionary[StringName, Color]({
 &"bone": Color(0.7607843, 0.7058824, 0.5882353, 1),

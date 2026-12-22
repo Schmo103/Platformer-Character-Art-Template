@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_gjbsx"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_8n323"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_esjbn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_8qkac"]
+
+[resource]
+script = ExtResource("4_8qkac")
+display_name = "No Horns"
+group = &"horns"
+body = &"hero"

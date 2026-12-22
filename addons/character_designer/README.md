@@ -25,7 +25,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `TurnView` | Draws a turn as a body rotating in depth. `MotionSet.turn_time` sets how long it takes. |
 | `MotionLayer` | One animation behavior (see below). |
 | `KeyPose` | A hand-made pose (bone angles in degrees, foot offsets) that layers blend toward. |
-| `PartKit` | A swappable set of parts, like a hairstyle or a head. Parts with the same `group` are swapped together. |
+| `PartKit` | A swappable set of parts, like a hairstyle or a head. Parts with the same `group` are swapped together. Kits like tails and wings also bring their own `bones` and the `layers` that move them. |
 | `ReferenceImage` | A picture shown in the designer to trace or compare against. Games ignore it. |
 
 ## Find your way around the Character tab
@@ -37,7 +37,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | Top: **View** | Zoom, show a part alone, bones |
 | Left | The list of bones and parts, and the colors |
 | Under the preview | **Playback**, and a line that explains the tool in use |
-| Right: **Build** | Proportions and part kits |
+| Right: **Build** | Surprise me, part kits and proportions |
 | Right: **Shape** | Reshape and draw parts, and the selected part's color and layer |
 | Right: **Paint**, **Ink** | Brushes, eraser and patterns; ink marks |
 | Right: **Style** | The art style |
@@ -64,7 +64,7 @@ A new character starts from the **Hero** preset: realistic proportions, drawn in
 
 1. **Reference tab:** press **Add picture...** or drop images from the FileSystem dock onto the preview. Pictures from outside the project are copied to `res://characters/references/`. The first picture goes behind the character; more go beside it. Change **Place**, **Opacity** and **Size** per picture, and Alt+drag a picture to move it.
 2. **Colors:** press **Pick color** and click a picture, or press **Find colors** to list a picture's main colors and click one. Then choose the palette slot it goes into. A slot's `_shade` and `_light` partners (like `skin_shade`) follow along.
-3. **Build tab:** put on part kits (heads, hair, torsos, scarf), then drag the proportion sliders: head size, torso, arm and leg length, thickness. The feet stay on the ground. Sliders work by bone name (`head`, `spine`, `arm`, `thigh`, `shin`...), so they also work on your own rigs. Any other edit sets them back to 100% from the new shape. Put kits on before changing proportions, since kits come in at their normal size.
+3. **Build tab:** put on part kits (heads, hair, torsos, scarf), then drag the proportion sliders: head size, torso, arm and leg length, thickness, shoulder and hip width, hands and feet. The feet stay on the ground. Sliders work by bone name (`head`, `spine`, `arm`, `thigh`, `shin`...), so they also work on your own rigs. Any other edit sets them back to 100% from the new shape. Put kits on before changing proportions, since kits come in at their normal size.
 4. **Fine-tune:** open the **Shape tab** and drag shape points over the picture.
 
 ## Clothing, capes and cloaks
@@ -75,6 +75,13 @@ A new character starts from the **Hero** preset: realistic proportions, drawn in
 - **Wrapping around the body:** set `front_share` above 0 and run the pinned edge from the front of the body (`pin_start`) to the back. That share of the cloth is drawn over the body at `front_z_index`, the rest behind, so a cloak goes over the shoulders and hangs down the chest. The Cloak kit does this.
 - **Fitted garments:** `fitted_rows` keeps the top rows of a cloth glued to its bone, so a long coat can be fitted down to the waist and swing only below. For heavy cloth lower `inertia` and `max_bend` and raise `drag`. See `characters/wanderer.tres` (hooded mantle, long coat, sash, held sword). `waist_width` takes a garment in at the waist, and `hem_cut` gives it a worn or shaped bottom edge.
 - Kits to start from: **Back** (cape, cloak), **Waist** (skirt, long coat), **Arms** (long sleeves) and **Legs** (trousers, shorts).
+
+### Making someone unusual
+
+- **Surprise me** (Build tab) makes up a whole character from the part kits, with new colors and a new build. Undo brings the old one back. Turn on **Keep the head when surprised** (or any other group) to try things around a part you like. While something is kept, the build stays as it is.
+- Besides clothes and armor there are kits for **heads** that aren't human (wolf, drake, crow, goat, pumpkin, lantern, clockwork), **horns** and crowns, the **face** (masks, war paint, scars, eyepatch, blindfold), **arms** and **legs** of beasts, drakes, stone and clockwork, **wings**, **tails** and a **companion**.
+- Wings fold on the ground and beat while the character rises (`WingLayer`). Tails sway and swing (`SwayLayer`, `ChainPhysicsLayer`) and lie down on the ground with their owner. Companions float along (`HoverLayer`). These layers are in the character's `own_layers`, so other characters with the same motion set don't get them.
+- In your own kits, set `families` (such as `beast`) so that Surprise me combines them, and `clashes` to the groups that don't go with them, such as `horns` for a helmet.
 
 Make your own kits with **Save as kit**: it saves the character's parts in the chosen group to `res://characters/kits/<group>/`, and they show up next to the built-in kits.
 

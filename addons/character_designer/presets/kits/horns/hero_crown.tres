@@ -1,0 +1,189 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_lrgng"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_daufp"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_c1j70"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="4_b0j84"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="5_xk2s1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="6_qxkrm"]
+
+[sub_resource type="Resource" id="Resource_03kxn"]
+resource_name = "Crown back"
+script = ExtResource("5_xk2s1")
+points = PackedVector2Array(-3.08, -14.139999, -2.6599998, -15.54, -1.4, -14.42, 0.28, -16.1, 1.54, -14.559999, 3.36, -15.82, 4.06, -13.719999)
+smoothing = 0
+color_slot = &"gold_shade"
+shade_slot = &"gold_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"gold_shade"
+shadow_size = 1.2
+light_slot = &"gold_light"
+light_size = 0.4
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 17
+group = &"horns"
+
+[sub_resource type="Resource" id="Resource_l1oo7"]
+resource_name = "Line"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(-4.06, -10.78, -3.3999999, -10.639999, -2.59, -10.46, -1.78, -10.3, -1.12, -10.219999, -0.39999998, -10.23, 0.48999998, -10.29, 1.38, -10.389999, 2.1, -10.5, 2.76, -10.66, 3.58, -10.889999, 4.38, -11.139999, 5.04, -11.34)
+smoothing = 0
+color_slot = &"deep"
+line_width = 1.2
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_n4dev"]
+resource_name = "Shade"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(-4.48, -14.839999, -4.02, -14.73, -3.35, -13.86, -2.9399998, -13.0199995, -3.07, -12.16, -3.3999999, -11.13, -3.36, -10.36, -2.37, -10.17, -1.05, -10.2699995, -0.7, -10.219999, -1.8199999, -9.83, -3.22, -9.639999, -4.2, -9.94, -4.7, -11.37, -4.77, -13.29)
+smoothing = 0
+color_slot = &"gold_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_1u1kv"]
+resource_name = "Light"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(1.12, -17.22, 2.1, -13.299999, 3.78, -15.96, 4.2, -13.299999, 5.3199997, -14.559999, 4.9, -12.04, 1.4, -11.48)
+smoothing = 0
+color_slot = &"gold_light"
+opacity = 0.45
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_2pa51"]
+resource_name = "Line"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(-4.06, -11.759999, -3.31, -11.61, -2.3799999, -11.41, -1.4599999, -11.25, -0.7, -11.2, 0.59, -11.37, 2.18, -11.69, 3.76, -12.04, 5.04, -12.32)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.6
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_q0t4e"]
+resource_name = "Line"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(-4.06, -12.04, -3.31, -11.91, -2.3799999, -11.73, -1.4499999, -11.59, -0.7, -11.55, 0.59, -11.71, 2.18, -12.009999, 3.76, -12.34, 5.04, -12.599999)
+smoothing = 0
+color_slot = &"gold_light"
+line_width = 0.36
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_kyk00"]
+resource_name = "Shadow"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(-1.54, -12.179999, -1.64, -11.91, -1.8199999, -11.69, -2.1, -11.639999, -2.3799999, -11.69, -2.56, -11.91, -2.6599998, -12.179999, -2.56, -12.45, -2.3799999, -12.67, -2.1, -12.719999, -1.8199999, -12.67, -1.64, -12.45)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_6o1sn"]
+resource_name = "Mark"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(-1.86, -12.25, -1.93, -12.08, -2.07, -11.95, -2.26, -11.969999, -2.4199998, -12.059999, -2.46, -12.25, -2.4199998, -12.44, -2.26, -12.53, -2.07, -12.55, -1.93, -12.42)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_okr64"]
+resource_name = "Shadow"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(4.2, -12.599999, 4.1, -12.33, 3.9199998, -12.11, 3.6399999, -12.059999, 3.36, -12.11, 3.1799998, -12.33, 3.08, -12.599999, 3.1799998, -12.87, 3.36, -13.09, 3.6399999, -13.139999, 3.9199998, -13.09, 4.1, -12.87)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_brouc"]
+resource_name = "Mark"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(3.8899999, -12.67, 3.81, -12.5, 3.6699998, -12.37, 3.48, -12.389999, 3.32, -12.48, 3.28, -12.67, 3.32, -12.86, 3.48, -12.95, 3.6699998, -12.969999, 3.81, -12.84)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_5xhv6"]
+resource_name = "Shadow"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(0, -12.179999, 0.84, -13.299999, 1.68, -12.25, 0.84, -11.2)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_d3whb"]
+resource_name = "Mark"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(0.28, -12.179999, 0.84, -13.0199995, 1.4, -12.25, 0.84, -11.48)
+smoothing = 0
+color_slot = &"mantle"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_pkqn0"]
+resource_name = "Mark"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(0.56, -12.32, 0.84, -12.809999, 0.97999996, -12.25)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_1eige"]
+resource_name = "Line"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(-2.6599998, -14.839999, -2.6, -14.53, -2.52, -14.139999, -2.44, -13.75, -2.3799999, -13.44)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.42
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_bo0lt"]
+resource_name = "Line"
+script = ExtResource("4_b0j84")
+points = PackedVector2Array(1.4, -16.24, 1.37, -15.86, 1.3299999, -15.4, 1.29, -14.94, 1.26, -14.559999)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.42
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_n5tos"]
+resource_name = "Crown"
+script = ExtResource("5_xk2s1")
+points = PackedVector2Array(-4.06, -10.92, -4.62, -14.98, -2.9399998, -13.16, -1.9599999, -16.66, -0.56, -13.44, 1.12, -17.64, 2.1, -13.58, 3.9199998, -16.52, 4.2, -13.719999, 5.6, -15.259999, 5.04, -11.48, 4.12, -11.2, 3.03, -10.87, 2.1, -10.639999, 1.1, -10.5199995, -0.11, -10.429999, -1.12, -10.36)
+smoothing = 0
+color_slot = &"gold"
+shade_slot = &"gold_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"gold_shade"
+shadow_size = 1.2
+light_slot = &"gold_light"
+light_size = 0.4
+details = Array[ExtResource("4_b0j84")]([SubResource("Resource_l1oo7"), SubResource("Resource_n4dev"), SubResource("Resource_1u1kv"), SubResource("Resource_2pa51"), SubResource("Resource_q0t4e"), SubResource("Resource_kyk00"), SubResource("Resource_6o1sn"), SubResource("Resource_okr64"), SubResource("Resource_brouc"), SubResource("Resource_5xhv6"), SubResource("Resource_d3whb"), SubResource("Resource_pkqn0"), SubResource("Resource_1eige"), SubResource("Resource_bo0lt")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 24
+group = &"horns"
+flush = true
+
+[resource]
+script = ExtResource("6_qxkrm")
+display_name = "Iron Crown"
+group = &"horns"
+body = &"hero"
+families = Array[StringName]([&"undead"])
+parts = Array[ExtResource("3_c1j70")]([SubResource("Resource_03kxn"), SubResource("Resource_n5tos")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"gold": Color(0.65882355, 0.5019608, 0.24313726, 1),
+&"gold_light": Color(0.8392157, 0.6901961, 0.39215687, 1),
+&"gold_shade": Color(0.41568628, 0.2901961, 0.14901961, 1),
+&"mantle": Color(0.47843137, 0.18431373, 0.16470589, 1),
+&"mantle_light": Color(0.6392157, 0.28235295, 0.22745098, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

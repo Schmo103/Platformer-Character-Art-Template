@@ -1,7 +1,8 @@
 @tool
 extends VBoxContainer
-## Quick ways to reshape a character: proportion sliders, and part kits that swap a
-## whole head, hairstyle or torso in one click. Every change can be undone.
+## Quick ways to reshape a character: "Surprise me", which makes up a new one, proportion
+## sliders, and part kits that swap a whole head, hairstyle or tail in one click. Every change
+## can be undone.
 ##
 ## The sliders work from the character as it was when they were last at 100%. Any other
 ## edit makes that the new starting point and sets the sliders back to 100%.
@@ -10,10 +11,10 @@ const ProportionTool: GDScript = preload(
 	"res://addons/character_designer/editor/tools/proportion_tool.gd"
 )
 const KitPicture: GDScript = preload("res://addons/character_designer/editor/panels/kit_picture.gd")
-## Folders searched for [PartKit]s, including their subfolders.
-const KIT_FOLDERS: PackedStringArray = [
-	"res://addons/character_designer/presets/kits", "res://characters/kits"
-]
+const KitLibrary: GDScript = preload("res://addons/character_designer/editor/tools/kit_library.gd")
+const CharacterMixer: GDScript = preload(
+	"res://addons/character_designer/editor/tools/character_mixer.gd"
+)
 ## Where kits made with "Save as kit" go, in a subfolder per group.
 const SAVE_FOLDER: String = "res://characters/kits"
 const SLIDERS: Dictionary[StringName, String] = {
@@ -22,6 +23,10 @@ const SLIDERS: Dictionary[StringName, String] = {
 	ProportionTool.ARMS: "Arm length",
 	ProportionTool.LEGS: "Leg length",
 	ProportionTool.BUILD: "Thickness",
+	ProportionTool.SHOULDERS: "Shoulder width",
+	ProportionTool.HIPS: "Hip width",
+	ProportionTool.HANDS: "Hand size",
+	ProportionTool.FEET: "Foot length",
 }
 
 const LabeledPanel: GDScript = preload(
@@ -40,33 +45,33 @@ var _base: Dictionary[Resource, Dictionary] = {}
 var _before_change: Dictionary[Resource, Dictionary] = {}
 var _dragging: bool = false
 var _applying: bool = false
-var _kit_list: VBoxContainer
+## Holds every group of controls, one below the other.
+var _column: VBoxContainer
+## Buttons to pick the group whose kits are shown.
+var _group_buttons: HFlowContainer
+var _kit_buttons: HFlowContainer
+var _lock: CheckBox
+var _shown_group: StringName = &"head"
+## Groups that "Surprise me" leaves alone.
+var _locked: Array[StringName] = []
+var _mix_colors: CheckBox
+var _mix_build: CheckBox
+var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _save_group: OptionButton
 var _save_name: LineEdit
 
 
 func _ready() -> void:
-	var proportions: PanelContainer = LabeledPanel.new("Proportions")
-	add_child(proportions)
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 3
-	proportions.content.add_child(grid)
-	for group: StringName in SLIDERS:
-		_add_slider(grid, group)
-	var reset: Button = Button.new()
-	reset.text = "Back to 100%"
-	reset.pressed.connect(_reset_sliders)
-	proportions.content.add_child(reset)
-	var kits: PanelContainer = LabeledPanel.new("Part kits")
-	kits.fill_height()
-	add_child(kits)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	kits.content.add_child(scroll)
-	_kit_list = VBoxContainer.new()
-	_kit_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_kit_list)
+	add_child(scroll)
+	_column = VBoxContainer.new()
+	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_column)
+	_add_mix_row()
+	_add_kits()
+	_add_proportions()
 	_add_save_row()
 	visibility_changed.connect(_refresh_kits)
 
@@ -81,10 +86,82 @@ func set_definition(definition: CharacterDefinition) -> void:
 	_refresh_kits()
 
 
-func _add_title(text: String) -> void:
-	var title: Label = Label.new()
-	title.text = text
-	add_child(title)
+func _add_mix_row() -> void:
+	var group: PanelContainer = LabeledPanel.new("New character")
+	_column.add_child(group)
+	var row: HBoxContainer = HBoxContainer.new()
+	group.content.add_child(row)
+	LabeledPanel.add_button(
+		row,
+		"Surprise me",
+		"Make up a new character from the part kits. Undo brings the old one back.",
+		_surprise
+	)
+	_mix_colors = _add_check(row, "Colors", "Also pick new colors.")
+	_mix_build = _add_check(
+		row, "Body", "Also pick a new build. It stays as it is while any kind of part is kept."
+	)
+
+
+func _add_check(row: HBoxContainer, text: String, hint: String) -> CheckBox:
+	var check: CheckBox = CheckBox.new()
+	check.text = text
+	check.tooltip_text = hint
+	check.button_pressed = true
+	row.add_child(check)
+	return check
+
+
+## Makes up a new character, as a single undo step.
+func _surprise() -> void:
+	if _definition == null or _definition.rig == null or _definition.palette == null:
+		return
+	var mixed: CharacterDefinition = _definition.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	mixed.rig = _definition.rig.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	mixed.palette = _definition.palette.duplicate()
+	var kits: Dictionary[StringName, Array] = KitLibrary.find_kits(_definition.rig.body)
+	CharacterMixer.mix(
+		mixed, kits, _locked, _mix_colors.button_pressed, _mix_build.button_pressed, _dice
+	)
+	_commit(
+		"Surprise me",
+		{
+			_definition:
+			{
+				&"parts": mixed.parts,
+				&"own_layers": mixed.own_layers,
+				&"weapon": mixed.weapon,
+			},
+			_definition.rig: {&"bones": mixed.rig.bones},
+			_definition.palette: {&"colors": mixed.palette.colors},
+		}
+	)
+
+
+func _add_kits() -> void:
+	var kits: PanelContainer = LabeledPanel.new("Part kits")
+	_column.add_child(kits)
+	_group_buttons = HFlowContainer.new()
+	kits.content.add_child(_group_buttons)
+	_lock = CheckBox.new()
+	_lock.toggled.connect(_on_lock_toggled)
+	kits.content.add_child(_lock)
+	_kit_buttons = HFlowContainer.new()
+	kits.content.add_child(_kit_buttons)
+
+
+func _add_proportions() -> void:
+	var proportions: PanelContainer = LabeledPanel.new("Proportions")
+	_column.add_child(proportions)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 3
+	proportions.content.add_child(grid)
+	for group: StringName in SLIDERS:
+		_add_slider(grid, group)
+	var reset: Button = Button.new()
+	reset.text = "Back to 100%"
+	reset.pressed.connect(_reset_sliders)
+	proportions.content.add_child(reset)
 
 
 func _add_slider(grid: GridContainer, group: StringName) -> void:
@@ -176,22 +253,49 @@ func _record_change() -> void:
 
 
 func _refresh_kits() -> void:
-	if _kit_list == null or _definition == null or not is_visible_in_tree():
+	if _kit_buttons == null or _definition == null or not is_visible_in_tree():
 		return
-	for child: Node in _kit_list.get_children():
-		_kit_list.remove_child(child)
+	var kits: Dictionary[StringName, Array] = KitLibrary.find_kits(
+		_definition.rig.body if _definition.rig != null else &""
+	)
+	_clear(_group_buttons)
+	_clear(_kit_buttons)
+	_lock.visible = not kits.is_empty()
+	if kits.is_empty():
+		return
+	if not kits.has(_shown_group):
+		_shown_group = kits.keys()[0]
+	var choice: ButtonGroup = ButtonGroup.new()
+	for group: StringName in kits:
+		var button: Button = Button.new()
+		button.text = String(group).capitalize()
+		button.toggle_mode = true
+		button.button_group = choice
+		button.button_pressed = group == _shown_group
+		button.pressed.connect(_show_group.bind(group))
+		_group_buttons.add_child(button)
+	_lock.text = "Keep the %s when surprised" % String(_shown_group)
+	_lock.set_pressed_no_signal(_locked.has(_shown_group))
+	for kit: PartKit in kits[_shown_group]:
+		_kit_buttons.add_child(_make_kit_button(kit))
+
+
+func _show_group(group: StringName) -> void:
+	_shown_group = group
+	# The buttons are made again, so let this one finish its press first.
+	_refresh_kits.call_deferred()
+
+
+func _on_lock_toggled(is_locked: bool) -> void:
+	_locked.erase(_shown_group)
+	if is_locked:
+		_locked.append(_shown_group)
+
+
+func _clear(container: Container) -> void:
+	for child: Node in container.get_children():
+		container.remove_child(child)
 		child.queue_free()
-	var kits: Dictionary[StringName, Array] = _find_kits()
-	var groups: Array[StringName] = kits.keys()
-	groups.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	for group: StringName in groups:
-		var label: Label = Label.new()
-		label.text = String(group).capitalize()
-		_kit_list.add_child(label)
-		var buttons: HFlowContainer = HFlowContainer.new()
-		_kit_list.add_child(buttons)
-		for kit: PartKit in kits[group]:
-			buttons.add_child(_make_kit_button(kit))
 
 
 func _refresh_save_groups() -> void:
@@ -230,52 +334,24 @@ func _make_kit_button(kit: PartKit) -> Button:
 
 
 func _put_on(kit: PartKit) -> void:
-	var parts: Array[BodyPart] = kit.swap_into(_definition.parts, _definition.rig)
-	var palette: Palette = _definition.palette
-	var colors: Dictionary[StringName, Color] = kit.add_missing_colors(palette.colors)
+	_commit("Put on %s" % kit.display_name, kit.changes_for(_definition))
+
+
+## Sets the properties of each resource in [param changes], as a single undo step.
+func _commit(action: String, changes: Dictionary[Resource, Dictionary]) -> void:
+	# The bones go first, so that no part is drawn before its bone is there.
+	var order: Array[Resource] = [_definition.rig, _definition.palette, _definition]
 	if undo_redo == null:
-		_definition.parts = parts
-		if kit.group == PartKit.WEAPON_GROUP:
-			_definition.weapon = kit.weapon
-		palette.colors = colors
+		for resource: Resource in order:
+			for property: StringName in changes[resource]:
+				resource.set(property, changes[resource][property])
 		return
-	undo_redo.create_action("Put on %s" % kit.display_name, UndoRedo.MERGE_DISABLE, _definition)
-	undo_redo.add_do_property(_definition, &"parts", parts)
-	undo_redo.add_undo_property(_definition, &"parts", _definition.parts)
-	if kit.group == PartKit.WEAPON_GROUP:
-		undo_redo.add_do_property(_definition, &"weapon", kit.weapon)
-		undo_redo.add_undo_property(_definition, &"weapon", _definition.weapon)
-	undo_redo.add_do_property(palette, &"colors", colors)
-	undo_redo.add_undo_property(palette, &"colors", palette.colors)
+	undo_redo.create_action(action, UndoRedo.MERGE_DISABLE, _definition)
+	for resource: Resource in order:
+		for property: StringName in changes[resource]:
+			undo_redo.add_do_property(resource, property, changes[resource][property])
+			undo_redo.add_undo_property(resource, property, resource.get(property))
 	undo_redo.commit_action()
-
-
-## Returns the kits found in [constant KIT_FOLDERS] for the character's body, by their
-## [member PartKit.group].
-func _find_kits() -> Dictionary[StringName, Array]:
-	var kits: Dictionary[StringName, Array] = {}
-	var body: StringName = _definition.rig.body if _definition.rig != null else &""
-	var paths: PackedStringArray = []
-	for folder: String in KIT_FOLDERS:
-		_collect_resources(folder, paths)
-	paths.sort()
-	for path: String in paths:
-		var kit: PartKit = load(path) as PartKit
-		if kit != null and kit.group != &"" and kit.body == body:
-			if not kits.has(kit.group):
-				kits[kit.group] = []
-			kits[kit.group].append(kit)
-	return kits
-
-
-func _collect_resources(folder: String, into: PackedStringArray) -> void:
-	if not DirAccess.dir_exists_absolute(folder):
-		return
-	for file: String in DirAccess.get_files_at(folder):
-		if file.get_extension() == "tres":
-			into.append(folder.path_join(file))
-	for subfolder: String in DirAccess.get_directories_at(folder):
-		_collect_resources(folder.path_join(subfolder), into)
 
 
 func _groups_in_character() -> Array[StringName]:
@@ -283,13 +359,12 @@ func _groups_in_character() -> Array[StringName]:
 	for part: BodyPart in _definition.parts:
 		if part != null and part.group != &"" and not groups.has(part.group):
 			groups.append(part.group)
-	groups.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	return groups
+	return KitLibrary.sort_groups(groups)
 
 
 func _add_save_row() -> void:
 	var group: PanelContainer = LabeledPanel.new("Save your own kit")
-	add_child(group)
+	_column.add_child(group)
 	var row: HBoxContainer = HBoxContainer.new()
 	group.content.add_child(row)
 	_save_group = OptionButton.new()

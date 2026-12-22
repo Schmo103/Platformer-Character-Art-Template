@@ -18,6 +18,13 @@ extends Resource
 		parent_name = value
 		emit_changed()
 
+## The [member PartKit.group] of the kit that brought the bone, like [code]tail[/code]. It
+## leaves with that kit. Empty for the bones of the body itself.
+@export var group: StringName = &"":
+	set(value):
+		group = value
+		emit_changed()
+
 ## Where this bone's pivot sits in its parent's space.
 @export var rest_position: Vector2 = Vector2.ZERO:
 	set(value):

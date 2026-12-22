@@ -116,6 +116,7 @@ script = ExtResource("4_xl1ah")
 display_name = "Raised hood"
 group = &"hair"
 body = &"hero"
+clashes = Array[StringName]([&"horns"])
 parts = Array[ExtResource("1_6yrte")]([SubResource("Resource_b4r70"), SubResource("Resource_u36uy"), SubResource("Resource_lks2k")])
 colors = Dictionary[StringName, Color]({
 &"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),

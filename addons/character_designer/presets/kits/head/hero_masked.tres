@@ -318,6 +318,7 @@ script = ExtResource("4_d8wiu")
 display_name = "Masked"
 group = &"head"
 body = &"hero"
+clashes = Array[StringName]([&"beard", &"face"])
 parts = Array[ExtResource("1_4vxie")]([SubResource("Resource_6sijm"), SubResource("Resource_jnaos"), SubResource("Resource_l41oy"), SubResource("Resource_g71l5"), SubResource("Resource_dmpp8"), SubResource("Resource_jbn03"), SubResource("Resource_cy2he"), SubResource("Resource_eqmvx")])
 colors = Dictionary[StringName, Color]({
 &"blood": Color(0.45490196, 0.20392157, 0.17254902, 1),

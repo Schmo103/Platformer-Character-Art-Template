@@ -379,6 +379,8 @@ script = ExtResource("4_wbkey")
 display_name = "Death's Head"
 group = &"head"
 body = &"hero"
+families = Array[StringName]([&"undead"])
+clashes = Array[StringName]([&"beard", &"face"])
 parts = Array[ExtResource("1_oylq5")]([SubResource("Resource_nmhwh"), SubResource("Resource_03ycd"), SubResource("Resource_tv0ak"), SubResource("Resource_hngnx"), SubResource("Resource_8y6ps")])
 colors = Dictionary[StringName, Color]({
 &"bone": Color(0.7607843, 0.7058824, 0.5882353, 1),

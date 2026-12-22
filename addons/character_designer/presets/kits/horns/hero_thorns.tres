@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_i5bx6"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_c3s0h"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_igyft"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="4_2ov1j"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="5_anb5o"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="6_1ck2k"]
+
+[sub_resource type="Resource" id="Resource_78yoj"]
+resource_name = "Thorns behind"
+script = ExtResource("5_anb5o")
+points = PackedVector2Array(-2.8, -13.719999, -1.93, -13.969999, -0.88, -14.2699995, 0, -14.42, 1.1, -14.309999, 2.4099998, -14.07, 3.5, -13.86, 5.46, -14.559999, 4.2, -13.16, 0, -13.16)
+smoothing = 0
+color_slot = &"wood"
+shade_slot = &"wood_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"wood_shade"
+shadow_size = 1.2
+light_slot = &"wood_light"
+light_size = 0.4
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 17
+group = &"horns"
+
+[sub_resource type="Resource" id="Resource_w7o6u"]
+resource_name = "Line"
+script = ExtResource("4_2ov1j")
+points = PackedVector2Array(-4.2, -10.08, -3.4199998, -10.11, -2.45, -10.139999, -1.48, -10.179999, -0.7, -10.219999, -0.04, -10.2699995, 0.77, -10.34, 1.5799999, -10.42, 2.24, -10.5, 2.87, -10.61, 3.6399999, -10.7699995, 4.41, -10.929999, 5.04, -11.059999)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.72
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_m5c7e"]
+resource_name = "Line"
+script = ExtResource("4_2ov1j")
+points = PackedVector2Array(-4.06, -10.92, -3.57, -11.24, -2.97, -11.66, -2.35, -12.0199995, -1.8199999, -12.179999, -1.3299999, -12.009999, -0.77, -11.62, -0.21, -11.23, 0.28, -11.059999, 0.77, -11.25, 1.3299999, -11.67, 1.89, -12.09, 2.3799999, -12.32, 2.8899999, -12.259999, 3.51, -12.059999, 4.12, -11.809999, 4.62, -11.62)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.78
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_sn3q4"]
+resource_name = "Line"
+script = ExtResource("4_2ov1j")
+points = PackedVector2Array(-3.78, -11.9, -3.35, -11.639999, -2.82, -11.3, -2.28, -11.0199995, -1.8199999, -10.92, -1.3199999, -11.16, -0.77, -11.63, -0.22, -12.09, 0.28, -12.32, 0.77, -12.16, 1.3299999, -11.7699995, 1.89, -11.37, 2.3799999, -11.2, 2.86, -11.36, 3.3899999, -11.719999, 3.9099998, -12.139999, 4.3399997, -12.46)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.78
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_2ndq4"]
+resource_name = "Line"
+script = ExtResource("4_2ov1j")
+points = PackedVector2Array(-3.6399999, -11.34, -3.1999998, -11.41, -2.6599998, -11.49, -2.12, -11.57, -1.68, -11.62, -1.24, -11.63, -0.7, -11.63, -0.16, -11.62, 0.28, -11.62)
+smoothing = 0
+color_slot = &"wood_light"
+line_width = 0.48
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_s18gp"]
+resource_name = "Line"
+script = ExtResource("4_2ov1j")
+points = PackedVector2Array(1.12, -12.04, 1.5, -11.969999, 1.9599999, -11.87, 2.4199998, -11.79, 2.8, -11.759999, 3.12, -11.79, 3.5, -11.87, 3.8899999, -11.969999, 4.2, -12.04)
+smoothing = 0
+color_slot = &"wood_light"
+line_width = 0.48
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_fgve1"]
+resource_name = "Shade"
+script = ExtResource("4_2ov1j")
+points = PackedVector2Array(-4.48, -10.36, -4.0299997, -11.24, -3.4399998, -12.24, -2.8, -12.599999, -2.44, -11.91, -2.5, -10.73, -2.8, -9.8, -3.36, -9.42, -4.2, -9.21, -4.9, -9.24, -4.85, -9.74)
+smoothing = 0
+color_slot = &"wood_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_3wlwd"]
+resource_name = "Thorns"
+script = ExtResource("5_anb5o")
+points = PackedVector2Array(-4.48, -10.36, -6.72, -11.9, -4.3399997, -12.179999, -4.62, -14.559999, -2.6599998, -12.88, -1.68, -15.259999, -0.56, -13.299999, 1.26, -15.82, 1.54, -13.299999, 3.6399999, -14.839999, 3.6399999, -12.88, 6.16, -13.44, 5.04, -11.62, 6.2999997, -10.36, 4.2, -10.5, 3.22, -8.96, 2.1, -10.5, 0.28, -9.099999, -0.56, -10.219999, -2.3799999, -8.4, -2.9399998, -9.8, -5.3199997, -8.679999)
+smoothing = 0
+color_slot = &"wood"
+shade_slot = &"wood_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"wood_shade"
+shadow_size = 1.2
+light_slot = &"wood_light"
+light_size = 0.4
+details = Array[ExtResource("4_2ov1j")]([SubResource("Resource_w7o6u"), SubResource("Resource_m5c7e"), SubResource("Resource_sn3q4"), SubResource("Resource_2ndq4"), SubResource("Resource_s18gp"), SubResource("Resource_fgve1")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 24
+group = &"horns"
+flush = true
+
+[resource]
+script = ExtResource("6_1ck2k")
+display_name = "Crown of Thorns"
+group = &"horns"
+body = &"hero"
+parts = Array[ExtResource("3_igyft")]([SubResource("Resource_78yoj"), SubResource("Resource_3wlwd")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"wood": Color(0.41960785, 0.29411766, 0.2, 1),
+&"wood_light": Color(0.5803922, 0.4392157, 0.29803923, 1),
+&"wood_shade": Color(0.23921569, 0.16470589, 0.1254902, 1)
+})

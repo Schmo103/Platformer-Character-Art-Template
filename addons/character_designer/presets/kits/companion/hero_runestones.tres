@@ -1,0 +1,305 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_wx65d"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_vh0yj"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/hover_layer.gd" id="3_qxqj8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="4_oo3q5"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="5_k0arw"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="6_ms00x"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="7_ufx7a"]
+
+[sub_resource type="Resource" id="Resource_knpxb"]
+resource_name = "float_1"
+script = ExtResource("1_wx65d")
+name = &"float_1"
+parent_name = &"root"
+group = &"companion"
+rest_position = Vector2(-25, -74)
+tip = Vector2(0, -4)
+
+[sub_resource type="Resource" id="Resource_4hbbl"]
+resource_name = "float_2"
+script = ExtResource("1_wx65d")
+name = &"float_2"
+parent_name = &"root"
+group = &"companion"
+rest_position = Vector2(25, -84)
+tip = Vector2(0, -4)
+
+[sub_resource type="Resource" id="Resource_lalrg"]
+resource_name = "float_3"
+script = ExtResource("1_wx65d")
+name = &"float_3"
+parent_name = &"root"
+group = &"companion"
+rest_position = Vector2(-29, -44)
+tip = Vector2(0, -4)
+
+[sub_resource type="Resource" id="Resource_2t2fj"]
+resource_name = "float_4"
+script = ExtResource("1_wx65d")
+name = &"float_4"
+parent_name = &"root"
+group = &"companion"
+rest_position = Vector2(28, -54)
+tip = Vector2(0, -4)
+
+[sub_resource type="Resource" id="Resource_jshnn"]
+resource_name = "Runestones float"
+script = ExtResource("3_qxqj8")
+bones = Array[StringName]([&"float_1", &"float_2", &"float_3", &"float_4"])
+group = &"companion"
+
+[sub_resource type="Resource" id="Resource_4jqnw"]
+resource_name = "Shade"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-4, -6, -3.24, -6.44, -1.9599999, -6.44, -1.1999999, -6, -0.84, -2.26, -0.91999996, 2.27, -1.4, 6, -2.11, 6.41, -3.3, 6.41, -4, 6, -4.42, 2.26, -4.43, -2.27)
+smoothing = 0
+color_slot = &"stone_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_mviq2"]
+resource_name = "Light"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(0.79999995, -5.2, 2.8, -3.3999999, 2.6, -0.59999996, 1.4, -2.3999999)
+smoothing = 0
+color_slot = &"stone_light"
+opacity = 0.7
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_voa3u"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-0.59999996, -2.6, -0.08, -2.23, 0.59, -1.78, 1.17, -1.29, 1.4, -0.79999995, 1.05, -0.37, 0.29999998, 0, -0.45, 0.37, -0.79999995, 0.79999995, -0.57, 1.3299999, 0.01, 1.87, 0.68, 2.3799999, 1.1999999, 2.8)
+smoothing = 0
+color_slot = &"rune"
+line_width = 1.44
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_tqydo"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-0.59999996, -2.6, -0.08, -2.23, 0.59, -1.78, 1.17, -1.29, 1.4, -0.79999995, 1.05, -0.37, 0.29999998, 0, -0.45, 0.37, -0.79999995, 0.79999995, -0.57, 1.3299999, 0.01, 1.87, 0.68, 2.3799999, 1.1999999, 2.8)
+smoothing = 0
+color_slot = &"rune_light"
+line_width = 0.6
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_iuetj"]
+resource_name = "Runestone 1"
+script = ExtResource("6_ms00x")
+points = PackedVector2Array(-3, -5, 2.3999999, -5.6, 3.8, 0, 2, 5.4, -2.6, 4.4, -3.8, -0.59999996)
+smoothing = 0
+color_slot = &"stone"
+shade_slot = &"stone_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"stone_shade"
+shadow_size = 1.2
+light_slot = &"stone_light"
+light_size = 0.4
+details = Array[ExtResource("5_k0arw")]([SubResource("Resource_4jqnw"), SubResource("Resource_mviq2"), SubResource("Resource_voa3u"), SubResource("Resource_tqydo")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"float_1"
+z_index = 28
+group = &"companion"
+
+[sub_resource type="Resource" id="Resource_rcdms"]
+resource_name = "Shade"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-3.1999998, -4.7999997, -2.59, -5.15, -1.56, -5.15, -0.96, -4.7999997, -0.66999996, -1.81, -0.74, 1.81, -1.12, 4.7999997, -1.6899999, 5.12, -2.6399999, 5.12, -3.1999998, 4.7999997, -3.53, 1.81, -3.54, -1.81)
+smoothing = 0
+color_slot = &"stone_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_gh8qk"]
+resource_name = "Light"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(0.64, -4.16, 2.24, -2.72, 2.08, -0.48, 1.12, -1.92)
+smoothing = 0
+color_slot = &"stone_light"
+opacity = 0.7
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_f4lhg"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(0.16, -2.3999999, 0.16, -1.36, 0.16, -0.08, 0.16, 1.1999999, 0.16, 2.24)
+smoothing = 0
+color_slot = &"rune"
+line_width = 1.44
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_wy45y"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(0.16, -2.3999999, 0.16, -1.36, 0.16, -0.08, 0.16, 1.1999999, 0.16, 2.24)
+smoothing = 0
+color_slot = &"rune_light"
+line_width = 0.6
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_onh2k"]
+resource_name = "Runestone 2"
+script = ExtResource("6_ms00x")
+points = PackedVector2Array(-2.72, -3.1999998, 0.48, -4.96, 2.8799999, -2.72, 2.56, 2.3999999, 0.32, 4.7999997, -2.3999999, 3.1999998)
+smoothing = 0
+color_slot = &"stone"
+shade_slot = &"stone_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"stone_shade"
+shadow_size = 1.2
+light_slot = &"stone_light"
+light_size = 0.4
+details = Array[ExtResource("5_k0arw")]([SubResource("Resource_rcdms"), SubResource("Resource_gh8qk"), SubResource("Resource_f4lhg"), SubResource("Resource_wy45y")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"float_2"
+z_index = -22
+group = &"companion"
+
+[sub_resource type="Resource" id="Resource_bc7ri"]
+resource_name = "Shade"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-2.8, -4.2, -2.27, -4.5099998, -1.37, -4.5099998, -0.84, -4.2, -0.58, -1.5799999, -0.65, 1.5899999, -0.97999996, 4.2, -1.48, 4.48, -2.31, 4.48, -2.8, 4.2, -3.09, 1.5799999, -3.1, -1.5899999)
+smoothing = 0
+color_slot = &"stone_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_khmpq"]
+resource_name = "Light"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(0.56, -3.6399999, 1.9599999, -2.3799999, 1.8199999, -0.42, 0.97999996, -1.68)
+smoothing = 0
+color_slot = &"stone_light"
+opacity = 0.7
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_mhedd"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-0.7, -1.4, -0.34, -1.4499999, 0.12, -1.53, 0.52, -1.54, 0.7, -1.4, 0.51, -0.71999997, 0.07, 0.07, -0.37, 0.85999995, -0.56, 1.54, -0.38, 1.68, 0.02, 1.67, 0.48, 1.5899999, 0.84, 1.54)
+smoothing = 0
+color_slot = &"rune"
+line_width = 1.44
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_a1kgf"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-0.7, -1.4, -0.34, -1.4499999, 0.12, -1.53, 0.52, -1.54, 0.7, -1.4, 0.51, -0.71999997, 0.07, 0.07, -0.37, 0.85999995, -0.56, 1.54, -0.38, 1.68, 0.02, 1.67, 0.48, 1.5899999, 0.84, 1.54)
+smoothing = 0
+color_slot = &"rune_light"
+line_width = 0.6
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_if334"]
+resource_name = "Runestone 3"
+script = ExtResource("6_ms00x")
+points = PackedVector2Array(-2.1, -3.5, 1.68, -3.9199998, 2.6599998, 0, 1.4, 3.78, -1.8199999, 3.08, -2.6599998, -0.42)
+smoothing = 0
+color_slot = &"stone"
+shade_slot = &"stone_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"stone_shade"
+shadow_size = 1.2
+light_slot = &"stone_light"
+light_size = 0.4
+details = Array[ExtResource("5_k0arw")]([SubResource("Resource_bc7ri"), SubResource("Resource_khmpq"), SubResource("Resource_mhedd"), SubResource("Resource_a1kgf")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"float_3"
+z_index = 28
+group = &"companion"
+
+[sub_resource type="Resource" id="Resource_wabl8"]
+resource_name = "Shade"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-2.6, -3.8999999, -2.1, -4.18, -1.27, -4.18, -0.78, -3.8999999, -0.53999996, -1.4699999, -0.59999996, 1.4699999, -0.90999997, 3.8999999, -1.37, 4.16, -2.1399999, 4.16, -2.6, 3.8999999, -2.87, 1.4699999, -2.8799999, -1.4699999)
+smoothing = 0
+color_slot = &"stone_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_3wan6"]
+resource_name = "Light"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(0.52, -3.3799999, 1.8199999, -2.21, 1.6899999, -0.39, 0.90999997, -1.56)
+smoothing = 0
+color_slot = &"stone_light"
+opacity = 0.7
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_5675u"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-0.78, 0, -0.61, -0.39999998, -0.41, -0.91999996, -0.16, -1.37, 0.13, -1.56, 0.42999998, -1.38, 0.68, -0.94, 0.84999996, -0.42, 0.90999997, 0, 0.84999996, 0.42, 0.68, 0.94, 0.42999998, 1.38, 0.13, 1.56, -0.16, 1.37, -0.41, 0.91999996, -0.61, 0.39999998, -0.78, 0)
+smoothing = 0
+color_slot = &"rune"
+line_width = 1.44
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_xvlrf"]
+resource_name = "Line"
+script = ExtResource("5_k0arw")
+points = PackedVector2Array(-0.78, 0, -0.61, -0.39999998, -0.41, -0.91999996, -0.16, -1.37, 0.13, -1.56, 0.42999998, -1.38, 0.68, -0.94, 0.84999996, -0.42, 0.90999997, 0, 0.81, 0.37, 0.59, 0.79999995, 0.32999998, 1.22, 0.13, 1.56)
+smoothing = 0
+color_slot = &"rune_light"
+line_width = 0.6
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_w0lpn"]
+resource_name = "Runestone 4"
+script = ExtResource("6_ms00x")
+points = PackedVector2Array(-2.21, -2.6, 0.39, -4.0299997, 2.34, -2.21, 2.08, 1.9499999, 0.26, 3.8999999, -1.9499999, 2.6)
+smoothing = 0
+color_slot = &"stone"
+shade_slot = &"stone_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"stone_shade"
+shadow_size = 1.2
+light_slot = &"stone_light"
+light_size = 0.4
+details = Array[ExtResource("5_k0arw")]([SubResource("Resource_wabl8"), SubResource("Resource_3wan6"), SubResource("Resource_5675u"), SubResource("Resource_xvlrf")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"float_4"
+z_index = -22
+group = &"companion"
+
+[resource]
+script = ExtResource("7_ufx7a")
+display_name = "Floating Runestones"
+group = &"companion"
+body = &"hero"
+families = Array[StringName]([&"giant"])
+parts = Array[ExtResource("4_oo3q5")]([SubResource("Resource_iuetj"), SubResource("Resource_onh2k"), SubResource("Resource_if334"), SubResource("Resource_w0lpn")])
+bones = Array[ExtResource("1_wx65d")]([SubResource("Resource_knpxb"), SubResource("Resource_4hbbl"), SubResource("Resource_lalrg"), SubResource("Resource_2t2fj")])
+layers = Array[ExtResource("2_vh0yj")]([SubResource("Resource_jshnn")])
+colors = Dictionary[StringName, Color]({
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"rune": Color(0.30980393, 0.6392157, 0.65882355, 1),
+&"rune_light": Color(0.7137255, 0.9254902, 0.89411765, 1),
+&"stone": Color(0.46666667, 0.45490196, 0.43137255, 1),
+&"stone_light": Color(0.6627451, 0.64705884, 0.5882353, 1),
+&"stone_shade": Color(0.27058825, 0.27058825, 0.2901961, 1)
+})

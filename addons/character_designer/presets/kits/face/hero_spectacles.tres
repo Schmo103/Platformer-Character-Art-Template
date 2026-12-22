@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_f42k7"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_3fu7s"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_xravy"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="4_kao7i"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="5_x3o3o"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="6_73gc2"]
+
+[sub_resource type="Resource" id="Resource_2cuyr"]
+resource_name = "Mark"
+script = ExtResource("4_kao7i")
+points = PackedVector2Array(1.7199999, -8.26, 1.65, -7.94, 1.53, -7.64, 1.31, -7.3999996, 1.04, -7.21, 0.71999997, -7.1299996, 0.39999998, -7.12, 0.089999996, -7.22, -0.19999999, -7.39, -0.39999998, -7.64, -0.55, -7.93, -0.58, -8.26, -0.55, -8.59, -0.39999998, -8.88, -0.19999999, -9.13, 0.089999996, -9.3, 0.39999998, -9.4, 0.71999997, -9.389999, 1.04, -9.309999, 1.31, -9.12, 1.53, -8.88, 1.65, -8.58)
+smoothing = 0
+color_slot = &"rune_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_wvemm"]
+resource_name = "Mark"
+script = ExtResource("4_kao7i")
+points = PackedVector2Array(-0.28, -8.12, -0.16, -8.639999, 0.14, -9.099999, 0.59999996, -9.3, 0.97999996, -9.24, 0.71999997, -8.79, 0.28, -8.4, -0.03, -8.17)
+smoothing = 0
+color_slot = &"rune_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_13und"]
+resource_name = "Near lens"
+script = ExtResource("5_x3o3o")
+points = PackedVector2Array(2.1, -8.26, 2.03, -7.87, 1.89, -7.49, 1.64, -7.18, 1.3299999, -6.93, 0.95, -6.79, 0.56, -6.72, 0.17, -6.79, -0.21, -6.93, -0.52, -7.18, -0.77, -7.49, -0.90999997, -7.87, -0.97999996, -8.26, -0.90999997, -8.65, -0.77, -9.03, -0.52, -9.34, -0.21, -9.59, 0.17, -9.73, 0.56, -9.8, 0.95, -9.73, 1.3299999, -9.59, 1.64, -9.34, 1.89, -9.03, 2.03, -8.65)
+smoothing = 0
+color_slot = &"brass"
+shade_slot = &"brass_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"brass_shade"
+shadow_size = 1.2
+light_slot = &"brass_light"
+light_size = 0.4
+details = Array[ExtResource("4_kao7i")]([SubResource("Resource_2cuyr"), SubResource("Resource_wvemm")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 21
+group = &"face"
+flush = true
+
+[sub_resource type="Resource" id="Resource_exoqo"]
+resource_name = "Mark"
+script = ExtResource("4_kao7i")
+points = PackedVector2Array(4.73, -8.4, 4.67, -8.08, 4.5499997, -7.79, 4.36, -7.5899997, 4.12, -7.46, 3.86, -7.48, 3.62, -7.5699997, 3.4299998, -7.7999997, 3.3, -8.07, 3.27, -8.4, 3.3, -8.73, 3.4299998, -9, 3.62, -9.23, 3.86, -9.32, 4.12, -9.34, 4.36, -9.21, 4.5499997, -9.01, 4.67, -8.72)
+smoothing = 0
+color_slot = &"rune_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_ovbjl"]
+resource_name = "Mark"
+script = ExtResource("4_kao7i")
+points = PackedVector2Array(3.5, -8.4, 3.62, -8.849999, 3.85, -9.24, 4.0899997, -9.24, 4.27, -9.099999, 4.08, -8.65, 3.78, -8.26, 3.62, -8.28)
+smoothing = 0
+color_slot = &"rune_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_n0isr"]
+resource_name = "Far lens"
+script = ExtResource("5_x3o3o")
+points = PackedVector2Array(5.04, -8.4, 4.98, -8, 4.8399997, -7.6299996, 4.6, -7.3599997, 4.31, -7.1499996, 3.99, -7.1099997, 3.6699998, -7.1499996, 3.3799999, -7.3599997, 3.1399999, -7.6299996, 3, -8, 2.9399998, -8.4, 3, -8.8, 3.1399999, -9.17, 3.3799999, -9.44, 3.6699998, -9.65, 3.99, -9.69, 4.31, -9.65, 4.6, -9.44, 4.8399997, -9.17, 4.98, -8.8)
+smoothing = 0
+color_slot = &"brass"
+shade_slot = &"brass_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"brass_shade"
+shadow_size = 1.2
+light_slot = &"brass_light"
+light_size = 0.4
+details = Array[ExtResource("4_kao7i")]([SubResource("Resource_exoqo"), SubResource("Resource_ovbjl")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 21
+group = &"face"
+flush = true
+
+[sub_resource type="Resource" id="Resource_xsxk3"]
+resource_name = "Bridge"
+script = ExtResource("5_x3o3o")
+points = PackedVector2Array(1.9599999, -8.54, 2.23, -8.78, 2.52, -8.96, 2.81, -8.849999, 3.08, -8.679999, 3.01, -8.33, 2.77, -8.46, 2.52, -8.54, 2.27, -8.389999, 2.03, -8.19)
+smoothing = 0
+color_slot = &"brass"
+shade_slot = &"brass_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"brass_shade"
+shadow_size = 1.2
+light_slot = &"brass_light"
+light_size = 0.4
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 21
+group = &"face"
+flush = true
+
+[sub_resource type="Resource" id="Resource_n3mme"]
+resource_name = "Temple"
+script = ExtResource("5_x3o3o")
+points = PackedVector2Array(-0.84, -8.679999, -3.22, -8.96, -3.22, -8.54, -0.90999997, -8.19)
+smoothing = 0
+color_slot = &"brass"
+shade_slot = &"brass_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"brass_shade"
+shadow_size = 1.2
+light_slot = &"brass_light"
+light_size = 0.4
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 21
+group = &"face"
+flush = true
+
+[resource]
+script = ExtResource("6_73gc2")
+display_name = "Round Spectacles"
+group = &"face"
+body = &"hero"
+parts = Array[ExtResource("3_xravy")]([SubResource("Resource_13und"), SubResource("Resource_n0isr"), SubResource("Resource_xsxk3"), SubResource("Resource_n3mme")])
+colors = Dictionary[StringName, Color]({
+&"brass": Color(0.6039216, 0.45490196, 0.2509804, 1),
+&"brass_light": Color(0.81960785, 0.6627451, 0.40784314, 1),
+&"brass_shade": Color(0.3529412, 0.2509804, 0.14901961, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"rune_light": Color(0.7137255, 0.9254902, 0.89411765, 1),
+&"rune_shade": Color(0.16470589, 0.3529412, 0.41568628, 1)
+})

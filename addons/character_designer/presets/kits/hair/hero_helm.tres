@@ -65,6 +65,7 @@ script = ExtResource("4_fviib")
 display_name = "Iron helm"
 group = &"hair"
 body = &"hero"
+clashes = Array[StringName]([&"horns"])
 parts = Array[ExtResource("1_8pef1")]([SubResource("Resource_cbfoi")])
 colors = Dictionary[StringName, Color]({
 &"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),

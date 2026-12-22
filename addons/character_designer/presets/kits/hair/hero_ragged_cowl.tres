@@ -149,6 +149,7 @@ script = ExtResource("4_tldk6")
 display_name = "Ragged Cowl"
 group = &"hair"
 body = &"hero"
+clashes = Array[StringName]([&"horns"])
 parts = Array[ExtResource("1_hpuf4")]([SubResource("Resource_u7nps"), SubResource("Resource_gaxa3")])
 colors = Dictionary[StringName, Color]({
 &"coat": Color(0.2901961, 0.36078432, 0.43137255, 1),
