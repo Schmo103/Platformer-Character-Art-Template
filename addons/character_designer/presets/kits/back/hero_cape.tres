@@ -238,6 +238,7 @@ drag = 0.14
 stiffness = 0.05
 max_bend = 0.4886921905584123
 collide_with = Array[StringName]([&"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
+stays_behind = true
 smoothing = 2
 color_slot = &"mantle"
 shade_slot = &"mantle_shade"

@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_o3glu"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_ki26c"]
+
+[sub_resource type="Resource" id="Resource_7bkw7"]
+script = ExtResource("1_o3glu")
+time = 0.21
+hips = Vector2(-17, 13)
+torso = -3.0
+chest_turn = -0.8
+hips_turn = -0.7
+near_arm = Vector2(-46, 76)
+far_arm = Vector2(70, 70)
+weapon_angle = 95.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 54.0
+far_foot = Vector2(2, -6)
+far_foot_pitch = -12.0
+
+[sub_resource type="Resource" id="Resource_q22ul"]
+script = ExtResource("1_o3glu")
+time = 0.29
+hips = Vector2(18, 14)
+torso = 12.0
+chest_turn = 0.3
+hips_turn = 0.5
+near_arm = Vector2(44, 80)
+far_arm = Vector2(70, 70)
+weapon_angle = 92.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 26.0
+near_foot_pitch = 14.0
+far_foot = Vector2(46, -3)
+far_foot_pitch = -10.0
+
+[sub_resource type="Resource" id="Resource_y7aw7"]
+script = ExtResource("1_o3glu")
+time = 0.345
+hips = Vector2(36, 24)
+torso = 24.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(90, 100)
+far_arm = Vector2(-30, 80)
+weapon_angle = 91.0
+weapon_slide = 8.0
+far_grip = 22.0
+near_foot_pitch = 32.0
+far_foot = Vector2(58, 0)
+
+[sub_resource type="Resource" id="Resource_tpwby"]
+script = ExtResource("1_o3glu")
+time = 0.47
+hips = Vector2(39, 26)
+torso = 26.0
+head = 1.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(89, 99)
+far_arm = Vector2(-68, 94)
+weapon_angle = 89.0
+weapon_slide = 8.0
+far_grip = 22.0
+near_foot_pitch = 34.0
+far_foot = Vector2(58, 0)
+
+[sub_resource type="Resource" id="Resource_mm4i6"]
+script = ExtResource("1_o3glu")
+time = 0.7
+hips = Vector2(16, 14)
+torso = 10.0
+chest_turn = 0.2
+hips_turn = 0.3
+near_arm = Vector2(30, 78)
+far_arm = Vector2(40, 78)
+weapon_angle = 96.0
+weapon_slide = 8.0
+far_hand_on_weapon = 0.7
+far_grip = 40.0
+near_foot_pitch = 12.0
+far_foot = Vector2(26, -9)
+far_foot_pitch = 10.0
+
+[sub_resource type="Resource" id="Resource_6vmsf"]
+script = ExtResource("1_o3glu")
+time = 0.88
+hips = Vector2(2, 7)
+torso = 4.0
+chest_turn = -0.1
+near_arm = Vector2(5, 80)
+far_arm = Vector2(40, 78)
+weapon_angle = 100.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 44.0
+
+[resource]
+script = ExtResource("2_ki26c")
+id = &"spear_lunge"
+display_name = "Passing lunge"
+next_from = 0.56
+keys = Array[ExtResource("1_o3glu")]([SubResource("Resource_7bkw7"), SubResource("Resource_q22ul"), SubResource("Resource_y7aw7"), SubResource("Resource_tpwby"), SubResource("Resource_mm4i6"), SubResource("Resource_6vmsf")])
+strike_from = 0.25
+strike_to = 0.37

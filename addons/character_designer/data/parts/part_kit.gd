@@ -7,6 +7,9 @@ extends Resource
 ## Putting a kit on a character removes the parts whose [member BodyPart.group] matches
 ## [member group] and adds copies of this kit's [member parts].
 
+## The [member group] of weapon kits.
+const WEAPON_GROUP: StringName = &"weapon"
+
 ## Name shown in the designer.
 @export var display_name: String = "":
 	set(value):
@@ -24,6 +27,13 @@ extends Resource
 @export var body: StringName = &"":
 	set(value):
 		body = value
+		emit_changed()
+
+## For a weapon kit: how the weapon is held and used. Putting the kit on a character sets its
+## [member CharacterDefinition.weapon].
+@export var weapon: WeaponStyle:
+	set(value):
+		weapon = value
 		emit_changed()
 
 ## The parts to add. They attach to bones by name, so the character needs those bones.
@@ -86,6 +96,8 @@ static func from_character(
 	var kit: PartKit = PartKit.new()
 	kit.display_name = kit_name
 	kit.group = group_name
+	if group_name == WEAPON_GROUP:
+		kit.weapon = definition.weapon
 	kit.body = definition.rig.body if definition.rig != null else &""
 	var kit_parts: Array[BodyPart] = []
 	var kit_colors: Dictionary[StringName, Color] = {}

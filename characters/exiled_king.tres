@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CharacterDefinition" format=3]
 
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/war_hammer.tres" id="weapon_style"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid_motion.tres" id="1_sgd32"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="2_vd8ck"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_mdnp7"]
@@ -4276,6 +4277,7 @@ hem_cut = PackedVector2Array(0, 0.94000006, 0.05, 1, 0.1, 0.86, 0.16000001, 0.97
 folds = false
 inertia = 0.85
 collide_with = Array[StringName]([&"thigh_front", &"thigh_back", &"shin_front", &"shin_back"])
+stays_behind = true
 smoothing = 1
 color_slot = &"mantle"
 shade_slot = &"mantle_shade"
@@ -4446,3 +4448,4 @@ parts = Array[ExtResource("3_mdnp7")]([SubResource("Resource_ih2t2"), SubResourc
 palette = SubResource("Resource_wvven")
 style = ExtResource("12_1pbaq")
 motion_set = ExtResource("1_sgd32")
+weapon = ExtResource("weapon_style")

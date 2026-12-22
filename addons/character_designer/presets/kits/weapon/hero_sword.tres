@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="PartKit" format=3]
 
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/sword.tres" id="weapon_style"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_cjjua"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_0vt0n"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_smn15"]
@@ -122,3 +123,4 @@ colors = Dictionary[StringName, Color]({
 &"steel_light": Color(0.72856474, 0.7266071, 0.70160943, 1),
 &"steel_shade": Color(0.3220706, 0.3375059, 0.3889412, 1)
 })
+weapon = ExtResource("weapon_style")

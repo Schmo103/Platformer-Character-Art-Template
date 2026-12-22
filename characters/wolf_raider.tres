@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CharacterDefinition" format=3]
 
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/axe.tres" id="weapon_style"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid_motion.tres" id="1_35kkq"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="2_oup1f"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_pcsdh"]
@@ -3770,3 +3771,4 @@ parts = Array[ExtResource("3_pcsdh")]([SubResource("Resource_f8eoj"), SubResourc
 palette = SubResource("Resource_kjnl4")
 style = ExtResource("12_pg786")
 motion_set = ExtResource("1_35kkq")
+weapon = ExtResource("weapon_style")

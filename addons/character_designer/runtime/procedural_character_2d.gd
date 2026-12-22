@@ -12,6 +12,18 @@ extends Node2D
 
 ## Emitted after the bones and parts have been rebuilt.
 signal rebuilt
+## Emitted when a clip starts, by [method play_action] or because it follows another.
+signal action_started(clip: ActionClip)
+## Emitted when the strike of a clip begins, the moment to look for something to hit.
+signal action_struck(clip: ActionClip)
+## Emitted when a clip has ended or another took over.
+signal action_finished(clip: ActionClip)
+
+## Depth just above the weapon and below the hand that holds it.
+const FAR_ARM_DEPTH: int = 24
+
+## Depth of a weapon that is put away on the back.
+const BACK_DEPTH: int = -8
 
 ## The character to show.
 @export var definition: CharacterDefinition:
@@ -42,6 +54,9 @@ signal rebuilt
 ## Animate on every physics frame. Turn off to drive the animation yourself with [method animate].
 @export var auto_animate: bool = true
 
+## Draw a streak behind the weapon when it strikes.
+@export var show_swing_trail: bool = true
+
 ## Replaces the physics raycast used to find the ground under the feet. Same form as
 ## [member MotionContext.ground_probe]. The designer uses it for its playground.
 var ground_probe_override: Callable
@@ -69,6 +84,14 @@ var _context: MotionContext = MotionContext.new()
 var _pose: Pose = Pose.new()
 var _turn_view: TurnView = TurnView.new()
 var _rebuild_queued: bool = false
+var _trail: SwingTrail
+var _far_forearm: StringName = &""
+
+
+func _init() -> void:
+	_context.action.started.connect(action_started.emit)
+	_context.action.struck.connect(action_struck.emit)
+	_context.action.finished.connect(action_finished.emit)
 
 
 func _ready() -> void:
@@ -96,11 +119,15 @@ func animate(delta: float) -> void:
 	_context.update(definition.motion_set, delta, rig_scale, _rig_root.global_transform)
 	_rig_root.scale = Vector2(_context.facing, 1.0)
 	_context.rig_to_world = _rig_root.global_transform
+	_context.weapon = definition.get_weapon_style()
+	_context.action.advance(delta, _context.rig_velocity * delta, _context.leg_length)
 
 	_pose.reset()
 	for layer: MotionLayer in definition.motion_set.layers:
 		if layer != null and layer.enabled:
 			layer.apply(_pose, _context, _get_layer_state(layer))
+	_pose.apply_spin(_context.bones_parent_first)
+	_stack_far_arm()
 	_apply_pose()
 	if _context.facing != previous_facing:
 		# Turn around in one frame; with physics interpolation on, the flip would
@@ -110,6 +137,63 @@ func animate(delta: float) -> void:
 		part.update_pose(_bones, _context)
 	if _context.is_turning():
 		_show_turn()
+	_draw_trail(delta)
+
+
+## Plays [param clip] once, over whatever the character is doing. If the clip repeats, it
+## goes on until [method release_action].
+func play_action(clip: ActionClip) -> void:
+	_context.action.play(clip)
+
+
+## Plays the character's clip called [param id]. Returns false if it does not have that clip,
+## or it is turned off for this character.
+func play_action_by_id(id: StringName) -> bool:
+	var clip: ActionClip = definition.find_action(id) if definition != null else null
+	if clip == null:
+		return false
+	play_action(clip)
+	return true
+
+
+## Lets a repeating clip, such as a block, go on to its end.
+func release_action() -> void:
+	_context.action.release()
+
+
+## Breaks off the clip that is playing.
+func stop_action() -> void:
+	_context.action.stop()
+
+
+## Holds the clip still for a moment. A few hundredths of a second when a blow lands makes
+## it feel heavy.
+func pause_action(seconds: float) -> void:
+	_context.action.pause(seconds)
+
+
+## Returns the clip that is playing, or null.
+func get_action() -> ActionClip:
+	return _context.action.clip
+
+
+## Returns true when no clip is playing, or it has come far enough for the next one.
+func can_act() -> bool:
+	return _context.action.can_follow()
+
+
+## Returns true while a clip, such as a roll, moves the character. Move the body with
+## [method plan_action_velocity] then.
+func is_action_moving_body() -> bool:
+	return _context.action.is_moving_character()
+
+
+## Returns the speed, in world pixels per second, at which the clip moves the body during the
+## next [param delta] seconds. [PlatformerController2D] does this for you.
+func plan_action_velocity(delta: float) -> Vector2:
+	_context.action.plan(delta, _context.leg_length)
+	var speed: Vector2 = _context.action.velocity * absf(global_scale.x)
+	return Vector2(speed.x * _context.facing, speed.y)
 
 
 ## Returns the node for the bone called [param bone_name], or null.
@@ -144,6 +228,12 @@ func get_rig_root() -> Node2D:
 	return _rig_root
 
 
+## Returns the length of a leg in character pixels. Clips measure distances in hundredths
+## of it.
+func get_leg_length() -> float:
+	return _context.leg_length
+
+
 ## Returns the current pose: the changes applied on top of the rest pose this frame.
 func get_pose() -> Pose:
 	return _pose
@@ -162,6 +252,33 @@ func _physics_ground_probe(from: Vector2, to: Vector2, mask: int) -> Dictionary:
 	if body != null:
 		query.exclude = [body.get_rid()]
 	return get_world_2d().direct_space_state.intersect_ray(query)
+
+
+## Draws the far forearm over the weapon while it holds it.
+func _stack_far_arm() -> void:
+	if _far_forearm.is_empty():
+		return
+	if _pose.far_arm_in_front:
+		_layers.raise(_far_forearm, FAR_ARM_DEPTH)
+	else:
+		_layers.lower(_far_forearm)
+	if _trail != null:
+		if _pose.held != null and _pose.held.stowed > 0.5:
+			_layers.raise(_trail.bone, BACK_DEPTH)
+		else:
+			_layers.lower(_trail.bone)
+
+
+func _draw_trail(delta: float) -> void:
+	if _trail == null:
+		return
+	var clip: ActionClip = _context.action.clip
+	var time: float = _context.action.time
+	var on: bool = show_swing_trail and clip != null and clip.strikes()
+	on = on and time >= clip.strike_from and time <= clip.strike_to
+	var item: BoneDefinition = definition.rig.find_bone(_trail.bone)
+	var node: Node2D = _bones[_trail.bone]
+	_trail.follow(node.global_position, node.to_global(item.tip), on, delta)
 
 
 func _get_layer_state(layer: MotionLayer) -> RefCounted:
@@ -221,8 +338,10 @@ func _rebuild() -> void:
 	add_child(_rig_root, false, Node.INTERNAL_MODE_BACK)
 	_context.rig = definition.rig
 	_context.bones_parent_first = definition.rig.bones_parent_first()
+	_context.leg_length = _measure_leg()
 	_build_bones()
 	_build_parts(definition)
+	_build_trail()
 	_layers.follow_bones(_rig_root)
 	for part: PosedPartRenderer in _posed_parts:
 		part.show_rest(_bones)
@@ -238,6 +357,38 @@ func _clear() -> void:
 		_rig_root.queue_free()
 	_rig_root = null
 	_layers = null
+	if is_instance_valid(_trail):
+		_trail.queue_free()
+	_trail = null
+	_far_forearm = &""
+	_context.action.stop()
+
+
+## Returns the length of a leg, from the hip joint to the ankle.
+func _measure_leg() -> float:
+	for layer: MotionLayer in definition.motion_set.layers if definition.motion_set else []:
+		if layer is LegIKLayer:
+			for foot: StringName in (layer as LegIKLayer).feet:
+				var ankle: BoneDefinition = definition.rig.find_bone(foot)
+				var knee: BoneDefinition = (
+					definition.rig.find_bone(ankle.parent_name) if ankle != null else null
+				)
+				if knee != null:
+					return knee.rest_position.length() + ankle.rest_position.length()
+	return 48.0
+
+
+func _build_trail() -> void:
+	if definition.motion_set == null:
+		return
+	for layer: MotionLayer in definition.motion_set.layers:
+		if layer is ActionLayer:
+			_far_forearm = (layer as ActionLayer).far_forearm
+			var item: StringName = (layer as ActionLayer).item_bone
+			if _bones.has(item) and definition.weapon != null:
+				_trail = SwingTrail.new()
+				_trail.bone = item
+				add_child(_trail, false, Node.INTERNAL_MODE_BACK)
 
 
 func _build_bones() -> void:
@@ -266,14 +417,14 @@ func _build_parts(built: CharacterDefinition) -> void:
 			continue
 		var posed: PosedPartRenderer = _create_posed_renderer(part, built, rest, style)
 		if posed != null:
-			_layers.add(posed, part.z_index, part.flush)
+			_layers.add(posed, part.z_index, part.flush, null, part.bone_name)
 			if posed is ClothPartRenderer and posed.get_front() != null:
 				_layers.add(posed.get_front(), (part as ClothPart).front_z_index)
 			_posed_parts.append(posed)
 			continue
 		var renderer: Node2D = _create_renderer(part, built.palette, style)
 		if renderer != null:
-			_layers.add(renderer, part.z_index, part.flush, bone)
+			_layers.add(renderer, part.z_index, part.flush, bone, part.bone_name)
 	_layers.finish()
 	_rig_root.add_child(_layers.node)
 

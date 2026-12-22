@@ -1,20 +1,49 @@
 [gd_resource type="Resource" script_class="MotionSet" format=3]
 
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="1_6b64r"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_xax18"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/idle_breath_layer.gd" id="2_02jtl"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/bare_hands.tres" id="2_nd3iv"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/backstep.tres" id="2_w0wan"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/crouch.tres" id="3_inch5"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/gait_cycle_layer.gd" id="3_wnc3p"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/body_lean_layer.gd" id="4_e34s8"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/dash.tres" id="4_h8a4v"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/gaits/run.tres" id="4_nd3iv"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/leg_ik_layer.gd" id="5_4u3ih"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/front_flip.tres" id="5_bt4cv"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/key_pose.gd" id="5_e34s8"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/air_pose_layer.gd" id="6_4u3ih"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_set.gd" id="6_8oehb"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/gaits/walk.tres" id="6_id04o"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/kick.tres" id="6_oglsu"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/squash_stretch_layer.gd" id="7_8oehb"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/leap.tres" id="7_rkedi"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/roll.tres" id="8_f3a3f"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/slide.tres" id="9_gu5og"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/look_at_layer.gd" id="9_sxmrr"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/weapon_hold_layer.gd" id="10_qq816"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/spring_bones_layer.gd" id="10_tmoe8"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/throw.tres" id="10_umerb"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/movement/vault.tres" id="11_5sbi1"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/chain_physics_layer.gd" id="11_7slrn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/action_layer.gd" id="11_yutxh"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/climbing/ladder_down.tres" id="12_n42i4"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/blink_layer.gd" id="12_x6csp"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/held_item_layer.gd" id="13_hld1t"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/climbing/ladder_up.tres" id="13_j1b64"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/shoulder_layer.gd" id="14_shldr"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/climbing/ledge_climb.tres" id="14_tunda"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/climbing/wall_climb.tres" id="15_e0w7e"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/climbing/wall_slide.tres" id="16_ksbfg"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/reaction/collapse.tres" id="17_g65fg"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/reaction/flinch.tres" id="18_yitx2"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/reaction/knockdown.tres" id="19_4h7bk"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/reaction/stagger.tres" id="20_vcjga"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/emote/beckon.tres" id="21_silpf"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/emote/cheer.tres" id="22_x3f44"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/emote/kneel.tres" id="24_4npmv"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/emote/pick_up.tres" id="25_gcxjj"]
 
 [sub_resource type="Resource" id="Resource_ucg8h"]
 resource_name = "Idle breath"
@@ -50,26 +79,6 @@ foot_pitches = Dictionary[StringName, float]({
 &"foot_front": 8.0
 })
 
-[sub_resource type="Resource" id="Resource_top"]
-resource_name = "Top of the jump"
-script = ExtResource("5_e34s8")
-bone_rotations = Dictionary[StringName, float]({
-&"forearm_back": -55.0,
-&"forearm_front": -58.0,
-&"head": -2.0,
-&"spine": 6.0,
-&"upper_arm_back": -14.0,
-&"upper_arm_front": 14.0
-})
-foot_offsets = Dictionary[StringName, Vector2]({
-&"foot_back": Vector2(-10, -11),
-&"foot_front": Vector2(10, -16)
-})
-foot_pitches = Dictionary[StringName, float]({
-&"foot_back": 52.0,
-&"foot_front": 14.0
-})
-
 [sub_resource type="Resource" id="Resource_nkwgd"]
 resource_name = "Rising"
 script = ExtResource("5_e34s8")
@@ -90,12 +99,40 @@ foot_pitches = Dictionary[StringName, float]({
 &"foot_front": 18.0
 })
 
+[sub_resource type="Resource" id="Resource_top"]
+resource_name = "Top of the jump"
+script = ExtResource("5_e34s8")
+bone_rotations = Dictionary[StringName, float]({
+&"forearm_back": -55.0,
+&"forearm_front": -58.0,
+&"head": -2.0,
+&"spine": 6.0,
+&"upper_arm_back": -14.0,
+&"upper_arm_front": 14.0
+})
+foot_offsets = Dictionary[StringName, Vector2]({
+&"foot_back": Vector2(-10, -11),
+&"foot_front": Vector2(10, -16)
+})
+foot_pitches = Dictionary[StringName, float]({
+&"foot_back": 52.0,
+&"foot_front": 14.0
+})
+
 [sub_resource type="Resource" id="Resource_hgjip"]
 resource_name = "Air pose"
 script = ExtResource("6_4u3ih")
 rise_pose = SubResource("Resource_nkwgd")
 top_pose = SubResource("Resource_top")
 fall_pose = SubResource("Resource_x6csp")
+
+[sub_resource type="Resource" id="Resource_3gt75"]
+resource_name = "Weapon hold"
+script = ExtResource("10_qq816")
+
+[sub_resource type="Resource" id="Resource_twq84"]
+resource_name = "Actions"
+script = ExtResource("11_yutxh")
 
 [sub_resource type="Resource" id="Resource_shldr"]
 resource_name = "Shoulders"
@@ -133,4 +170,6 @@ script = ExtResource("13_hld1t")
 
 [resource]
 script = ExtResource("6_8oehb")
-layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_hgjip"), SubResource("Resource_shldr"), SubResource("Resource_xtvwv"), SubResource("Resource_7slrn"), SubResource("Resource_xax18"), SubResource("Resource_nd3iv"), SubResource("Resource_id04o"), SubResource("Resource_qq816"), SubResource("Resource_hld1t")])
+layers = Array[ExtResource("1_6b64r")]([SubResource("Resource_ucg8h"), SubResource("Resource_sxmrr"), SubResource("Resource_tmoe8"), SubResource("Resource_hgjip"), SubResource("Resource_3gt75"), SubResource("Resource_twq84"), SubResource("Resource_shldr"), SubResource("Resource_xtvwv"), SubResource("Resource_7slrn"), SubResource("Resource_xax18"), SubResource("Resource_nd3iv"), SubResource("Resource_id04o"), SubResource("Resource_qq816"), SubResource("Resource_hld1t")])
+actions = Array[ExtResource("1_xax18")]([ExtResource("2_w0wan"), ExtResource("3_inch5"), ExtResource("4_h8a4v"), ExtResource("5_bt4cv"), ExtResource("6_oglsu"), ExtResource("7_rkedi"), ExtResource("8_f3a3f"), ExtResource("9_gu5og"), ExtResource("10_umerb"), ExtResource("11_5sbi1"), ExtResource("12_n42i4"), ExtResource("13_j1b64"), ExtResource("14_tunda"), ExtResource("15_e0w7e"), ExtResource("16_ksbfg"), ExtResource("17_g65fg"), ExtResource("18_yitx2"), ExtResource("19_4h7bk"), ExtResource("20_vcjga"), ExtResource("21_silpf"), ExtResource("22_x3f44"), ExtResource("24_4npmv"), ExtResource("25_gcxjj")])
+bare_hands = ExtResource("2_nd3iv")

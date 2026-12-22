@@ -1,0 +1,172 @@
+@tool
+class_name ActionClip
+extends Resource
+## A short movement with a start and an end, such as an attack, a roll or a pull-up.
+##
+## It is a list of [ActionKey]s that the body flows through. The body moves from whatever it
+## is doing into the first key, and from the last key back, so a clip needs no key for the
+## stance around it. Play it with [method ProceduralCharacter2D.play_action].
+
+## What a clip is for. Used to sort them in lists.
+enum Kind { ATTACK, DEFENSE, MOVEMENT, CLIMBING, REACTION, EMOTE }
+## Which legs a clip uses.
+enum Legs {
+	## The clip moves the legs from start to end.
+	ALWAYS,
+	## The clip moves the legs when the character stands still. When it walks or runs, the
+	## legs keep walking and only the upper body plays the clip.
+	STANDING,
+	## The legs are left alone.
+	NEVER,
+}
+
+## Name used in code and to turn the clip on or off for a character.
+@export var id: StringName = &"":
+	set(value):
+		id = value
+		emit_changed()
+
+## Name shown to people.
+@export var display_name: String = "":
+	set(value):
+		display_name = value
+		emit_changed()
+
+## What the clip is for.
+@export var kind: Kind = Kind.ATTACK:
+	set(value):
+		kind = value
+		emit_changed()
+
+@export_group("Timing")
+## How long the whole clip takes. The time after the last key is spent going back to the
+## stance.
+@export_range(0.01, 20.0, 0.01, "suffix:s") var length: float = 1.0:
+	set(value):
+		length = value
+		emit_changed()
+
+## How fast it plays.
+@export_range(0.05, 4.0, 0.01) var speed: float = 1.0:
+	set(value):
+		speed = value
+		emit_changed()
+
+## Repeats the part between [member loop_from] and [member loop_to] until the clip is
+## released, for example while the block button is held.
+@export var loops: bool = false:
+	set(value):
+		loops = value
+		emit_changed()
+
+## Where the repeated part starts.
+@export_range(0.0, 20.0, 0.001, "suffix:s") var loop_from: float = 0.0:
+	set(value):
+		loop_from = value
+		emit_changed()
+
+## Where the repeated part ends.
+@export_range(0.0, 20.0, 0.001, "suffix:s") var loop_to: float = 0.0:
+	set(value):
+		loop_to = value
+		emit_changed()
+
+## From this moment another clip may follow, as in a combo. 0 means only at the end.
+@export_range(0.0, 20.0, 0.001, "suffix:s") var next_from: float = 0.0:
+	set(value):
+		next_from = value
+		emit_changed()
+
+@export_group("Movement")
+## The poses, in order of time.
+@export var keys: Array[ActionKey] = []:
+	set(value):
+		ChangeRelay.relink(self, keys, value)
+		keys = value
+		emit_changed()
+
+## Which legs the clip uses.
+@export var legs: Legs = Legs.STANDING:
+	set(value):
+		legs = value
+		emit_changed()
+
+## How far the hips lead and the weapon trails, from 0 (all together) to 1. This makes a blow
+## travel from the ground up through the body.
+@export_range(0.0, 2.0, 0.01) var follow_through: float = 1.0:
+	set(value):
+		follow_through = value
+		emit_changed()
+
+## The hands hold on to fixed places, as on a ladder or a ledge. See
+## [member ActionKey.near_handhold].
+@export var handholds: bool = false:
+	set(value):
+		handholds = value
+		emit_changed()
+
+## The near arm and the weapon stay as the weapon's [WeaponStyle] holds them.
+@export var keeps_hold: bool = false:
+	set(value):
+		keeps_hold = value
+		emit_changed()
+
+## Put the weapon on the back while the clip plays, to free both hands.
+@export var stows_weapon: bool = false:
+	set(value):
+		stows_weapon = value
+		emit_changed()
+
+## The clip moves the character up and down as well, without gravity.
+@export var flies: bool = false:
+	set(value):
+		flies = value
+		emit_changed()
+
+## Clip to go on with when this one ends.
+@export var then: ActionClip:
+	set(value):
+		then = value
+		emit_changed()
+
+## Draw the far arm in front of the body.
+@export var far_arm_in_front: bool = false:
+	set(value):
+		far_arm_in_front = value
+		emit_changed()
+
+@export_group("Strike")
+## The weapon leaves a streak from this moment.
+@export_range(0.0, 20.0, 0.001, "suffix:s") var strike_from: float = 0.0:
+	set(value):
+		strike_from = value
+		emit_changed()
+
+## The streak ends here. No later than [member strike_from] means no strike.
+@export_range(0.0, 20.0, 0.001, "suffix:s") var strike_to: float = 0.0:
+	set(value):
+		strike_to = value
+		emit_changed()
+
+
+## Returns whether the clip hits something at some point.
+func strikes() -> bool:
+	return strike_to > strike_from
+
+
+## Returns whether the clip moves the character along by itself.
+func travels() -> bool:
+	for key: ActionKey in keys:
+		if key != null and key.travel != Vector2.ZERO:
+			return true
+	return false
+
+
+## Returns the moment of the first key, by which the body has left its stance.
+func lead_in() -> float:
+	return keys[0].time if not keys.is_empty() and keys[0] != null else 0.0
+
+
+## Returns the moment of the last key, when the body starts to go back to its stance.
+func lead_out() -> float:
+	return keys[-1].time if not keys.is_empty() and keys[-1] != null else length

@@ -8,10 +8,15 @@ extends MotionLayer
 ## forearm points. Its weight shows when the body starts, stops, jumps or lands: the tip is
 ## thrown the other way and springs back. Its tip is kept off the ground.
 ##
+## When a [WeaponHoldLayer] or [ActionLayer] says how the weapon is held, that is followed
+## instead of the carry angles here, and the far hand is put on the weapon if it helps hold it.
+##
 ## Angles are measured from straight down, positive toward the way the character faces.
 
 ## Most turning speed one frame can add, in radians per second.
 const MAX_THROW: float = 4.0
+## Share of its width an item keeps when seen edge-on.
+const THINNEST: float = 0.18
 
 
 class State:
@@ -92,6 +97,18 @@ class State:
 		ground_clearance = value
 		emit_changed()
 
+## Bone the item rests on when it is put away.
+@export var back_bone: StringName = &"spine":
+	set(value):
+		back_bone = value
+		emit_changed()
+
+## Forearm of the other hand, which helps hold long and heavy weapons.
+@export var far_forearm: StringName = &"forearm_back":
+	set(value):
+		far_forearm = value
+		emit_changed()
+
 
 func create_state() -> RefCounted:
 	return State.new()
@@ -123,6 +140,9 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var item: BoneDefinition = context.rig.find_bone(bone)
 	if item == null or item.tip.length() < 0.001:
 		return
+	if pose.held != null:
+		_follow_hold(pose, context, memory, item)
+		return
 	_hold_arm_steady(pose, context, item.parent_name)
 	var transforms: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
 		context.bones_parent_first, pose
@@ -149,6 +169,68 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var angle: float = memory.swing.update(context.delta, carry)
 	var direction: Vector2 = keep_off_ground(direction_at(angle), grip, length, ground_clearance)
 	RigKinematics.aim_bone(context.bones_parent_first, pose, bone, item.tip, direction, PI, weight)
+
+
+## Points the item the way [member Pose.held] says, with its weight on top, and puts the far
+## hand on it.
+func _follow_hold(pose: Pose, context: MotionContext, memory: State, item: BoneDefinition) -> void:
+	var held: Pose.HeldPose = pose.held
+	var heft: float = context.weapon.heft if context.weapon != null else 1.0
+	if memory.swing == null:
+		memory.swing = SecondOrderFloat.new(frequency, damping, 0.0, held.angle)
+	# A clip can leave the weapon a whole turn further around.
+	memory.swing.value += roundf((held.angle - memory.swing.value) / TAU) * TAU
+	memory.swing.configure(frequency * 1.6 / sqrt(heft), lerpf(0.8, damping, weight_feel), 0.0)
+	var length: float = item.tip.length()
+	memory.swing.kick(_throw(memory, context, length) * (1.0 - held.firmness))
+	var swung: float = memory.swing.update(context.delta, held.angle)
+	var angle: float = lerpf(swung, held.angle, held.firmness)
+	if held.firmness >= 1.0:
+		memory.swing = SecondOrderFloat.new(frequency, damping, 0.0, held.angle)
+
+	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
+		context.bones_parent_first, pose
+	)
+	var grip: Vector2 = bones[bone].origin
+	if held.stowed > 0.0 and context.weapon != null and bones.has(back_bone):
+		var place: Vector2 = context.weapon.stowed_place * context.leg_length / 100.0
+		grip = grip.lerp(bones[back_bone] * place, held.stowed)
+		var on_back: float = (
+			deg_to_rad(context.weapon.stowed_angle) - bones[back_bone].get_rotation()
+		)
+		angle = lerpf(angle, on_back, held.stowed)
+	var clearance: float = lerpf(ground_clearance, 0.0, held.firmness)
+	var direction: Vector2 = direction_at(angle)
+	if context.air_amount < 0.5 and is_zero_approx(pose.spin):
+		direction = keep_off_ground(direction, grip, length + held.slide, clearance)
+	RigKinematics.aim_bone(context.bones_parent_first, pose, bone, item.tip, direction, PI, weight)
+	var hand: Transform2D = bones[item.parent_name]
+	var moved: Vector2 = grip - bones[bone].origin + direction * held.slide * (1.0 - held.stowed)
+	pose.add_offset(bone, hand.basis_xform_inv(moved))
+	pose.multiply_scale(bone, _seen_scale(item, held))
+
+	if held.far_hand > 0.0:
+		var arm: ArmSolver.Arm = ArmSolver.read(context, pose, far_forearm)
+		if arm != null:
+			var far: Vector2 = grip + direction * held.far_grip * cos(held.tilt)
+			# A hand on its way to the weapon goes around the shoulder, not through it.
+			var from: Vector2 = arm.polar()
+			arm.hand = far
+			from = from.lerp(arm.polar(), held.far_hand)
+			ArmSolver.reach(context, pose, arm, arm.point_at(from.x, from.y))
+		pose.far_arm_in_front = pose.far_arm_in_front or held.far_hand > 0.5
+	ArmSolver.settle_elbow(context, pose, far_forearm, held.far_hand > 0.5)
+
+
+## Returns the scale that shows the item rolled around its length and pointing partly at
+## the viewer.
+func _seen_scale(item: BoneDefinition, held: Pose.HeldPose) -> Vector2:
+	var across: float = cos(held.roll)
+	if absf(across) < THINNEST:
+		across = THINNEST if across >= 0.0 else -THINNEST
+	var along: float = maxf(cos(held.tilt), THINNEST)
+	var is_upright: bool = absf(item.tip.y) >= absf(item.tip.x)
+	return Vector2(across, along) if is_upright else Vector2(along, across)
 
 
 ## Calms the swing of the arm whose forearm is [param forearm].

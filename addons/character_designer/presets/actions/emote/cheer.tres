@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_e1csv"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_hcrq1"]
+
+[sub_resource type="Resource" id="Resource_wdale"]
+script = ExtResource("1_e1csv")
+time = 0.16
+hips = Vector2(0, 14)
+torso = 12.0
+head = 4.0
+near_arm = Vector2(34, 56)
+far_arm = Vector2(40, 58)
+weapon_angle = 150.0
+
+[sub_resource type="Resource" id="Resource_tw4di"]
+script = ExtResource("1_e1csv")
+time = 0.32
+hips = Vector2(0, -5)
+torso = -8.0
+head = -14.0
+chest_turn = 0.2
+near_arm = Vector2(172, 96)
+far_arm = Vector2(150, 72)
+weapon_angle = 178.0
+near_foot_pitch = 16.0
+far_foot_pitch = 12.0
+
+[sub_resource type="Resource" id="Resource_pdose"]
+script = ExtResource("1_e1csv")
+time = 0.5
+hips = Vector2(0, 2)
+torso = -6.0
+head = -10.0
+chest_turn = 0.2
+near_arm = Vector2(162, 78)
+far_arm = Vector2(140, 58)
+weapon_angle = 172.0
+near_foot_pitch = 2.0
+far_foot_pitch = 2.0
+
+[sub_resource type="Resource" id="Resource_3ftyq"]
+script = ExtResource("1_e1csv")
+time = 0.68
+hips = Vector2(0, -5)
+torso = -9.0
+head = -15.0
+chest_turn = 0.2
+near_arm = Vector2(173, 97)
+far_arm = Vector2(152, 74)
+weapon_angle = 181.0
+near_foot_pitch = 16.0
+far_foot_pitch = 12.0
+
+[sub_resource type="Resource" id="Resource_p8vwf"]
+script = ExtResource("1_e1csv")
+time = 0.86
+hips = Vector2(0, 2)
+torso = -6.0
+head = -10.0
+chest_turn = 0.2
+near_arm = Vector2(162, 80)
+far_arm = Vector2(140, 60)
+weapon_angle = 173.0
+near_foot_pitch = 2.0
+far_foot_pitch = 2.0
+
+[sub_resource type="Resource" id="Resource_y4mwm"]
+script = ExtResource("1_e1csv")
+time = 1.04
+hips = Vector2(0, -4)
+torso = -9.0
+head = -14.0
+chest_turn = 0.2
+near_arm = Vector2(172, 96)
+far_arm = Vector2(150, 74)
+weapon_angle = 180.0
+near_foot_pitch = 12.0
+far_foot_pitch = 10.0
+
+[sub_resource type="Resource" id="Resource_kopis"]
+script = ExtResource("1_e1csv")
+time = 1.26
+hips = Vector2(0, 2)
+torso = -4.0
+head = -6.0
+chest_turn = 0.2
+near_arm = Vector2(150, 82)
+far_arm = Vector2(110, 62)
+weapon_angle = 168.0
+
+[sub_resource type="Resource" id="Resource_0xvqs"]
+script = ExtResource("1_e1csv")
+time = 1.52
+hips = Vector2(0, 3)
+torso = 2.0
+near_arm = Vector2(24, 82)
+far_arm = Vector2(14, 86)
+weapon_angle = 76.0
+
+[resource]
+script = ExtResource("2_hcrq1")
+id = &"cheer"
+display_name = "Cheer"
+kind = 5
+length = 1.7
+keys = Array[ExtResource("1_e1csv")]([SubResource("Resource_wdale"), SubResource("Resource_tw4di"), SubResource("Resource_pdose"), SubResource("Resource_3ftyq"), SubResource("Resource_p8vwf"), SubResource("Resource_y4mwm"), SubResource("Resource_kopis"), SubResource("Resource_0xvqs")])
+legs = 0
+follow_through = 0.5

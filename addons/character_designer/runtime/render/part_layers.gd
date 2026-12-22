@@ -20,6 +20,8 @@ class Layer:
 	var z_index: int = 0
 	## Has the depth of the item below it. See [member BodyPart.flush].
 	var flush: bool = false
+	## The bone it was drawn for, whichever way it is placed.
+	var bone_name: StringName
 	## The bone the item is fixed to, or null for items that are placed in rig space.
 	var bone: Node2D
 	## Where the item is on its bone.
@@ -37,6 +39,8 @@ var _style: ArtStyle
 var _surfaces: Dictionary[int, ShaderMaterial] = {}
 var _shown_modulate: Color = Color.WHITE
 var _layers: Array[Layer] = []
+## Bones whose parts are drawn at another depth for now, and at which.
+var _raised: Dictionary[StringName, int] = {}
 ## See [method _create_blending_reset]. Null without a style.
 var _blending_reset: Node2D
 
@@ -56,7 +60,14 @@ func _init(style: ArtStyle) -> void:
 
 ## Adds [param item], drawn over everything added before it with the same or a lower
 ## [param z_index]. It is carried by [param bone] if there is one.
-func add(item: Node2D, z_index: int, flush: bool = false, bone: Node2D = null) -> void:
+## [param bone_name] is the bone the item was made for.
+func add(
+	item: Node2D,
+	z_index: int,
+	flush: bool = false,
+	bone: Node2D = null,
+	bone_name: StringName = &""
+) -> void:
 	if not item is Sprite2D:
 		# For the textures painted on parts.
 		item.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -66,6 +77,7 @@ func add(item: Node2D, z_index: int, flush: bool = false, bone: Node2D = null) -
 	layer.z_index = z_index
 	layer.flush = flush
 	layer.bone = bone
+	layer.bone_name = bone_name
 	layer.on_bone = item.transform
 	layer.center = item.transform * _center_of(item)
 	var place: int = _layers.size()
@@ -83,7 +95,7 @@ func _center_of(item: Node2D) -> Vector2:
 
 ## Puts the added items in the node. Call it once, after adding all of them.
 func finish() -> void:
-	var depths: PackedInt32Array = _depths()
+	var depths: PackedInt32Array = _depths(_layers)
 	for index: int in _layers.size():
 		var item: Node2D = _layers[index].item
 		if node is CanvasGroup:
@@ -93,6 +105,39 @@ func finish() -> void:
 		_blending_reset = _create_blending_reset()
 		node.add_child(_blending_reset)
 		_cover_with_reset()
+
+
+## Draws everything on [param bone_name] just above [param z_index], keeping its own order.
+func raise(bone_name: StringName, z_index: int) -> void:
+	if _raised.get(bone_name) != z_index:
+		_raised[bone_name] = z_index
+		_restack()
+
+
+## Puts what is on [param bone_name] back at its own depth.
+func lower(bone_name: StringName) -> void:
+	if _raised.erase(bone_name):
+		_restack()
+
+
+func _restack() -> void:
+	var stacked: Array[Layer] = []
+	for layer: Layer in _layers:
+		if not _raised.has(layer.bone_name):
+			stacked.append(layer)
+	for bone_name: StringName in _raised:
+		var place: int = stacked.size()
+		while place > 0 and stacked[place - 1].z_index > _raised[bone_name]:
+			place -= 1
+		for layer: Layer in _layers:
+			if layer.bone_name == bone_name:
+				stacked.insert(place, layer)
+				place += 1
+	var depths: PackedInt32Array = _depths(stacked)
+	for index: int in stacked.size():
+		node.move_child(stacked[index].item, index)
+		if node is CanvasGroup:
+			stacked[index].item.material = _surface_at(depths[index])
 
 
 func _surface_at(depth: int) -> ShaderMaterial:
@@ -108,10 +153,10 @@ func _surface_at(depth: int) -> ShaderMaterial:
 
 ## Returns the depth of each item, from 1 at the back. Characters with more parts than
 ## there are depths get some that share one.
-func _depths() -> PackedInt32Array:
+func _depths(layers: Array[Layer]) -> PackedInt32Array:
 	var depths: PackedInt32Array = []
 	var depth: int = 0
-	for layer: Layer in _layers:
+	for layer: Layer in layers:
 		if depth == 0 or not layer.flush:
 			depth += 1
 		depths.append(depth)

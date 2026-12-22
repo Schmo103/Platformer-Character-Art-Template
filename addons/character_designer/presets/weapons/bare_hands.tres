@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_rk502"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/jab.tres" id="2_khwxf"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/cross.tres" id="3_ba20j"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/uppercut.tres" id="4_iv7fs"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/bare/bare_guard.tres" id="5_g6dd0"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="6_gbxkl"]
+
+[resource]
+script = ExtResource("6_gbxkl")
+display_name = "Bare hands"
+actions = Array[ExtResource("1_rk502")]([ExtResource("2_khwxf"), ExtResource("3_ba20j"), ExtResource("4_iv7fs"), ExtResource("5_g6dd0")])

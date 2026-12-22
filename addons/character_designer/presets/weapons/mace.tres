@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_2srrm"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/mace/mace_smash.tres" id="2_lrj7r"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/mace/mace_swing.tres" id="3_e0641"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/mace/mace_guard.tres" id="4_3o8od"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="5_mguxx"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="6_d1c5m"]
+
+[sub_resource type="Resource" id="Resource_dvxed"]
+script = ExtResource("5_mguxx")
+arm = Vector2(36, 66)
+weapon_angle = 150.0
+
+[sub_resource type="Resource" id="Resource_a17sa"]
+script = ExtResource("5_mguxx")
+arm = Vector2(10, 92)
+weapon_angle = 48.0
+torso = 5.0
+stance = 12.0
+crouch = 5.0
+
+[sub_resource type="Resource" id="Resource_do26e"]
+script = ExtResource("5_mguxx")
+arm = Vector2(34, 78)
+arm_swing = 0.22
+weapon_angle = 136.0
+
+[sub_resource type="Resource" id="Resource_n7vc0"]
+script = ExtResource("5_mguxx")
+arm = Vector2(4, 95)
+arm_swing = 0.45
+weapon_angle = 28.0
+
+[resource]
+script = ExtResource("6_d1c5m")
+display_name = "Mace"
+idle = SubResource("Resource_a17sa")
+walk = SubResource("Resource_n7vc0")
+run = SubResource("Resource_do26e")
+air = SubResource("Resource_dvxed")
+stowed_place = Vector2(-10, -22)
+stowed_angle = 206.0
+actions = Array[ExtResource("1_2srrm")]([ExtResource("2_lrj7r"), ExtResource("3_e0641"), ExtResource("4_3o8od")])
+heft = 1.6

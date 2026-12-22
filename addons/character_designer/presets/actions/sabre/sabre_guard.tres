@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_wqkjn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_q54fx"]
+
+[sub_resource type="Resource" id="Resource_dipu0"]
+script = ExtResource("1_wqkjn")
+time = 0.09
+hips = Vector2(-7, 10)
+torso = 2.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(106, 86)
+far_arm = Vector2(-24, 66)
+weapon_angle = 62.0
+weapon_roll = 180.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_5mx37"]
+script = ExtResource("1_wqkjn")
+time = 0.5
+hips = Vector2(-8, 11.4)
+torso = 3.2
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(106, 86)
+far_arm = Vector2(-24, 66)
+weapon_angle = 63.5
+weapon_roll = 180.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_bt1vy"]
+script = ExtResource("1_wqkjn")
+time = 0.76
+hips = Vector2(-7, 10)
+torso = 2.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(106, 86)
+far_arm = Vector2(-24, 66)
+weapon_angle = 62.0
+weapon_roll = 180.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[resource]
+script = ExtResource("2_q54fx")
+id = &"sabre_guard"
+display_name = "Hanging guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_wqkjn")]([SubResource("Resource_dipu0"), SubResource("Resource_5mx37"), SubResource("Resource_bt1vy")])
+follow_through = 0.3

@@ -169,6 +169,13 @@ const RESHAPE_GRID: Vector2i = Vector2i(5, 8)
 		collision_margin = value
 		emit_changed()
 
+## For capes: limbs push the cloth back but never forward, so a raised leg does not drag it
+## around to the front.
+@export var stays_behind: bool = false:
+	set(value):
+		stays_behind = value
+		emit_changed()
+
 ## Keeps the cloth above the ground under the feet while standing.
 @export var collide_with_ground: bool = true:
 	set(value):

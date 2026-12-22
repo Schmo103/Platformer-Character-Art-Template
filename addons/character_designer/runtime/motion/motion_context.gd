@@ -36,6 +36,15 @@ var run_amount: float = 0.0
 var air_amount: float = 0.0
 ## Transform from rig space to world space.
 var rig_to_world: Transform2D = Transform2D.IDENTITY
+## How the character's weapon is held, or null without a weapon.
+var weapon: WeaponStyle
+## The clip the character is playing, if any.
+var action: ActionPlayer = ActionPlayer.new()
+## Length of a leg, in character pixels.
+var leg_length: float = 1.0
+## Where each elbow was last frame, from its shoulder, by forearm. See
+## [method ArmSolver.settle_elbow].
+var elbows: Dictionary[StringName, Vector2] = {}
 ## Finds ground between two world points. Called as
 ## [code]ground_probe.call(from, to, collision_mask)[/code] and returns a [Dictionary] with
 ## [code]position[/code] and [code]normal[/code], or an empty one if nothing was hit.
@@ -74,7 +83,9 @@ func update(
 ## body is seen side-on. See [TurnView] for how the turn is drawn.
 func _update_facing(motion_set: MotionSet, rig_scale: float) -> void:
 	var wanted: float = signf(_turn)
-	if absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
+	# A body that is rolled or stepping back by a clip keeps facing the same way.
+	var led: bool = action.is_moving_character() or (action.clip != null and action.clip.flies)
+	if not led and absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
 		wanted = signf(input.velocity.x)
 	if motion_set.turn_time > 0.0:
 		_turn = move_toward(_turn, wanted, 2.0 * delta / motion_set.turn_time)

@@ -229,11 +229,16 @@ func _put_on(kit: PartKit) -> void:
 	var colors: Dictionary[StringName, Color] = kit.add_missing_colors(palette.colors)
 	if undo_redo == null:
 		_definition.parts = parts
+		if kit.group == PartKit.WEAPON_GROUP:
+			_definition.weapon = kit.weapon
 		palette.colors = colors
 		return
 	undo_redo.create_action("Put on %s" % kit.display_name, UndoRedo.MERGE_DISABLE, _definition)
 	undo_redo.add_do_property(_definition, &"parts", parts)
 	undo_redo.add_undo_property(_definition, &"parts", _definition.parts)
+	if kit.group == PartKit.WEAPON_GROUP:
+		undo_redo.add_do_property(_definition, &"weapon", kit.weapon)
+		undo_redo.add_undo_property(_definition, &"weapon", _definition.weapon)
 	undo_redo.add_do_property(palette, &"colors", colors)
 	undo_redo.add_undo_property(palette, &"colors", palette.colors)
 	undo_redo.commit_action()

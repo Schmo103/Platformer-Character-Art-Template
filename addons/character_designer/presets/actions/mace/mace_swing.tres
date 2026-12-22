@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_d1tb1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_jp02k"]
+
+[sub_resource type="Resource" id="Resource_3wckn"]
+script = ExtResource("1_d1tb1")
+time = 0.19
+hips = Vector2(-10, 8)
+torso = -2.0
+chest_turn = -1.0
+hips_turn = -0.6
+near_arm = Vector2(-62, 92)
+far_arm = Vector2(66, 76)
+weapon_angle = -96.0
+weapon_roll = 180.0
+weapon_tilt = 20.0
+far_foot = Vector2(6, -7)
+far_foot_pitch = -10.0
+
+[sub_resource type="Resource" id="Resource_glb1d"]
+script = ExtResource("1_d1tb1")
+time = 0.265
+hips = Vector2(6, 10)
+torso = 10.0
+chest_turn = 0.1
+hips_turn = 0.4
+near_arm = Vector2(10, 86)
+far_arm = Vector2(24, 62)
+weapon_angle = -10.0
+weapon_roll = 180.0
+weapon_tilt = 62.0
+near_foot_pitch = 16.0
+far_foot = Vector2(22, 0)
+
+[sub_resource type="Resource" id="Resource_xt1gi"]
+script = ExtResource("1_d1tb1")
+time = 0.325
+hips = Vector2(19, 12)
+torso = 14.0
+head = 3.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(74, 98)
+far_arm = Vector2(-34, 72)
+weapon_angle = 84.0
+weapon_roll = 180.0
+weapon_tilt = 18.0
+near_foot_pitch = 32.0
+far_foot = Vector2(22, 0)
+
+[sub_resource type="Resource" id="Resource_hosmv"]
+script = ExtResource("1_d1tb1")
+time = 0.45
+hips = Vector2(21, 13)
+torso = 12.0
+head = 3.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(96, 88)
+far_arm = Vector2(-48, 78)
+weapon_angle = 126.0
+weapon_roll = 180.0
+near_foot_pitch = 35.0
+far_foot = Vector2(22, 0)
+
+[sub_resource type="Resource" id="Resource_fuaij"]
+script = ExtResource("1_d1tb1")
+time = 0.67
+hips = Vector2(7, 8)
+torso = 7.0
+chest_turn = 0.3
+hips_turn = 0.2
+near_arm = Vector2(34, 82)
+far_arm = Vector2(-8, 86)
+weapon_angle = 76.0
+weapon_roll = 40.0
+near_foot_pitch = 8.0
+far_foot = Vector2(10, -7)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_dfonh"]
+script = ExtResource("1_d1tb1")
+time = 0.76
+hips = Vector2(2, 5)
+torso = 5.0
+chest_turn = 0.1
+near_arm = Vector2(13, 91)
+far_arm = Vector2(-8, 86)
+weapon_angle = 50.0
+
+[resource]
+script = ExtResource("2_jp02k")
+id = &"mace_swing"
+display_name = "Round swing"
+length = 0.82
+next_from = 0.47
+keys = Array[ExtResource("1_d1tb1")]([SubResource("Resource_3wckn"), SubResource("Resource_glb1d"), SubResource("Resource_xt1gi"), SubResource("Resource_hosmv"), SubResource("Resource_fuaij"), SubResource("Resource_dfonh")])
+strike_from = 0.2
+strike_to = 0.36

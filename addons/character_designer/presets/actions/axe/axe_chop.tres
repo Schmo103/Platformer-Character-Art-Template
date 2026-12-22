@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_japky"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_ykei6"]
+
+[sub_resource type="Resource" id="Resource_36kgx"]
+script = ExtResource("1_japky")
+time = 0.17
+hips = Vector2(-9, 2)
+torso = -10.0
+head = -3.0
+chest_turn = -0.7
+hips_turn = -0.4
+near_arm = Vector2(186, 72)
+far_arm = Vector2(72, 80)
+weapon_angle = 236.0
+far_foot = Vector2(8, -11)
+far_foot_pitch = -14.0
+
+[sub_resource type="Resource" id="Resource_u8ee3"]
+script = ExtResource("1_japky")
+time = 0.245
+hips = Vector2(13, 9)
+torso = 12.0
+head = 5.0
+chest_turn = 0.6
+hips_turn = 0.6
+near_arm = Vector2(104, 94)
+far_arm = Vector2(14, 60)
+weapon_angle = 126.0
+near_foot_pitch = 20.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_ehpsc"]
+script = ExtResource("1_japky")
+time = 0.3
+hips = Vector2(20, 16)
+torso = 28.0
+head = 11.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(48, 96)
+far_arm = Vector2(-40, 72)
+weapon_angle = 46.0
+near_foot_pitch = 34.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_dba1a"]
+script = ExtResource("1_japky")
+time = 0.4
+hips = Vector2(21, 18)
+torso = 32.0
+head = 11.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(34, 94)
+far_arm = Vector2(-50, 76)
+weapon_angle = 26.0
+near_foot_pitch = 37.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_5stxc"]
+script = ExtResource("1_japky")
+time = 0.58
+hips = Vector2(9, 8)
+torso = 13.0
+head = 3.0
+chest_turn = 0.3
+hips_turn = 0.2
+near_arm = Vector2(16, 90)
+far_arm = Vector2(-8, 86)
+weapon_angle = 38.0
+near_foot_pitch = 10.0
+far_foot = Vector2(11, -7)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_n4n0i"]
+script = ExtResource("1_japky")
+time = 0.66
+hips = Vector2(3, 4)
+torso = 4.0
+chest_turn = 0.1
+near_arm = Vector2(12, 90)
+far_arm = Vector2(-8, 86)
+weapon_angle = 48.0
+
+[resource]
+script = ExtResource("2_ykei6")
+id = &"axe_chop"
+display_name = "Chop"
+length = 0.72
+next_from = 0.41
+keys = Array[ExtResource("1_japky")]([SubResource("Resource_36kgx"), SubResource("Resource_u8ee3"), SubResource("Resource_ehpsc"), SubResource("Resource_dba1a"), SubResource("Resource_5stxc"), SubResource("Resource_n4n0i")])
+strike_from = 0.18
+strike_to = 0.32

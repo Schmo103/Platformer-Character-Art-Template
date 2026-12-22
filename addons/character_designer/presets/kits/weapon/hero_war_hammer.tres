@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="PartKit" format=3]
 
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/war_hammer.tres" id="weapon_style"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_q084b"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_pgeu5"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_ple6u"]
@@ -368,3 +369,4 @@ colors = Dictionary[StringName, Color]({
 &"wood_light": Color(0.5803922, 0.4392157, 0.29803923, 1),
 &"wood_shade": Color(0.23921569, 0.16470589, 0.1254902, 1)
 })
+weapon = ExtResource("weapon_style")

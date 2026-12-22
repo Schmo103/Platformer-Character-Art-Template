@@ -1,0 +1,673 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_n5r17"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_n83io"]
+
+[sub_resource type="Resource" id="Resource_5tpqw"]
+script = ExtResource("1_n5r17")
+time = 0.3
+hips = Vector2(9.5, 9)
+torso = 4.0
+head = -8.0
+chest_turn = 0.45
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(36, -165)
+near_foot = Vector2(54, 0)
+near_foot_pitch = 8.0
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+
+[sub_resource type="Resource" id="Resource_r33jd"]
+script = ExtResource("1_n5r17")
+time = 0.3625
+hips = Vector2(9.06066, 8.121321)
+torso = 4.765366864730179
+head = -8.0
+chest_turn = 0.5035756805311126
+hips_turn = 0.04592201188381077
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(31.175406, -169.54178)
+near_foot = Vector2(47.77472, -5.277155)
+near_foot_pitch = 16.30037212371826
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -4.125)
+
+[sub_resource type="Resource" id="Resource_2bxqa"]
+script = ExtResource("1_n5r17")
+time = 0.425
+hips = Vector2(8, 6)
+torso = 5.414213562373095
+head = -8.0
+chest_turn = 0.5489949493661167
+hips_turn = 0.0848528137423857
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(27.5481, -180.99403)
+near_foot = Vector2(43.35587, -18.34571)
+near_foot_pitch = 22.192173
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -8.25)
+
+[sub_resource type="Resource" id="Resource_m8lha"]
+script = ExtResource("1_n5r17")
+time = 0.4875
+hips = Vector2(6.9393396, 3.8786798)
+torso = 5.847759065022574
+head = -8.0
+chest_turn = 0.5793431345515802
+hips_turn = 0.1108655439013544
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(26.018244, -196.09709)
+near_foot = Vector2(42.025692, -35.061306)
+near_foot_pitch = 23.96574306488037
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -12.375)
+
+[sub_resource type="Resource" id="Resource_717k6"]
+script = ExtResource("1_n5r17")
+time = 0.55
+hips = Vector2(6.5, 3)
+torso = 6.0
+head = -8.0
+chest_turn = 0.5900000000000001
+hips_turn = 0.12
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(26.965496, -211.59131)
+near_foot = Vector2(44.170174, -51.27958)
+near_foot_pitch = 21.106432914733887
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -16.5)
+
+[sub_resource type="Resource" id="Resource_h78ar"]
+script = ExtResource("1_n5r17")
+time = 0.6125
+hips = Vector2(6.9393396, 3.8786798)
+torso = 5.847759065022574
+head = -8.0
+chest_turn = 0.5793431345515802
+hips_turn = 0.1108655439013544
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(30.15478, -224.21704)
+near_foot = Vector2(49.167038, -62.856163)
+near_foot_pitch = 14.443947
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -20.625)
+
+[sub_resource type="Resource" id="Resource_8isxl"]
+script = ExtResource("1_n5r17")
+time = 0.675
+hips = Vector2(8, 6)
+torso = 5.414213562373095
+head = -8.0
+chest_turn = 0.5489949493661167
+hips_turn = 0.08485281374238571
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(34.794632, -230.7146)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -24.75)
+
+[sub_resource type="Resource" id="Resource_u3jck"]
+script = ExtResource("1_n5r17")
+time = 0.7375
+hips = Vector2(9.06066, 8.121321)
+torso = 4.76536686473018
+head = -8.0
+chest_turn = 0.5035756805311126
+hips_turn = 0.04592201188381079
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -28.875)
+
+[sub_resource type="Resource" id="Resource_y34s0"]
+script = ExtResource("1_n5r17")
+time = 0.8
+hips = Vector2(9.5, 9)
+torso = 4.0
+head = -8.0
+chest_turn = 0.45
+hips_turn = 1.4695761589768237e-17
+near_handhold = Vector2(36, -198)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, 0)
+far_foot_pitch = 8.0
+travel = Vector2(0, -33)
+
+[sub_resource type="Resource" id="Resource_0l7ln"]
+script = ExtResource("1_n5r17")
+time = 0.8625
+hips = Vector2(9.06066, 8.121321)
+torso = 3.2346331352698208
+head = -8.0
+chest_turn = 0.39642431946888745
+hips_turn = -0.04592201188381076
+near_handhold = Vector2(31.175406, -202.54178)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-10.225279, -5.277155)
+far_foot_pitch = 16.30037212371826
+travel = Vector2(0, -37.125)
+
+[sub_resource type="Resource" id="Resource_o5y8p"]
+script = ExtResource("1_n5r17")
+time = 0.925
+hips = Vector2(8, 6)
+torso = 2.585786437626905
+head = -8.0
+chest_turn = 0.3510050506338834
+hips_turn = -0.0848528137423857
+near_handhold = Vector2(27.5481, -213.99403)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-14.64413, -18.34571)
+far_foot_pitch = 22.192173
+travel = Vector2(0, -41.25)
+
+[sub_resource type="Resource" id="Resource_rpkwh"]
+script = ExtResource("1_n5r17")
+time = 0.9875
+hips = Vector2(6.9393396, 3.8786798)
+torso = 2.152240934977427
+head = -8.0
+chest_turn = 0.32065686544841987
+hips_turn = -0.11086554390135438
+near_handhold = Vector2(26.018244, -229.09709)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-15.974307, -35.061306)
+far_foot_pitch = 23.96574306488037
+travel = Vector2(0, -45.375)
+
+[sub_resource type="Resource" id="Resource_qcyl3"]
+script = ExtResource("1_n5r17")
+time = 1.05
+hips = Vector2(6.5, 3)
+torso = 2.0
+head = -8.0
+chest_turn = 0.31
+hips_turn = -0.12
+near_handhold = Vector2(26.965496, -244.59131)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-13.829824, -51.27958)
+far_foot_pitch = 21.106432914733887
+travel = Vector2(0, -49.5)
+
+[sub_resource type="Resource" id="Resource_31jip"]
+script = ExtResource("1_n5r17")
+time = 1.1125
+hips = Vector2(6.9393396, 3.8786798)
+torso = 2.152240934977427
+head = -8.0
+chest_turn = 0.32065686544841987
+hips_turn = -0.11086554390135439
+near_handhold = Vector2(30.15478, -257.21704)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-8.83296, -62.856163)
+far_foot_pitch = 14.443947
+travel = Vector2(0, -53.625)
+
+[sub_resource type="Resource" id="Resource_efp66"]
+script = ExtResource("1_n5r17")
+time = 1.175
+hips = Vector2(8, 6)
+torso = 2.5857864376269046
+head = -8.0
+chest_turn = 0.3510050506338833
+hips_turn = -0.08485281374238572
+near_handhold = Vector2(34.794632, -263.7146)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -57.75)
+
+[sub_resource type="Resource" id="Resource_qipi2"]
+script = ExtResource("1_n5r17")
+time = 1.2375
+hips = Vector2(9.06066, 8.121321)
+torso = 3.234633135269819
+head = -8.0
+chest_turn = 0.39642431946888734
+hips_turn = -0.04592201188381084
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -61.875)
+
+[sub_resource type="Resource" id="Resource_q1m7x"]
+script = ExtResource("1_n5r17")
+time = 1.3
+hips = Vector2(9.5, 9)
+torso = 3.9999999999999996
+head = -8.0
+chest_turn = 0.44999999999999996
+hips_turn = -2.9391523179536474e-17
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(36, -231)
+near_foot = Vector2(54, -66)
+near_foot_pitch = 8.0
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -66)
+
+[sub_resource type="Resource" id="Resource_uwhcg"]
+script = ExtResource("1_n5r17")
+time = 1.3625
+hips = Vector2(9.06066, 8.121321)
+torso = 4.76536686473018
+head = -8.0
+chest_turn = 0.5035756805311126
+hips_turn = 0.045922011883810794
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(31.175406, -235.54178)
+near_foot = Vector2(47.77472, -71.27715)
+near_foot_pitch = 16.30037212371826
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -70.125)
+
+[sub_resource type="Resource" id="Resource_vj4t3"]
+script = ExtResource("1_n5r17")
+time = 1.425
+hips = Vector2(8, 6)
+torso = 5.414213562373095
+head = -8.0
+chest_turn = 0.5489949493661166
+hips_turn = 0.08485281374238568
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(27.5481, -246.99403)
+near_foot = Vector2(43.35587, -84.34571)
+near_foot_pitch = 22.192173
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -74.25)
+
+[sub_resource type="Resource" id="Resource_3vxj7"]
+script = ExtResource("1_n5r17")
+time = 1.4875
+hips = Vector2(6.9393396, 3.8786798)
+torso = 5.847759065022573
+head = -8.0
+chest_turn = 0.5793431345515802
+hips_turn = 0.11086554390135438
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(26.018244, -262.0971)
+near_foot = Vector2(42.025692, -101.06131)
+near_foot_pitch = 23.96574306488037
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -78.375)
+
+[sub_resource type="Resource" id="Resource_33jmj"]
+script = ExtResource("1_n5r17")
+time = 1.55
+hips = Vector2(6.5, 3)
+torso = 6.0
+head = -8.0
+chest_turn = 0.5900000000000001
+hips_turn = 0.12
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(26.965496, -277.5913)
+near_foot = Vector2(44.170174, -117.27958)
+near_foot_pitch = 21.106432914733887
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -82.5)
+
+[sub_resource type="Resource" id="Resource_evvo3"]
+script = ExtResource("1_n5r17")
+time = 1.6125
+hips = Vector2(6.9393396, 3.8786798)
+torso = 5.847759065022574
+head = -8.0
+chest_turn = 0.5793431345515802
+hips_turn = 0.1108655439013544
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(30.15478, -290.21704)
+near_foot = Vector2(49.167038, -128.85617)
+near_foot_pitch = 14.443947
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -86.625)
+
+[sub_resource type="Resource" id="Resource_ajvpf"]
+script = ExtResource("1_n5r17")
+time = 1.675
+hips = Vector2(8, 6)
+torso = 5.414213562373097
+head = -8.0
+chest_turn = 0.5489949493661168
+hips_turn = 0.0848528137423858
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(34.794632, -296.7146)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -90.75)
+
+[sub_resource type="Resource" id="Resource_3omh1"]
+script = ExtResource("1_n5r17")
+time = 1.7375
+hips = Vector2(9.06066, 8.121321)
+torso = 4.765366864730181
+head = -8.0
+chest_turn = 0.5035756805311127
+hips_turn = 0.045922011883810857
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -94.875)
+
+[sub_resource type="Resource" id="Resource_b8ape"]
+script = ExtResource("1_n5r17")
+time = 1.8
+hips = Vector2(9.5, 9)
+torso = 4.000000000000001
+head = -8.0
+chest_turn = 0.45000000000000007
+hips_turn = 4.408728476930471e-17
+near_handhold = Vector2(36, -264)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -66)
+far_foot_pitch = 8.0
+travel = Vector2(0, -99)
+
+[sub_resource type="Resource" id="Resource_y8tox"]
+script = ExtResource("1_n5r17")
+time = 1.8625
+hips = Vector2(9.06066, 8.121321)
+torso = 3.2346331352698203
+head = -8.0
+chest_turn = 0.39642431946888745
+hips_turn = -0.04592201188381078
+near_handhold = Vector2(31.175406, -268.54178)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-10.225279, -71.27715)
+far_foot_pitch = 16.30037212371826
+travel = Vector2(0, -103.125)
+
+[sub_resource type="Resource" id="Resource_4hwnr"]
+script = ExtResource("1_n5r17")
+time = 1.925
+hips = Vector2(8, 6)
+torso = 2.585786437626904
+head = -8.0
+chest_turn = 0.3510050506338833
+hips_turn = -0.08485281374238575
+near_handhold = Vector2(27.5481, -279.99402)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-14.64413, -84.34571)
+far_foot_pitch = 22.192173
+travel = Vector2(0, -107.25)
+
+[sub_resource type="Resource" id="Resource_lrru0"]
+script = ExtResource("1_n5r17")
+time = 1.9875
+hips = Vector2(6.9393396, 3.8786798)
+torso = 2.152240934977427
+head = -8.0
+chest_turn = 0.32065686544841987
+hips_turn = -0.11086554390135436
+near_handhold = Vector2(26.018244, -295.0971)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-15.974307, -101.06131)
+far_foot_pitch = 23.96574306488037
+travel = Vector2(0, -111.375)
+
+[sub_resource type="Resource" id="Resource_v0qwp"]
+script = ExtResource("1_n5r17")
+time = 2.05
+hips = Vector2(6.5, 3)
+torso = 2.0
+head = -8.0
+chest_turn = 0.31
+hips_turn = -0.12
+near_handhold = Vector2(26.965496, -310.5913)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-13.829824, -117.27958)
+far_foot_pitch = 21.106432914733887
+travel = Vector2(0, -115.5)
+
+[sub_resource type="Resource" id="Resource_pific"]
+script = ExtResource("1_n5r17")
+time = 2.1125
+hips = Vector2(6.9393396, 3.8786798)
+torso = 2.1522409349774265
+head = -8.0
+chest_turn = 0.32065686544841987
+hips_turn = -0.1108655439013544
+near_handhold = Vector2(30.15478, -323.21704)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-8.83296, -128.85617)
+far_foot_pitch = 14.443947
+travel = Vector2(0, -119.625)
+
+[sub_resource type="Resource" id="Resource_kb0w6"]
+script = ExtResource("1_n5r17")
+time = 2.175
+hips = Vector2(8, 6)
+torso = 2.5857864376269033
+head = -8.0
+chest_turn = 0.3510050506338832
+hips_turn = -0.08485281374238582
+near_handhold = Vector2(34.794632, -329.7146)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -123.75)
+
+[sub_resource type="Resource" id="Resource_mpf1a"]
+script = ExtResource("1_n5r17")
+time = 2.2375
+hips = Vector2(9.06066, 8.121321)
+torso = 3.234633135269819
+head = -8.0
+chest_turn = 0.39642431946888734
+hips_turn = -0.04592201188381087
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -127.875)
+
+[sub_resource type="Resource" id="Resource_rr5u2"]
+script = ExtResource("1_n5r17")
+time = 2.3
+hips = Vector2(9.5, 9)
+torso = 3.999999999999999
+head = -8.0
+chest_turn = 0.44999999999999996
+hips_turn = -5.878304635907295e-17
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(36, -297)
+near_foot = Vector2(54, -132)
+near_foot_pitch = 8.0
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -132)
+
+[sub_resource type="Resource" id="Resource_wdk02"]
+script = ExtResource("1_n5r17")
+time = 2.3625
+hips = Vector2(9.06066, 8.121321)
+torso = 4.765366864730179
+head = -8.0
+chest_turn = 0.5035756805311126
+hips_turn = 0.045922011883810766
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(31.175406, -301.54178)
+near_foot = Vector2(47.77472, -137.27716)
+near_foot_pitch = 16.30037212371826
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -136.125)
+
+[sub_resource type="Resource" id="Resource_s4p1t"]
+script = ExtResource("1_n5r17")
+time = 2.425
+hips = Vector2(8, 6)
+torso = 5.414213562373096
+head = -8.0
+chest_turn = 0.5489949493661167
+hips_turn = 0.08485281374238574
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(27.5481, -312.99402)
+near_foot = Vector2(43.35587, -150.34572)
+near_foot_pitch = 22.192173
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -140.25)
+
+[sub_resource type="Resource" id="Resource_a5eql"]
+script = ExtResource("1_n5r17")
+time = 2.4875
+hips = Vector2(6.9393396, 3.8786798)
+torso = 5.847759065022573
+head = -8.0
+chest_turn = 0.5793431345515802
+hips_turn = 0.11086554390135436
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(26.018244, -328.0971)
+near_foot = Vector2(42.025692, -167.06131)
+near_foot_pitch = 23.96574306488037
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -144.375)
+
+[sub_resource type="Resource" id="Resource_shhlm"]
+script = ExtResource("1_n5r17")
+time = 2.55
+hips = Vector2(6.5, 3)
+torso = 6.0
+head = -8.0
+chest_turn = 0.5900000000000001
+hips_turn = 0.12
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(26.965496, -343.5913)
+near_foot = Vector2(44.170174, -183.27957)
+near_foot_pitch = 21.106432914733887
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -148.5)
+
+[sub_resource type="Resource" id="Resource_i4l3u"]
+script = ExtResource("1_n5r17")
+time = 2.6125
+hips = Vector2(6.9393396, 3.8786798)
+torso = 5.847759065022574
+head = -8.0
+chest_turn = 0.5793431345515802
+hips_turn = 0.11086554390135442
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(30.15478, -356.21704)
+near_foot = Vector2(49.167038, -194.85617)
+near_foot_pitch = 14.443947
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -152.625)
+
+[sub_resource type="Resource" id="Resource_0qmte"]
+script = ExtResource("1_n5r17")
+time = 2.675
+hips = Vector2(8, 6)
+torso = 5.414213562373098
+head = -8.0
+chest_turn = 0.5489949493661168
+hips_turn = 0.08485281374238582
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(34.794632, -362.7146)
+near_foot = Vector2(54, -198)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -156.75)
+
+[sub_resource type="Resource" id="Resource_121w4"]
+script = ExtResource("1_n5r17")
+time = 2.7375
+hips = Vector2(9.06066, 8.121321)
+torso = 4.765366864730181
+head = -8.0
+chest_turn = 0.5035756805311127
+hips_turn = 0.045922011883810884
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(36, -363)
+near_foot = Vector2(54, -198)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.000000000000002
+travel = Vector2(0, -160.875)
+
+[sub_resource type="Resource" id="Resource_3amcn"]
+script = ExtResource("1_n5r17")
+time = 2.8
+hips = Vector2(9.5, 9)
+torso = 4.000000000000001
+head = -8.0
+chest_turn = 0.4500000000000001
+hips_turn = 7.347880794884119e-17
+near_handhold = Vector2(36, -330)
+far_handhold = Vector2(36, -363)
+near_foot = Vector2(54, -198)
+near_foot_pitch = 8.000000000000002
+far_foot = Vector2(-4, -132)
+far_foot_pitch = 8.0
+travel = Vector2(0, -165)
+
+[resource]
+script = ExtResource("2_n83io")
+id = &"ladder_up"
+display_name = "Climb ladder"
+kind = 3
+length = 3.1999999999999997
+loops = true
+loop_from = 0.8
+loop_to = 1.8
+keys = Array[ExtResource("1_n5r17")]([SubResource("Resource_5tpqw"), SubResource("Resource_r33jd"), SubResource("Resource_2bxqa"), SubResource("Resource_m8lha"), SubResource("Resource_717k6"), SubResource("Resource_h78ar"), SubResource("Resource_8isxl"), SubResource("Resource_u3jck"), SubResource("Resource_y34s0"), SubResource("Resource_0l7ln"), SubResource("Resource_o5y8p"), SubResource("Resource_rpkwh"), SubResource("Resource_qcyl3"), SubResource("Resource_31jip"), SubResource("Resource_efp66"), SubResource("Resource_qipi2"), SubResource("Resource_q1m7x"), SubResource("Resource_uwhcg"), SubResource("Resource_vj4t3"), SubResource("Resource_3vxj7"), SubResource("Resource_33jmj"), SubResource("Resource_evvo3"), SubResource("Resource_ajvpf"), SubResource("Resource_3omh1"), SubResource("Resource_b8ape"), SubResource("Resource_y8tox"), SubResource("Resource_4hwnr"), SubResource("Resource_lrru0"), SubResource("Resource_v0qwp"), SubResource("Resource_pific"), SubResource("Resource_kb0w6"), SubResource("Resource_mpf1a"), SubResource("Resource_rr5u2"), SubResource("Resource_wdk02"), SubResource("Resource_s4p1t"), SubResource("Resource_a5eql"), SubResource("Resource_shhlm"), SubResource("Resource_i4l3u"), SubResource("Resource_0qmte"), SubResource("Resource_121w4"), SubResource("Resource_3amcn")])
+legs = 0
+handholds = true
+stows_weapon = true
+flies = true

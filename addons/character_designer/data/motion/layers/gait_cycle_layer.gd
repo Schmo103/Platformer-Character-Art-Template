@@ -198,6 +198,8 @@ func _move_leg(
 	var step: Vector3 = _foot_step(leg, phase, context.run_amount, stride, twist * torso_scale)
 	var place: float = 1.0 if leg.rest_foot.x >= 0.0 else -1.0
 	var stand: float = place * stand_spread * 0.5 * (1.0 - move)
+	var standing: float = place * stand_spread * 0.5
+	pose.standing_feet[foot] = leg.rest_foot + Vector2(standing, 0.0)
 	pose.set_foot_target(
 		foot, leg.rest_foot + Vector2(step.x * move + stand, 0.0), step.y * move, step.z * move
 	)

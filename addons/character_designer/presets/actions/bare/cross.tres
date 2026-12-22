@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_1lmpl"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_ea6wb"]
+
+[sub_resource type="Resource" id="Resource_uxxm0"]
+script = ExtResource("1_1lmpl")
+time = 0.11
+hips = Vector2(-8, 7)
+torso = 1.0
+head = 2.0
+chest_turn = -0.6
+hips_turn = -0.5
+near_arm = Vector2(-6, 48)
+far_arm = Vector2(62, 52)
+far_foot = Vector2(4, -4)
+far_foot_pitch = -6.0
+
+[sub_resource type="Resource" id="Resource_ot7bh"]
+script = ExtResource("1_1lmpl")
+time = 0.18
+hips = Vector2(15, 9)
+torso = 14.0
+head = 5.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(86, 100)
+far_arm = Vector2(44, 46)
+near_foot_pitch = 32.0
+far_foot = Vector2(18, 0)
+
+[sub_resource type="Resource" id="Resource_itpf6"]
+script = ExtResource("1_1lmpl")
+time = 0.24
+hips = Vector2(16, 10)
+torso = 15.0
+head = 5.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(85, 98)
+far_arm = Vector2(42, 46)
+near_foot_pitch = 36.0
+far_foot = Vector2(18, 0)
+
+[sub_resource type="Resource" id="Resource_x0d6f"]
+script = ExtResource("1_1lmpl")
+time = 0.4
+hips = Vector2(5, 6)
+torso = 6.0
+head = 2.0
+chest_turn = 0.1
+hips_turn = 0.1
+near_arm = Vector2(42, 54)
+far_arm = Vector2(56, 52)
+near_foot_pitch = 8.0
+far_foot = Vector2(8, -5)
+far_foot_pitch = 4.0
+
+[sub_resource type="Resource" id="Resource_dl3px"]
+script = ExtResource("1_1lmpl")
+time = 0.49
+hips = Vector2(1, 3)
+torso = 2.0
+head = 1.0
+near_arm = Vector2(28, 72)
+far_arm = Vector2(34, 72)
+
+[resource]
+script = ExtResource("2_ea6wb")
+id = &"cross"
+display_name = "Cross"
+length = 0.56
+next_from = 0.28
+keys = Array[ExtResource("1_1lmpl")]([SubResource("Resource_uxxm0"), SubResource("Resource_ot7bh"), SubResource("Resource_itpf6"), SubResource("Resource_x0d6f"), SubResource("Resource_dl3px")])
+far_arm_in_front = true

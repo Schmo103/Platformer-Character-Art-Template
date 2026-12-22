@@ -49,6 +49,19 @@ signal references_changed
 		motion_set = value
 		emit_changed()
 
+## How the character holds and uses its weapon. Empty for bare hands.
+@export var weapon: WeaponStyle:
+	set(value):
+		ChangeRelay.relink(self, [weapon], [value])
+		weapon = value
+		emit_changed()
+
+## The [member ActionClip.id]s this character may not use.
+@export var disabled_actions: Array[StringName] = []:
+	set(value):
+		disabled_actions = value
+		emit_changed()
+
 ## Pictures shown in the designer's preview to trace over or compare against.
 ## Games ignore them. Changing them emits [signal references_changed] instead of
 ## [signal Resource.changed], so the character is not rebuilt.
@@ -56,3 +69,34 @@ signal references_changed
 	set(value):
 		references = value
 		references_changed.emit()
+
+
+## Returns every clip the character knows: those of its weapon, or of bare hands, and then
+## those of its motion set. With [param only_enabled], leaves out [member disabled_actions].
+func get_actions(only_enabled: bool = true) -> Array[ActionClip]:
+	var known: Array[ActionClip] = []
+	var style: WeaponStyle = get_weapon_style()
+	if style != null:
+		known.append_array(style.actions)
+	if motion_set != null:
+		known.append_array(motion_set.actions)
+	return known.filter(
+		func(clip: ActionClip) -> bool:
+			return clip != null and not (only_enabled and disabled_actions.has(clip.id))
+	)
+
+
+## Returns the clip called [param id], or null if the character does not have it or it is
+## turned off.
+func find_action(id: StringName) -> ActionClip:
+	for clip: ActionClip in get_actions():
+		if clip.id == id:
+			return clip
+	return null
+
+
+## Returns how the character holds its weapon, or its motion set's bare hands without one.
+func get_weapon_style() -> WeaponStyle:
+	if weapon != null:
+		return weapon
+	return motion_set.bare_hands if motion_set != null else null

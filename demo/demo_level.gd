@@ -4,7 +4,7 @@ extends Node2D
 ## In the Inspector, set [member start_character] and add folders to [member character_folders];
 ## every character saved in those folders (and their subfolders) can be loaded.
 ## While playing, press Tab for the next character, 1 to 9 to pick one, or F to see it in
-## the next art style.
+## the next art style. The panel on the right plays the character's animations.
 
 ## Character to start with. Leave empty to start with the first one found.
 @export var start_character: CharacterDefinition
@@ -19,12 +19,16 @@ extends Node2D
 var _style: int = -1
 var _characters: Array[CharacterDefinition] = []
 var _current: int = 0
+var _prop: StageProp
 
 @onready var _character: ProceduralCharacter2D = $Player/Character
 @onready var _name_label: Label = $CharacterName
+@onready var _panel: AnimationPanel = $Interface/AnimationPanel
 
 
 func _ready() -> void:
+	_panel.about_to_play.connect(_prepare_stage)
+	_character.action_finished.connect(_on_action_finished)
 	for folder: String in character_folders:
 		_collect_characters(folder)
 	if start_character != null and not _characters.has(start_character):
@@ -54,6 +58,7 @@ func _show(index: int) -> void:
 	_current = index
 	_character.definition = _characters[index]
 	_character.style_override = styles[_style] if _style >= 0 else null
+	_panel.show_character(_character)
 	var style: ArtStyle = _character.style_override
 	if style == null:
 		style = _characters[index].style
@@ -67,6 +72,36 @@ func _show(index: int) -> void:
 			style.display_name if style != null else "as painted"
 		]
 	)
+
+
+## Puts up what the animation needs, such as a ladder, right in front of the character.
+func _prepare_stage(clip: ActionClip) -> void:
+	_clear_stage()
+	_prop = StageProp.create_for(clip)
+	if _prop == null:
+		return
+	var player: Node2D = _character.get_parent()
+	var unit: float = _character.get_leg_length() * _character.scale.x / 100.0
+	_prop.position = player.position
+	_prop.scale = Vector2(unit * _character.get_facing(), unit)
+	add_child(_prop)
+	player.position.y -= StageProp.START_HEIGHTS.get(clip.id, 0.0) * unit
+	player.reset_physics_interpolation()
+
+
+func _on_action_finished(clip: ActionClip) -> void:
+	if _prop == null:
+		return
+	if clip.id == &"ledge_climb":
+		_prop.become_solid()
+	else:
+		_clear_stage()
+
+
+func _clear_stage() -> void:
+	if is_instance_valid(_prop):
+		_prop.leave()
+	_prop = null
 
 
 func _collect_characters(folder: String) -> void:

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_kokk5"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_8wkl1"]
+
+[sub_resource type="Resource" id="Resource_ob8br"]
+script = ExtResource("1_kokk5")
+time = 0.22
+hips = Vector2(-10, 3)
+torso = -13.0
+head = -3.0
+chest_turn = -0.8
+hips_turn = -0.5
+near_arm = Vector2(182, 82)
+far_arm = Vector2(78, 82)
+weapon_angle = 226.0
+far_foot = Vector2(9, -13)
+far_foot_pitch = -14.0
+
+[sub_resource type="Resource" id="Resource_y5vux"]
+script = ExtResource("1_kokk5")
+time = 0.305
+hips = Vector2(13, 10)
+torso = 12.0
+head = 5.0
+chest_turn = 0.6
+hips_turn = 0.6
+near_arm = Vector2(108, 95)
+far_arm = Vector2(16, 60)
+weapon_angle = 130.0
+near_foot_pitch = 20.0
+far_foot = Vector2(27, 0)
+
+[sub_resource type="Resource" id="Resource_6527c"]
+script = ExtResource("1_kokk5")
+time = 0.36
+hips = Vector2(22, 19)
+torso = 32.0
+head = 12.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(50, 97)
+far_arm = Vector2(-42, 72)
+weapon_angle = 48.0
+near_foot_pitch = 36.0
+far_foot = Vector2(27, 0)
+
+[sub_resource type="Resource" id="Resource_7fnww"]
+script = ExtResource("1_kokk5")
+time = 0.5
+hips = Vector2(23, 22)
+torso = 37.0
+head = 13.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(38, 96)
+far_arm = Vector2(-52, 76)
+weapon_angle = 30.0
+near_foot_pitch = 39.0
+far_foot = Vector2(27, 0)
+
+[sub_resource type="Resource" id="Resource_36a7g"]
+script = ExtResource("1_kokk5")
+time = 0.71
+hips = Vector2(9, 10)
+torso = 16.0
+head = 3.0
+chest_turn = 0.3
+hips_turn = 0.2
+near_arm = Vector2(14, 92)
+far_arm = Vector2(-8, 86)
+weapon_angle = 34.0
+near_foot_pitch = 10.0
+far_foot = Vector2(12, -7)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_4vdrb"]
+script = ExtResource("1_kokk5")
+time = 0.79
+hips = Vector2(3, 5)
+torso = 6.0
+chest_turn = 0.1
+near_arm = Vector2(10, 92)
+far_arm = Vector2(-8, 86)
+weapon_angle = 44.0
+
+[resource]
+script = ExtResource("2_8wkl1")
+id = &"mace_smash"
+display_name = "Smash"
+length = 0.86
+next_from = 0.52
+keys = Array[ExtResource("1_kokk5")]([SubResource("Resource_ob8br"), SubResource("Resource_y5vux"), SubResource("Resource_6527c"), SubResource("Resource_7fnww"), SubResource("Resource_36a7g"), SubResource("Resource_4vdrb")])
+strike_from = 0.225
+strike_to = 0.38

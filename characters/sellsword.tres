@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CharacterDefinition" format=3]
 
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/axe.tres" id="weapon_style"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid_motion.tres" id="30_motion"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/palette.gd" id="15_a45xu"]
 [ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="16_q6v0v"]
@@ -2458,6 +2459,7 @@ drag = 0.14
 stiffness = 0.05
 max_bend = 0.4886921905584123
 collide_with = Array[StringName]([&"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
+stays_behind = true
 smoothing = 2
 color_slot = &"mantle"
 shade_slot = &"mantle_shade"
@@ -2860,3 +2862,4 @@ parts = Array[ExtResource("16_q6v0v")]([SubResource("Resource_8tn73"), SubResour
 palette = SubResource("Resource_18w7p")
 style = ExtResource("25_jcldh")
 motion_set = ExtResource("30_motion")
+weapon = ExtResource("weapon_style")

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_6bts2"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_chop.tres" id="2_fkkah"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_hook.tres" id="3_c0nbf"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_cleave.tres" id="4_ir1v8"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/axe/axe_guard.tres" id="5_n7a83"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="6_il5oi"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="7_71ub8"]
+
+[sub_resource type="Resource" id="Resource_x6npa"]
+script = ExtResource("6_il5oi")
+arm = Vector2(36, 66)
+weapon_angle = 150.0
+
+[sub_resource type="Resource" id="Resource_t8t48"]
+script = ExtResource("6_il5oi")
+arm = Vector2(12, 90)
+weapon_angle = 52.0
+torso = 3.0
+stance = 10.0
+crouch = 4.0
+
+[sub_resource type="Resource" id="Resource_5i2o3"]
+script = ExtResource("6_il5oi")
+arm = Vector2(36, 76)
+arm_swing = 0.22
+weapon_angle = 136.0
+
+[sub_resource type="Resource" id="Resource_0l0o0"]
+script = ExtResource("6_il5oi")
+arm = Vector2(6, 94)
+arm_swing = 0.4
+weapon_angle = 34.0
+
+[resource]
+script = ExtResource("7_71ub8")
+display_name = "Axe"
+idle = SubResource("Resource_t8t48")
+walk = SubResource("Resource_0l0o0")
+run = SubResource("Resource_5i2o3")
+air = SubResource("Resource_x6npa")
+stowed_place = Vector2(-10, -22)
+stowed_angle = 206.0
+actions = Array[ExtResource("1_6bts2")]([ExtResource("2_fkkah"), ExtResource("3_c0nbf"), ExtResource("4_ir1v8"), ExtResource("5_n7a83")])
+heft = 1.3

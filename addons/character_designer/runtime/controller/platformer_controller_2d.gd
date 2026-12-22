@@ -23,6 +23,10 @@ signal landed(impact_speed: float)
 ## When false, input is ignored, as if no buttons were pressed. Gravity still applies.
 @export var input_enabled: bool = true
 
+## The character that shows this body. Clips such as rolls move the body through it. Left
+## empty, a child is used.
+@export var character: ProceduralCharacter2D
+
 @export_group("Input actions")
 @export var move_left_action: StringName = &"move_left"
 @export var move_right_action: StringName = &"move_right"
@@ -40,6 +44,10 @@ var _was_on_floor: bool = true
 func _ready() -> void:
 	_add_default_bindings()
 	_was_on_floor = is_on_floor()
+	if character == null:
+		for child: Node in get_children():
+			if child is ProceduralCharacter2D:
+				character = child as ProceduralCharacter2D
 
 
 func _physics_process(delta: float) -> void:
@@ -57,6 +65,14 @@ func _physics_process(delta: float) -> void:
 	velocity.x = movement.next_speed(
 		velocity.x, direction, _pressed(run_action), on_floor, at_apex, delta
 	)
+	if character != null and character.is_action_moving_body():
+		var led: Vector2 = character.plan_action_velocity(delta)
+		velocity.x = led.x
+		if character.get_action().flies:
+			velocity.y = led.y
+			move_and_slide()
+			_was_on_floor = is_on_floor()
+			return
 	# Gravity is applied in two halves around the move so the arc is exact at any frame
 	# rate and a full jump reaches exactly the jump height.
 	if not on_floor:

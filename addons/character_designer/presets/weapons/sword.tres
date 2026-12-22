@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_4ek6v"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_cut.tres" id="2_5vbaf"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_rising.tres" id="3_u40t8"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_thrust.tres" id="4_2uun3"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sword/sword_guard.tres" id="5_rmps2"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="6_hnssd"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="7_b40lk"]
+
+[sub_resource type="Resource" id="Resource_40sn2"]
+script = ExtResource("6_hnssd")
+arm = Vector2(30, 68)
+weapon_angle = 140.0
+
+[sub_resource type="Resource" id="Resource_ywf6x"]
+script = ExtResource("6_hnssd")
+arm = Vector2(14, 86)
+weapon_angle = 64.0
+torso = 1.0
+stance = 8.0
+crouch = 3.0
+
+[sub_resource type="Resource" id="Resource_ck52x"]
+script = ExtResource("6_hnssd")
+arm = Vector2(38, 78)
+arm_swing = 0.2
+weapon_angle = 138.0
+
+[sub_resource type="Resource" id="Resource_rrnht"]
+script = ExtResource("6_hnssd")
+arm = Vector2(8, 92)
+arm_swing = 0.35
+weapon_angle = 42.0
+
+[resource]
+script = ExtResource("7_b40lk")
+display_name = "Sword"
+idle = SubResource("Resource_ywf6x")
+walk = SubResource("Resource_rrnht")
+run = SubResource("Resource_ck52x")
+air = SubResource("Resource_40sn2")
+actions = Array[ExtResource("1_4ek6v")]([ExtResource("2_5vbaf"), ExtResource("3_u40t8"), ExtResource("4_2uun3"), ExtResource("5_rmps2")])

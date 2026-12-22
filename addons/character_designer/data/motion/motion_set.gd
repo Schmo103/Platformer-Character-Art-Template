@@ -52,3 +52,17 @@ extends Resource
 		ChangeRelay.relink(self, layers, value)
 		layers = value
 		emit_changed()
+
+## Clips every character with this set can play, such as rolling and climbing.
+@export var actions: Array[ActionClip] = []:
+	set(value):
+		ChangeRelay.relink(self, actions, value)
+		actions = value
+		emit_changed()
+
+## Stance and attacks of a character without a weapon.
+@export var bare_hands: WeaponStyle:
+	set(value):
+		ChangeRelay.relink(self, [bare_hands], [value])
+		bare_hands = value
+		emit_changed()

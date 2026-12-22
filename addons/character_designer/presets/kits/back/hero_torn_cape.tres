@@ -221,6 +221,7 @@ hem_cut = PackedVector2Array(0, 0.94000006, 0.05, 1, 0.1, 0.86, 0.16000001, 0.97
 folds = false
 inertia = 0.85
 collide_with = Array[StringName]([&"thigh_front", &"thigh_back", &"shin_front", &"shin_back"])
+stays_behind = true
 smoothing = 1
 color_slot = &"mantle"
 shade_slot = &"mantle_shade"

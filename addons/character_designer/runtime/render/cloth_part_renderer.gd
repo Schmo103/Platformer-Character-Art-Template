@@ -89,6 +89,9 @@ func _share_sides() -> void:
 	if shared.has(1) and shared.has(-1):
 		for column: int in range(1, _part.columns - 1):
 			shared[column] = 0
+	if _part.stays_behind:
+		for column: int in _part.columns:
+			shared[column] = mini(shared[column], 0)
 	# Packed arrays are copied on assignment, so each collider gets its own copy.
 	for collider: Dictionary in _colliders:
 		collider[&"sides"] = shared

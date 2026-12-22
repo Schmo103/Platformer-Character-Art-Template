@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_me174"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_u2rj3"]
+
+[sub_resource type="Resource" id="Resource_lq0qy"]
+script = ExtResource("1_me174")
+time = 0.18
+hips = Vector2(0, 24)
+torso = 26.0
+head = 22.0
+far_arm = Vector2(22, 84)
+
+[sub_resource type="Resource" id="Resource_5jbin"]
+script = ExtResource("1_me174")
+time = 0.4
+hips = Vector2(2, 56)
+torso = 46.0
+head = 34.0
+chest_turn = -0.4
+far_arm = Vector2(34, 96)
+near_foot = Vector2(-10, 0)
+near_foot_pitch = 36.0
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_lf8br"]
+script = ExtResource("1_me174")
+time = 0.52
+hips = Vector2(2, 57)
+torso = 47.0
+head = 34.0
+chest_turn = -0.4
+far_arm = Vector2(33, 95)
+near_foot = Vector2(-10, 0)
+near_foot_pitch = 36.0
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_cqfg3"]
+script = ExtResource("1_me174")
+time = 0.76
+hips = Vector2(2, 18)
+torso = 16.0
+head = 10.0
+far_arm = Vector2(52, 56)
+near_foot = Vector2(-4, 0)
+near_foot_pitch = 10.0
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_nh54b"]
+script = ExtResource("1_me174")
+time = 0.94
+hips = Vector2(0, 4)
+torso = 3.0
+far_arm = Vector2(14, 84)
+
+[resource]
+script = ExtResource("2_u2rj3")
+id = &"pick_up"
+display_name = "Pick up"
+kind = 5
+length = 1.05
+keys = Array[ExtResource("1_me174")]([SubResource("Resource_lq0qy"), SubResource("Resource_5jbin"), SubResource("Resource_lf8br"), SubResource("Resource_cqfg3"), SubResource("Resource_nh54b")])
+legs = 0
+follow_through = 0.0
+keeps_hold = true

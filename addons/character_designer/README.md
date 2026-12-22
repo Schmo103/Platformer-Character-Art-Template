@@ -19,7 +19,9 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `ClothPart` | A sheet of cloth whose columns swing like scarf ropes: capes, cloaks, skirts, coat tails. Pinned along an edge of a bone, it swings and trails with the character, and can wrap over the front of the body. |
 | `PartDetail` | Something painted on a shape, bend or cloth part: a fold, seam, patch, strand of hair or highlight. It moves with the part. |
 | `Palette` | Named colors. Parts use color names, so a recolor is just a new palette file. |
-| `MotionSet` | Walk and run speeds plus an ordered list of motion layers. |
+| `MotionSet` | Walk and run speeds, an ordered list of motion layers, and the clips every weapon shares (`actions`). |
+| `WeaponStyle` / `WeaponHold` | How a kind of weapon is held standing, walking, running and in the air, and the attacks and guard made for it. |
+| `ActionClip` / `ActionKey` | A movement with a start and an end: an attack, a roll, a pull-up. |
 | `TurnView` | Draws a turn as a body rotating in depth. `MotionSet.turn_time` sets how long it takes. |
 | `MotionLayer` | One animation behavior (see below). |
 | `KeyPose` | A hand-made pose (bone angles in degrees, foot offsets) that layers blend toward. |
@@ -131,9 +133,39 @@ Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `M
 | `SpringBonesLayer` | Follow-through on chosen bones (hair, ears, antennae). |
 | `ChainPhysicsLayer` | Rope physics for a chain of bones (scarves, capes, tails). |
 | `HeldItemLayer` | Points a held item (sword, axe, staff) from its own bone, a child of the hand at the grip: a carry angle each for idle, walk, run and air, the weight of its tip on starts, stops, jumps and landings, and its tip kept off the ground. Draw blades and axe heads with the cutting edge toward -x. The humanoid preset drives a bone named `held_item`. |
+| `WeaponHoldLayer` | Puts the arms, chest and feet the way the character's `WeaponStyle` holds its weapon. |
+| `ActionLayer` | Plays the current `ActionClip` on top of everything else. |
 | `BlinkLayer` | Random blinks by squashing eye bones. |
 
 Springs everywhere use three settings: **frequency** (how fast), **damping** (below 1 wobbles, 1 settles, above 1 is sluggish) and **response** (above 1 overshoots, below 0 anticipates).
+
+## Weapon holds and action clips
+
+A character's `weapon` is a `WeaponStyle` from `presets/weapons/`. Putting a weapon kit on in the Build tab sets it. Without one, the character fights with the motion set's `bare_hands`.
+
+Clips come from two places: `WeaponStyle.actions` (attacks and guards for that weapon) and `MotionSet.actions` (rolls, climbs, reactions, emotes). To take a clip away from one character, add its id to `CharacterDefinition.disabled_actions`.
+
+A clip is a list of `ActionKey`s, and the body flows through them without stopping. To make or change one, open its `.tres` in the inspector:
+
+- Distances are in hundredths of a leg length, so a clip fits short and tall characters. Angles are in degrees from straight down toward the front: 90 is straight ahead, 180 is up.
+- An arm is an angle and a reach, where 100 is a straight arm. The near hand holds the weapon.
+- `follow_through` makes the hips lead and the weapon trail, so a blow travels up through the body.
+- `travel` moves the whole character. Feet stay where they are on the ground while the body passes over them.
+- `next_from` is when a combo may go on. `strike_from` and `strike_to` are when the weapon can hit.
+- `loops` repeats the part from `loop_from` to `loop_to` until it is released, like a held guard.
+
+Weapon edges are drawn toward -x. A cut whose weapon angle grows needs `weapon_roll` 180 to lead with the edge.
+
+Play clips from code:
+
+```gdscript
+if Input.is_action_just_pressed("roll"):
+	character.play_action_by_id(&"roll")
+if Input.is_action_just_released("block"):
+	character.release_action()
+```
+
+`action_started`, `action_struck` and `action_finished` tell your game when to open a hitbox or give control back. `pause_action(seconds)` holds the pose for a moment when a blow lands. Clips such as rolls move the character: `PlatformerController2D` does this through its `character` property, and your own controller can ask `is_action_moving_body()` and use `plan_action_velocity(delta)` as the body's velocity.
 
 ## Use a character in a game
 
@@ -180,5 +212,5 @@ It shows up in the designer's **Add** menu under Motion layers. Anything that ch
 - `data/`: the Resources above. No editor code.
 - `runtime/`: `ProceduralCharacter2D`, poses, solvers and renderers. Used by games; never touches editor code.
 - `editor/`: the Character tab. Only loaded in the editor.
-- `presets/`: starter characters (`hero/`, `humanoid/`, `critter/`), part kits (`kits/`), art styles (`styles/`), paint brushes (`brushes/`) and color schemes (`schemes/`).
+- `presets/`: starter characters (`hero/`, `humanoid/`, `critter/`), part kits (`kits/`), weapon holds (`weapons/`), action clips (`actions/`), art styles (`styles/`), paint brushes (`brushes/`) and color schemes (`schemes/`).
 - `tests/`: GUT unit tests for the animation math.
