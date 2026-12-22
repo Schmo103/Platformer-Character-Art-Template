@@ -274,17 +274,8 @@ func _build_parts(built: CharacterDefinition) -> void:
 		var renderer: Node2D = _create_renderer(part, built.palette, style)
 		if renderer != null:
 			_layers.add(renderer, part.z_index, part.flush, bone)
-	_layers.finish(_reach_of(rest))
+	_layers.finish()
 	_rig_root.add_child(_layers.node)
-
-
-## Returns about where a character with its bones at [param rest] is: around all of them, with
-## room for its movements.
-func _reach_of(rest: Dictionary[StringName, Transform2D]) -> Rect2:
-	var reach: Rect2 = Rect2()
-	for place: Transform2D in rest.values():
-		reach = reach.expand(place.origin)
-	return reach.grow(maxf(reach.size.x, reach.size.y) * 0.25)
 
 
 ## Returns a renderer for parts that are drawn in rig space, or null for other parts.

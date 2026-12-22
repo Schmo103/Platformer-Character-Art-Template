@@ -581,7 +581,7 @@ resource_name = "Folds: Fold"
 script = ExtResource("4_pugyt")
 points = PackedVector2Array(0.21983425, 0.53562677, 0.21602169, 0.71520174, 0.20302431, 0.89477664)
 color_slot = &"deep"
-line_width = 0.9500000000000001
+line_width = 0.95
 taper_start = 1.0
 taper_end = 0.1
 
@@ -1540,7 +1540,8 @@ resource_name = "thigh_back"
 script = ExtResource("9_newc7")
 name = &"thigh_back"
 parent_name = &"hips"
-rest_position = Vector2(4.6, 0)
+rest_position = Vector2(5.6, 0)
+rest_rotation = -0.12217304763960307
 tip = Vector2(0, 24.5)
 
 [sub_resource type="Resource" id="Resource_qta5a"]
@@ -1564,7 +1565,8 @@ resource_name = "thigh_front"
 script = ExtResource("9_newc7")
 name = &"thigh_front"
 parent_name = &"hips"
-rest_position = Vector2(-4.6, 0)
+rest_position = Vector2(-5.6, 0)
+rest_rotation = 0.12217304763960307
 tip = Vector2(0, 24.5)
 
 [sub_resource type="Resource" id="Resource_ok3ru"]
@@ -1588,7 +1590,8 @@ resource_name = "upper_arm_back"
 script = ExtResource("9_newc7")
 name = &"upper_arm_back"
 parent_name = &"spine"
-rest_position = Vector2(10.2, -20.5)
+rest_position = Vector2(12.4, -21.5)
+rest_rotation = -0.2617993877991494
 tip = Vector2(0, 17)
 
 [sub_resource type="Resource" id="Resource_k8u4v"]
@@ -1597,6 +1600,7 @@ script = ExtResource("9_newc7")
 name = &"forearm_back"
 parent_name = &"upper_arm_back"
 rest_position = Vector2(0, 17)
+rest_rotation = 0.10471975511965978
 tip = Vector2(0, 13)
 
 [sub_resource type="Resource" id="Resource_w1ut2"]
@@ -1604,7 +1608,8 @@ resource_name = "upper_arm_front"
 script = ExtResource("9_newc7")
 name = &"upper_arm_front"
 parent_name = &"spine"
-rest_position = Vector2(-10.2, -20.5)
+rest_position = Vector2(-12.4, -21.5)
+rest_rotation = 0.22689280275926285
 tip = Vector2(0, 17)
 
 [sub_resource type="Resource" id="Resource_unnom"]
@@ -1613,6 +1618,7 @@ script = ExtResource("9_newc7")
 name = &"forearm_front"
 parent_name = &"upper_arm_front"
 rest_position = Vector2(0, 17)
+rest_rotation = -0.2792526803190927
 tip = Vector2(0, 13)
 
 [sub_resource type="Resource" id="Resource_i8dpb"]

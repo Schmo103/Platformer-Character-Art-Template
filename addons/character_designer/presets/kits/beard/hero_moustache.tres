@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_ir3yd"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_fktxn"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_aln65"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_fat8e"]
+
+[sub_resource type="Resource" id="Resource_ladl2"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(-2.1, -4.3399997, -1.9599999, -4.06, -1.8199999, -3.78)
+smoothing = 0
+color_slot = &"beard"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_54151"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(-1.12, -3.22, -0.97999996, -2.87, -0.84, -2.52)
+smoothing = 0
+color_slot = &"beard"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_x3ckq"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(0, -2.52, 0.14, -2.1, 0.28, -1.68)
+smoothing = 0
+color_slot = &"beard"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_lntfl"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(1.12, -1.8199999, 1.26, -1.4699999, 1.4, -1.12)
+smoothing = 0
+color_slot = &"beard"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_fvwpt"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(2.3799999, -1.4, 2.52, -1.12, 2.6599998, -0.84)
+smoothing = 0
+color_slot = &"beard"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_t4syh"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(3.5, -2.24, 3.57, -1.89, 3.6399999, -1.54)
+smoothing = 0
+color_slot = &"beard"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_qgr4u"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(-0.56, -3.9199998, -0.42, -3.6399999, -0.28, -3.36)
+smoothing = 0
+color_slot = &"beard"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_pnrde"]
+resource_name = "Mark"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(1.68, -3.6399999, 3.9199998, -3.78, 3.36, -3.08, 2.24, -2.9399998)
+smoothing = 0
+color_slot = &"skin"
+
+[sub_resource type="Resource" id="Resource_8d3oi"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(1.26, -3.78, 1.5699999, -3.83, 1.9599999, -3.8899999, 2.35, -3.9499998, 2.6599998, -3.99, 3, -4, 3.4299998, -4, 3.86, -3.99, 4.2, -3.99)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.6
+taper_start = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_tsdql"]
+resource_name = "Stubble"
+script = ExtResource("3_aln65")
+points = PackedVector2Array(-3.6399999, -7.4199996, -3.21, -6.94, -2.8, -6.44, -2.51, -5.9, -2.1699998, -5.25, -1.8199999, -4.7599998, -1.38, -4.49, -0.78999996, -4.27, -0.28, -4.2, 0.089999996, -4.41, 0.48, -4.7799997, 0.84, -5.04, 1.4399999, -5.14, 2.18, -5.18, 2.8, -5.18, 3.33, -5.15, 3.9599998, -5.0899997, 4.48, -5.04, 4.5699997, -4.62, 4.62, -4.2, 4.5099998, -3.6699998, 4.3399997, -3.04, 4.2, -2.52, 3.36, -0.84, 1.26, -0.28, 0.68, -0.57, -0.01, -0.91999996, -0.56, -1.26, -1.28, -1.89, -2.11, -2.69, -2.8, -3.36)
+smoothing = 0
+color_slot = &"skin_shade"
+shade_slot = &"beard_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"beard_shade"
+shadow_size = 1.2
+light_slot = &"beard_light"
+light_size = 0.4
+details = Array[ExtResource("2_fktxn")]([SubResource("Resource_ladl2"), SubResource("Resource_54151"), SubResource("Resource_x3ckq"), SubResource("Resource_lntfl"), SubResource("Resource_fvwpt"), SubResource("Resource_t4syh"), SubResource("Resource_qgr4u"), SubResource("Resource_pnrde"), SubResource("Resource_8d3oi")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 19
+group = &"beard"
+flush = true
+
+[sub_resource type="Resource" id="Resource_01iub"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(0.84, -4.3399997, 1.3199999, -4.64, 1.8199999, -4.9, 2.3799999, -4.99, 2.9399998, -5.04)
+smoothing = 0
+color_slot = &"beard_light"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_a3j8o"]
+resource_name = "Line"
+script = ExtResource("2_fktxn")
+points = PackedVector2Array(3.5, -5.04, 3.99, -4.9, 4.48, -4.7599998)
+smoothing = 0
+color_slot = &"beard_light"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_3l0fr"]
+resource_name = "Moustache"
+script = ExtResource("3_aln65")
+points = PackedVector2Array(0, -3.22, 0.11, -3.6699998, 0.25, -4.2, 0.42, -4.62, 0.72999996, -4.93, 1.15, -5.25, 1.54, -5.46, 1.9699999, -5.5499997, 2.5, -5.58, 2.9399998, -5.6, 3.51, -5.64, 4.06, -5.6, 4.5899997, -5.31, 5.04, -4.9, 5.22, -4.29, 5.3199997, -3.6399999, 4.92, -4.02, 4.48, -4.3399997, 3.86, -4.45, 3.22, -4.48, 2.78, -4.46, 2.25, -4.42, 1.8199999, -4.3399997, 1.3199999, -4.08, 0.84, -3.78)
+smoothing = 0
+color_slot = &"beard"
+shade_slot = &"beard_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"beard_shade"
+shadow_size = 1.2
+light_slot = &"beard_light"
+light_size = 0.4
+details = Array[ExtResource("2_fktxn")]([SubResource("Resource_01iub"), SubResource("Resource_a3j8o")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 20
+group = &"beard"
+flush = true
+
+[resource]
+script = ExtResource("4_fat8e")
+display_name = "Moustache and Stubble"
+group = &"beard"
+body = &"hero"
+parts = Array[ExtResource("1_ir3yd")]([SubResource("Resource_tsdql"), SubResource("Resource_3l0fr")])
+colors = Dictionary[StringName, Color]({
+&"beard": Color(0.2509804, 0.1882353, 0.16470589, 1),
+&"beard_light": Color(0.4392157, 0.3529412, 0.28235295, 1),
+&"beard_shade": Color(0.13725491, 0.101960786, 0.10980392, 1),
+&"deep": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"skin": Color(0.7254902, 0.5411765, 0.42352942, 1),
+&"skin_shade": Color(0.4862745, 0.32941177, 0.26666668, 1)
+})

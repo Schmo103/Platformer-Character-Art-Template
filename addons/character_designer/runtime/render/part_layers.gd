@@ -10,6 +10,8 @@ const SURFACE_SHADER: Shader = preload(
 const MARGIN: float = 48.0
 ## Most depths a style's shader can tell apart. Same as in packing.gdshaderinc.
 const MAX_DEPTH: int = 63
+## How far parts reach from their middles, about, in character pixels.
+const PART_REACH: float = 24.0
 
 
 class Layer:
@@ -35,6 +37,8 @@ var _style: ArtStyle
 var _surfaces: Dictionary[int, ShaderMaterial] = {}
 var _shown_modulate: Color = Color.WHITE
 var _layers: Array[Layer] = []
+## See [method _create_blending_reset]. Null without a style.
+var _blending_reset: Node2D
 
 
 func _init(style: ArtStyle) -> void:
@@ -77,9 +81,8 @@ func _center_of(item: Node2D) -> Vector2:
 	return Vector2.ZERO
 
 
-## Puts the added items in the node. Call it once, after adding all of them. [param reach]
-## is about where the character is, in rig space.
-func finish(reach: Rect2) -> void:
+## Puts the added items in the node. Call it once, after adding all of them.
+func finish() -> void:
 	var depths: PackedInt32Array = _depths()
 	for index: int in _layers.size():
 		var item: Node2D = _layers[index].item
@@ -87,7 +90,9 @@ func finish(reach: Rect2) -> void:
 			item.material = _surface_at(depths[index])
 		node.add_child(item)
 	if node is CanvasGroup:
-		node.add_child(_create_blending_reset(reach))
+		_blending_reset = _create_blending_reset()
+		node.add_child(_blending_reset)
+		_cover_with_reset()
 
 
 func _surface_at(depth: int) -> ShaderMaterial:
@@ -118,16 +123,27 @@ func _depths() -> PackedInt32Array:
 
 ## Godot's Compatibility renderer (4.7) leaves blending off when the last thing it drew in a
 ## [CanvasGroup] was solid, which would cut a box out of the background around the
-## character. Something see-through drawn last turns it back on. Godot skips it when
-## [param reach] is out of view, so that has to cover the character.
-func _create_blending_reset(reach: Rect2) -> Node2D:
+## character. Something see-through drawn last turns it back on. It has to cover the whole
+## character: Godot skips it while it is off screen, and the box would show whenever the
+## character is partly out of view.
+func _create_blending_reset() -> Node2D:
 	var reset: Node2D = Node2D.new()
 	reset.name = &"BlendingReset"
 	reset.draw.connect(
-		func() -> void: reset.draw_rect(Rect2(0.0, 0.0, 0.1, 0.1), Color(0.0, 0.0, 0.0, 0.0))
+		func() -> void: reset.draw_rect(Rect2(0.0, 0.0, 1.0, 1.0), Color(0.0, 0.0, 0.0, 0.0))
 	)
-	RenderingServer.canvas_item_set_custom_rect(reset.get_canvas_item(), true, reach)
 	return reset
+
+
+func _cover_with_reset() -> void:
+	if _blending_reset == null or _layers.is_empty():
+		return
+	var covered: Rect2 = Rect2(_layers[0].item.transform.origin, Vector2.ZERO)
+	for layer: Layer in _layers:
+		covered = covered.expand(layer.item.transform.origin)
+	covered = covered.grow(PART_REACH)
+	_blending_reset.position = covered.position
+	_blending_reset.scale = covered.size
 
 
 ## Moves the items that are fixed to a bone along with it, and keeps up with changes to the
@@ -150,6 +166,7 @@ func follow_bones(rig_root: Node2D, view: TurnView = null) -> void:
 				place = (step as Node2D).transform * place
 				step = step.get_parent()
 			layer.item.transform = place
+	_cover_with_reset()
 
 
 func _inherited_modulate() -> Color:
