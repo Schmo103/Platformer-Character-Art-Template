@@ -23,6 +23,15 @@ func _init(shares: PackedVector2Array, columns: int, rows: int) -> void:
 		_within.append(Vector2(across - column, down - row))
 
 
+## Returns four numbers for each spot, from which sheet_points.gdshaderinc places it just as
+## [method placed] does.
+func for_shader() -> PackedFloat32Array:
+	var numbers: PackedFloat32Array = []
+	for index: int in _corners.size():
+		numbers.append_array([_corners[index], _within[index].x, _within[index].y, 0.0])
+	return numbers
+
+
 ## Returns where the spots are on the cloth whose points are [param grid], row by row.
 func placed(grid: PackedVector2Array) -> PackedVector2Array:
 	var spots: PackedVector2Array = []

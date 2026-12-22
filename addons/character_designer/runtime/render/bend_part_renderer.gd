@@ -3,128 +3,12 @@ class_name BendPartRenderer
 extends PosedPartRenderer
 ## Draws a [BendPart]: it is painted once in its rest pose, and every painted point then
 ## follows a blend of the bones nearest to it, so the shape bends smoothly at joints instead
-## of splitting apart.
+## of splitting apart. The graphics card moves the points, see [TiedPoints].
 
-
-## Points tied to the bones around them. Points near a joint turn around it, instead of
-## going straight from where one bone has them to where the other has them. That way a knee or
-## elbow stays as thick when it is folded.
-class TiedPoints:
-	extends RefCounted
-	## A point that follows one bone at least this much is left to that bone alone.
-	const OWNED: float = 0.995
-
-	var _rest: Array[Transform2D] = []
-	## Leads from rig space to the space of each bone at rest.
-	var _to_bones: Array[Transform2D] = []
-	## For each bone, the points it has for itself: which ones, and where in its rest space.
-	var _own: Array[PackedInt32Array] = []
-	var _own_places: Array[PackedVector2Array] = []
-	## The points that follow several bones, their places at rest, and their shares of every
-	## bone, one point after another. The shares of a point add up to 1.
-	var _shared: PackedInt32Array = []
-	var _shared_places: PackedVector2Array = []
-	var _shares: PackedFloat32Array = []
-	var _count: int = 0
-
-	## [param rest] holds where the bones are at rest.
-	func _init(rest: Array[Transform2D]) -> void:
-		_rest = rest
-		for bone: int in rest.size():
-			_to_bones.append(rest[bone].affine_inverse())
-			_own.append(PackedInt32Array())
-			_own_places.append(PackedVector2Array())
-
-	## Adds a point at [param place] at rest. [param weights] is how much it follows each bone.
-	func add(place: Vector2, weights: PackedFloat32Array) -> void:
-		for bone: int in weights.size():
-			if weights[bone] >= OWNED:
-				_own[bone].append(_count)
-				_own_places[bone].append(_to_bones[bone] * place)
-				_count += 1
-				return
-		_shared.append(_count)
-		_shared_places.append(place)
-		_shares.append_array(weights)
-		_count += 1
-
-	## Returns where the points are with the bones at [param transforms].
-	func placed(transforms: Array[Transform2D]) -> PackedVector2Array:
-		var result: PackedVector2Array = []
-		result.resize(_count)
-		for bone: int in _own.size():
-			var moved: PackedVector2Array = transforms[bone] * _own_places[bone]
-			var own: PackedInt32Array = _own[bone]
-			for index: int in own.size():
-				result[own[index]] = moved[index]
-		if not _shared.is_empty():
-			_bend_into(result, transforms)
-			_stretch_into(result, transforms)
-		return result
-
-	## Writes where the shared points are into [param result]. This runs for thousands of
-	## points a frame, so everything is worked out right here instead of in functions.
-	func _bend_into(result: PackedVector2Array, transforms: Array[Transform2D]) -> void:
-		var bends: PackedVector4Array = _bends(transforms)
-		# Points are only shared between two bones or more.
-		var first: Vector4 = bends[0]
-		var second: Vector4 = bends[1]
-		var count: int = bends.size()
-		var next: int = 0
-		for index: int in _shared.size():
-			var bend: Vector4 = first * _shares[next] + second * _shares[next + 1]
-			for bone: int in range(2, count):
-				bend += bends[bone] * _shares[next + bone]
-			next += count
-			var place: Vector2 = _shared_places[index]
-			var a: float = bend.x
-			var b: float = bend.y
-			var size: float = maxf(a * a + b * b, 0.000001)
-			var cosine: float = (a * a - b * b) / size
-			var sine: float = 2.0 * a * b / size
-			result[_shared[index]] = Vector2(
-				place.x * cosine - place.y * sine + 2.0 * (a * bend.z - b * bend.w) / size,
-				place.x * sine + place.y * cosine + 2.0 * (a * bend.w + b * bend.z) / size
-			)
-
-	## Adds what the sizes of the bones do to the shared points, which is nothing most of the
-	## time.
-	func _stretch_into(result: PackedVector2Array, transforms: Array[Transform2D]) -> void:
-		var count: int = transforms.size()
-		for bone: int in count:
-			var stretch: Transform2D = _stretch_of(transforms[bone])
-			if stretch.x.is_zero_approx() and stretch.y.is_zero_approx():
-				continue
-			var moved: PackedVector2Array = (stretch * _to_bones[bone]) * _shared_places
-			for index: int in _shared.size():
-				result[_shared[index]] += moved[index] * _shares[index * count + bone]
-
-	## Returns how each bone moves the points from their rest places, as a planar dual
-	## quaternion: x and y turn, z and w move. A mix of two of these turns around the joint
-	## the bones share.
-	func _bends(transforms: Array[Transform2D]) -> PackedVector4Array:
-		var bends: PackedVector4Array = []
-		for bone: int in transforms.size():
-			var turn: float = transforms[bone].get_rotation() - _rest[bone].get_rotation()
-			var half: Vector2 = Vector2.from_angle(wrapf(turn, -PI, PI) / 2.0)
-			var shift: Vector2 = transforms[bone].origin - _rest[bone].origin.rotated(turn)
-			var bend: Vector4 = Vector4(
-				half.x,
-				half.y,
-				(shift.x * half.x + shift.y * half.y) / 2.0,
-				(shift.y * half.x - shift.x * half.y) / 2.0
-			)
-			# The same turn can be written in two ways. Take the one nearest to the first bone.
-			if bone > 0 and Vector2(bend.x, bend.y).dot(Vector2(bends[0].x, bends[0].y)) < 0.0:
-				bend = -bend
-			bends.append(bend)
-		return bends
-
-	## Returns what the size of a bone adds to a point in its rest space. Nothing at size 1.
-	func _stretch_of(bone: Transform2D) -> Transform2D:
-		var turn: Transform2D = Transform2D(bone.get_rotation(), Vector2.ZERO)
-		return Transform2D(bone.x - turn.x, bone.y - turn.y, Vector2.ZERO)
-
+const PLAIN: Shader = preload("res://addons/character_designer/runtime/shaders/bend_plain.gdshader")
+const SURFACE: Shader = preload(
+	"res://addons/character_designer/runtime/shaders/bend_surface.gdshader"
+)
 
 var _part: BendPart
 var _rig: RigDefinition
@@ -134,9 +18,13 @@ var _bones: Array[StringName] = []
 ## The painted part, made the first time it is drawn, and its points.
 var _paint: PaintMesh
 var _paint_points: TiedPoints
+var _posed: PosedPaint
+var _is_stretched: bool = false
 var _transforms: Array[Transform2D] = []
 ## Extra movement of the whole part while the character turns around.
 var _shift: Vector2 = Vector2.ZERO
+## The [member _shift] that the shader knows of.
+var _drawn_shift: Vector2 = Vector2.ZERO
 var _painter: PartPainter = PartPainter.new()
 
 
@@ -157,7 +45,11 @@ func setup(
 	for bone_name: StringName in part.get_all_bones():
 		if rest.has(bone_name):
 			_bones.append(bone_name)
+		if _bones.size() == TiedPoints.MOST_BONES:
+			break
 	_paint = null
+	_posed = PosedPaint.new(PLAIN if style == null else SURFACE)
+	add_child(_posed)
 
 
 ## Ties [param points], in the part's space, to the bones around them.
@@ -224,6 +116,7 @@ func show_turn(bones: Dictionary[StringName, Node2D], view: TurnView) -> void:
 	var bone: StringName = _part.bone_name
 	if view.views.has(bone):
 		_shift = bone_transform(bones[bone]).basis_xform(view.views[bone].shift_of(center))
+		_move_points()
 
 
 func _follow(bones: Dictionary[StringName, Node2D]) -> void:
@@ -231,11 +124,16 @@ func _follow(bones: Dictionary[StringName, Node2D]) -> void:
 		return
 	_shift = Vector2.ZERO
 	_transforms.clear()
+	var to_own: Transform2D = global_transform.affine_inverse()
 	for bone_name: StringName in _bones:
-		_transforms.append(bone_transform(bones[bone_name]))
-	queue_redraw()
+		_transforms.append(to_own * bones[bone_name].global_transform)
+	if _paint == null:
+		queue_redraw()
+	else:
+		_move_points()
 
 
+## Paints the part. Only needed once, since only the shader of the paint moves it later.
 func _draw() -> void:
 	if _transforms.is_empty():
 		return
@@ -245,4 +143,39 @@ func _draw() -> void:
 		)
 		_paint = _painter.paint(outline, SoftBrush.feather_on(self))
 		_paint_points = _tie(_paint.points)
-	_paint.draw(self, Transform2D(0.0, _shift) * _paint_points.placed(_transforms))
+		_posed.show_model(PaintCache.fetch(["bent", _paint, _paint_points], _create_model))
+		_move_points()
+
+
+func _create_model() -> PosedPaint.Model:
+	return PosedPaint.create_model(
+		_paint,
+		_paint_points.places,
+		_paint_points.for_shader(false),
+		_paint_points.for_shader(true)
+	)
+
+
+## Moves what is drawn to where the bones are now.
+func _move_points() -> void:
+	if _paint == null:
+		return
+	# Most of the time, only the bends are news to the shader.
+	_posed.set_value(&"bends", _paint_points.bends(_transforms))
+	var stretches: Array[Transform2D] = _paint_points.stretches(_transforms)
+	if not stretches.is_empty():
+		var axes: PackedVector4Array = []
+		var offsets: PackedVector2Array = []
+		for stretch: Transform2D in stretches:
+			axes.append(Vector4(stretch.x.x, stretch.x.y, stretch.y.x, stretch.y.y))
+			offsets.append(stretch.origin)
+		_posed.set_value(&"stretches", axes)
+		_posed.set_value(&"stretch_offsets", offsets)
+	if _is_stretched == stretches.is_empty():
+		_is_stretched = not _is_stretched
+		_posed.set_value(&"is_stretched", _is_stretched)
+	if _shift != _drawn_shift:
+		_drawn_shift = _shift
+		_posed.set_value(&"shift", _shift)
+	var reach: Rect2 = _paint_points.reach(_transforms)
+	_posed.set_reach(Rect2(reach.position + _shift, reach.size))

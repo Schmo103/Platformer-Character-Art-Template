@@ -47,7 +47,7 @@ func test_bone_transform_matches_global_transforms() -> void:
 		pose.add_offset(bones[index].name, Vector2(index, 1.0))
 	var all: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(bones, pose)
 	for bone: BoneDefinition in bones:
-		var one: Transform2D = RigKinematics.bone_transform(bones, pose, bone.name)
+		var one: Transform2D = RigKinematics.bone_transform(HERO.rig, pose, bone.name)
 		assert_true(one.is_equal_approx(all[bone.name]), bone.name)
 
 

@@ -236,9 +236,7 @@ func _rest_trunk(pose: Pose, context: MotionContext, tipped: float) -> void:
 		var middle: Vector2 = pose.spin_center.rotated(pose.ground_tilt)
 		pose.turn_around(context.bones_parent_first, middle, turn)
 		points = _trunk_points(pose, context)
-	var room: float = INF
-	for point: Vector2 in points:
-		room = minf(room, profile.height_at(point.x) - point.y)
+	var room: float = -profile.depth_of(points)
 	if room == INF:
 		return
 	room += SINK
@@ -282,9 +280,7 @@ func _keep_out_of_walls(pose: Pose, context: MotionContext, tipped: float) -> vo
 ## Works out how thick the weapon is on the side that is turned to the ground.
 func _face_item_down(pose: Pose, context: MotionContext) -> void:
 	var bone_name: StringName = _item.bones[0]
-	var item: Transform2D = RigKinematics.bone_transform(
-		context.bones_parent_first, pose, bone_name
-	)
+	var item: Transform2D = RigKinematics.bone_transform(context.rig, pose, bone_name)
 	var across: Vector2 = item.basis_xform(_across_item() * pose.get_scale(bone_name))
 	var below: float = _item_sides.y if across.y > 0.0 else _item_sides.x
 	_item.radii[0] = below * across.length()
@@ -294,9 +290,7 @@ func _face_item_down(pose: Pose, context: MotionContext) -> void:
 ## the viewer instead, so that it is seen shorter.
 func _shorten_item(pose: Pose, context: MotionContext) -> void:
 	var bone_name: StringName = _item.bones[0]
-	var item: Transform2D = RigKinematics.bone_transform(
-		context.bones_parent_first, pose, bone_name
-	)
+	var item: Transform2D = RigKinematics.bone_transform(context.rig, pose, bone_name)
 	var drawn_end: Vector2 = _item.ends[0] * pose.get_scale(bone_name)
 	var arm: Vector2 = item.basis_xform(drawn_end)
 	var steepness: float = smoothstep(STEEP, STEEPEST, arm.y / maxf(arm.length(), 0.01))
@@ -320,8 +314,8 @@ func _shorten_item(pose: Pose, context: MotionContext) -> void:
 func _clear(limb: Limb, pose: Pose, context: MotionContext) -> bool:
 	if limb == null:
 		return false
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
+	var bones: Dictionary[StringName, Transform2D] = RigKinematics.limb_transforms(
+		context.rig, pose, limb.bones
 	)
 	var joint: Vector2 = bones[limb.bones[0]].origin
 	var parent_turn: float = 0.0
@@ -399,9 +393,7 @@ func _hold_again(pose: Pose, context: MotionContext) -> void:
 	if held == null or held.far_hand < 0.5 or _far_arm == null:
 		return
 	var arm: ArmSolver.Arm = ArmSolver.read(context, pose, _far_arm.bones[1])
-	var item: Transform2D = RigKinematics.bone_transform(
-		context.bones_parent_first, pose, _item.bones[0]
-	)
+	var item: Transform2D = RigKinematics.bone_transform(context.rig, pose, _item.bones[0])
 	var along: Vector2 = item.basis_xform(_item.ends[0]).normalized()
 	var grip: Vector2 = item.origin + along * (held.far_grip - held.slide) * cos(held.tilt)
 	ArmSolver.reach(context, pose, arm, arm.hand.lerp(grip, held.far_hand))

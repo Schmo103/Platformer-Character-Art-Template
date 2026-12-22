@@ -93,10 +93,8 @@ func _follow_clip(
 		shield.turn = lerpf(shield.turn, turn, freedom)
 		shield.covers_body = freedom > 0.5
 		return
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
-	var way: Vector2 = bones[forearm].basis_xform(context.rig.find_bone(forearm).tip)
+	var arm: Transform2D = RigKinematics.bone_transform(context.rig, pose, forearm)
+	var way: Vector2 = arm.basis_xform(context.rig.find_bone(forearm).tip)
 	var raised: float = wrapf(atan2(way.x, way.y) - LEVEL_FOREARM, -PI, PI)
 	shield.angle -= raised * ARM_TIP * freedom
 
@@ -105,21 +103,20 @@ func finish(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 	var shield: Pose.ShieldPose = pose.shield
 	if shield == null:
 		return
-	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
-	)
 	var bone: BoneDefinition = context.rig.find_bone(shield_bone)
-	var place: Transform2D = bones[shield_bone]
+	var place: Transform2D = RigKinematics.bone_transform(context.rig, pose, shield_bone)
 	var angle: float = shield.angle + pose.spin + pose.ground_tilt
 	var spot: Vector2 = place.origin
-	if shield.stowed > 0.0 and bones.has(back_bone):
+	if shield.stowed > 0.0 and context.rig.find_bone(back_bone) != null:
+		var back: Transform2D = RigKinematics.bone_transform(context.rig, pose, back_bone)
 		var on_back: Vector2 = context.shield.stowed_place * context.leg_length / 100.0
-		spot = spot.lerp(bones[back_bone] * on_back, shield.stowed)
-		angle = lerp_angle(angle, bones[back_bone].get_rotation(), shield.stowed)
+		spot = spot.lerp(back * on_back, shield.stowed)
+		angle = lerp_angle(angle, back.get_rotation(), shield.stowed)
 	var width: float = maxf(sin(shield.turn), THINNEST)
 	spot.y -= _depth_in_ground(context, spot, angle, bone.tip, width)
 	pose.add_rotation(shield_bone, angle_difference(place.get_rotation(), angle))
-	pose.add_offset(shield_bone, bones[forearm].basis_xform_inv(spot - place.origin))
+	var arm: Transform2D = RigKinematics.bone_transform(context.rig, pose, forearm)
+	pose.add_offset(shield_bone, arm.basis_xform_inv(spot - place.origin))
 	pose.multiply_scale(shield_bone, Vector2(width, 1.0))
 
 

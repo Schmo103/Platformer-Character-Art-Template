@@ -12,6 +12,12 @@ func update_pose(_bones: Dictionary[StringName, Node2D], _context: MotionContext
 	pass
 
 
+## Called before [method update_pose] when the part was not moved for a while. Forgets where it
+## was, so that it isn't dragged here from there.
+func settle(_bones: Dictionary[StringName, Node2D], _context: MotionContext) -> void:
+	pass
+
+
 ## Called on frames partway through a turn, after [method update_pose] and before the bones
 ## move to where they are seen in the turn.
 func before_turn(_bones: Dictionary[StringName, Node2D]) -> void:

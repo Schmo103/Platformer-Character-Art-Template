@@ -17,13 +17,45 @@ extends Resource
 		body = value
 		emit_changed()
 
+## Where in [member bones] each bone was last found, to look there first.
+var _places: Dictionary[StringName, int] = {}
+## What [method line_to] returned since the last change.
+var _lines: Dictionary[StringName, Array] = {}
+
+
+func _init() -> void:
+	changed.connect(_forget_lines)
+
 
 ## Returns the bone called [param bone_name], or null.
 func find_bone(bone_name: StringName) -> BoneDefinition:
-	for bone: BoneDefinition in bones:
+	var place: int = _places.get(bone_name, bones.size())
+	if place < bones.size():
+		var known: BoneDefinition = bones[place]
+		if known != null and known.name == bone_name:
+			return known
+	if bone_name == &"":
+		return null
+	for index: int in bones.size():
+		var bone: BoneDefinition = bones[index]
 		if bone != null and bone.name == bone_name:
+			_places[bone_name] = index
 			return bone
 	return null
+
+
+## Returns the bones from the root to the one called [param bone_name], or none if there is no
+## such bone. Do not change the result, it is kept until the rig changes.
+func line_to(bone_name: StringName) -> Array[BoneDefinition]:
+	if _lines.has(bone_name):
+		return _lines[bone_name]
+	var line: Array[BoneDefinition] = []
+	var bone: BoneDefinition = find_bone(bone_name)
+	while bone != null and not line.has(bone):
+		line.push_front(bone)
+		bone = find_bone(bone.parent_name)
+	_lines[bone_name] = line
+	return line
 
 
 ## Returns the bones sorted so every parent comes before its children.
@@ -64,3 +96,7 @@ func validate() -> PackedStringArray:
 	if problems.is_empty() and bones_parent_first().size() != bones.size():
 		problems.append("Some bones form a loop and never reach a root bone.")
 	return problems
+
+
+func _forget_lines() -> void:
+	_lines.clear()

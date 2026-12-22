@@ -57,6 +57,8 @@ const SHIN_LIFT_BEHIND: float = deg_to_rad(64.0)
 const LIFT_SOFTNESS: float = deg_to_rad(16.0)
 ## A joint this far to the outside may as well be one the cloth already went past.
 const BEHIND: float = deg_to_rad(100.0)
+## Cloth this much further down than a joint, as a share, has gone past it.
+const PASSED: float = 1.4
 ## Swings per second at the top and at the hem. The hem is slower, so a swing runs down the
 ## cloth as a wave.
 const TOP_RATE: float = 3.4
@@ -87,8 +89,11 @@ var _fitted: int = 1
 var _loose: int = 1
 var _front: Edge
 var _back: Edge
-## Where each point is between the edges: x along the line from back to front, y beside it.
-var _spread: PackedVector2Array = []
+## For each row, where its points are between the edges: x along the line from back to front, y
+## beside it.
+var _spreads: Array[PackedVector2Array] = []
+## How much each point sags when the front edge (x) or the back edge (y) of its row is lifted.
+var _sags: PackedVector2Array = []
 var _rate: float = 1.0
 var _max_bend: float = 0.5
 var _clock: float = 0.0
@@ -113,13 +118,20 @@ func setup(
 	var starts_in_front: bool = at_rest[0].x >= at_rest[last].x
 	_front = _create_edge(at_rest, 0 if starts_in_front else last, 1.0)
 	_back = _create_edge(at_rest, last if starts_in_front else 0, -1.0)
-	_spread.clear()
+	_spreads.clear()
+	_sags.clear()
+	for row: int in _rows:
+		_spreads.append(PackedVector2Array())
 	for index: int in at_rest.size():
 		var row: int = index / _columns
 		var across: Vector2 = _front.line[row] - _back.line[row]
 		var spot: Vector2 = at_rest[index] - _back.line[row]
 		var size: float = maxf(across.length_squared(), 0.01)
-		_spread.append(Vector2(spot.dot(across), across.cross(spot)) / size)
+		var spread: Vector2 = Vector2(spot.dot(across), across.cross(spot)) / size
+		_spreads[row].append(spread)
+		var to_front: float = clampf(spread.x, 0.0, 1.0)
+		var to_back: float = 1.0 - to_front
+		_sags.append(Vector2(to_front, to_back) * to_front * to_back * SAG)
 
 
 func _create_edge(at_rest: PackedVector2Array, column: int, side: float) -> Edge:
@@ -180,23 +192,16 @@ func step(
 		var flare: float = clampf(pull.y, -MOST_FLARE * 0.2, MOST_FLARE)
 		_swing(edge, minf(delta, 0.05), (lean + flare) * upright, flutter * upright)
 		_lay(edge, minf(delta, 0.05), downs, joints, ground)
-	for index: int in range(_loose * _columns, points.size()):
-		var row: int = index / _columns
-		var across: Vector2 = _front.line[row] - _back.line[row]
-		var spread: Vector2 = _spread[index]
-		points[index] = _back.line[row] + across * spread.x + across.orthogonal() * -spread.y
-		points[index] += Vector2.DOWN * _sag_at(row, spread.x) * upright
-
-
-## Returns how far the cloth between the edges hangs lower than the straight line between
-## them, for the part [param share] of the way from the back edge to the front. Where a leg
-## lifts an edge, the cloth beside it falls over the side of the leg.
-func _sag_at(row: int, share: float) -> float:
-	var near_front: float = clampf(share, 0.0, 1.0)
-	var near_back: float = 1.0 - near_front
-	var sag: float = _lift_of(_front, row) * near_front * near_front * near_back
-	sag += _lift_of(_back, row) * near_back * near_back * near_front
-	return sag * SAG
+	points.resize(_loose * _columns)
+	for row: int in range(_loose, _rows):
+		var back: Vector2 = _back.line[row]
+		var across: Vector2 = _front.line[row] - back
+		points.append_array(Transform2D(across, -across.orthogonal(), back) * _spreads[row])
+		# Where a leg lifts an edge, the cloth beside it falls over the side of the leg.
+		var lifts: Vector2 = Vector2(_lift_of(_front, row), _lift_of(_back, row)) * upright
+		if lifts != Vector2.ZERO:
+			for index: int in range(row * _columns, points.size()):
+				points[index].y += lifts.dot(_sags[index])
 
 
 ## Returns how much higher the row is on [param edge] than when it hangs straight down.
@@ -265,9 +270,14 @@ func _lay(
 	var spot: Vector2 = edge.line[_loose - 1]
 	var above: float = -INF
 	var length: float = 0.0
+	var side: float = edge.side
+	var is_over_ground: bool = ground != null and ground.has_ground()
 	for row: int in range(_loose, _rows):
-		var outward: Vector2 = Vector2(edge.side, 0.0).rotated(downs[row])
-		var down: Vector2 = Vector2.DOWN.rotated(downs[row])
+		var outward: Vector2 = Vector2(side, 0.0)
+		var down: Vector2 = Vector2.DOWN
+		if downs[row] != 0.0:
+			outward = outward.rotated(downs[row])
+			down = down.rotated(downs[row])
 		var free: float = 0.0
 		if row < _fitted:
 			var piece: Vector2 = points[row * _columns + edge.column]
@@ -277,9 +287,15 @@ func _lay(
 			free = edge.angles[row] + edge.swings[row]
 		var angle: float = maxf(free, above - _max_bend)
 		for joint: Joint in joints:
-			var over: float = _angle_over(joint, spot, outward, down, edge.side)
-			if over > BEHIND or (joint.place - spot).dot(down) < 0.0:
-				over *= 1.0 - smoothstep(joint.reach, joint.reach * 1.4, length)
+			var way: Vector2 = joint.place - spot
+			var ahead: float = way.dot(down)
+			if ahead < 0.0 and length >= joint.reach * PASSED:
+				# Long past it, as most rows are.
+				angle = maxf(angle, 0.0)
+				continue
+			var over: float = _angle_over(joint, way, atan2(way.dot(outward), ahead), side)
+			if over > BEHIND or ahead < 0.0:
+				over *= 1.0 - smoothstep(joint.reach, joint.reach * PASSED, length)
 			angle = maxf(angle, over)
 		if row >= _fitted and angle > free:
 			# Lying on a leg. When the leg leaves, the cloth swings down from here.
@@ -290,18 +306,14 @@ func _lay(
 		above = angle
 		length += edge.lengths[row]
 		spot += (outward * sin(angle) + down * cos(angle)) * edge.lengths[row]
-		if ground != null and ground.has_ground():
+		if is_over_ground:
 			spot.y = minf(spot.y, ground.height_at(spot.x))
 		edge.line[row] = spot
 
 
-## Returns the angle at which cloth goes from [param spot] past the outer side of
-## [param joint].
-func _angle_over(
-	joint: Joint, spot: Vector2, outward: Vector2, down: Vector2, side: float
-) -> float:
-	var way: Vector2 = joint.place - spot
-	var angle: float = atan2(way.dot(outward), way.dot(down))
+## Returns the angle at which cloth goes past the outer side of [param joint], whose middle is
+## [param way] from the cloth, at [param angle].
+func _angle_over(joint: Joint, way: Vector2, angle: float, side: float) -> float:
 	angle += asin(minf(joint.radius / maxf(way.length(), 0.01), 1.0))
 	var most: float = KNEE_LIFT
 	if not joint.is_thigh:

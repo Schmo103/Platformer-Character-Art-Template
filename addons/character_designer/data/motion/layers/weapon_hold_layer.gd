@@ -81,7 +81,8 @@ static func get_shares(context: MotionContext) -> PackedFloat32Array:
 func _mix(holds: Array[WeaponHold], shares: PackedFloat32Array, field: StringName) -> float:
 	var sum: float = 0.0
 	for index: int in holds.size():
-		sum += float(holds[index].get(field)) * shares[index]
+		if shares[index] != 0.0:
+			sum += float(holds[index].get(field)) * shares[index]
 	return sum
 
 

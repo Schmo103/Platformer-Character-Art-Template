@@ -23,29 +23,52 @@ static func global_transforms(
 	return result
 
 
+## Returns where [param bone] is in the space of the bone it hangs on.
+static func local_transform(bone: BoneDefinition, pose: Pose) -> Transform2D:
+	if pose == null:
+		return Transform2D(bone.rest_rotation, bone.rest_position)
+	return Transform2D(
+		bone.rest_rotation + pose.rotations.get(bone.name, 0.0),
+		bone.rest_position + pose.offsets.get(bone.name, Vector2.ZERO)
+	)
+
+
 ## Returns the transform of one bone in rig space, quicker than [method global_transforms]
-## does for all of them. Takes the same [param bones] and [param pose].
-static func bone_transform(
-	bones: Array[BoneDefinition], pose: Pose, bone_name: StringName
-) -> Transform2D:
-	var chain: Array[BoneDefinition] = []
-	var wanted: StringName = bone_name
-	for index: int in range(bones.size() - 1, -1, -1):
-		var bone: BoneDefinition = bones[index]
-		if bone.name == wanted:
-			chain.append(bone)
-			wanted = bone.parent_name
-			if wanted == &"":
-				break
+## does for all of them. An unknown bone is at the origin.
+static func bone_transform(rig: RigDefinition, pose: Pose, bone_name: StringName) -> Transform2D:
 	var result: Transform2D = Transform2D.IDENTITY
-	for index: int in range(chain.size() - 1, -1, -1):
-		var bone: BoneDefinition = chain[index]
-		var rotation: float = bone.rest_rotation
-		var position: Vector2 = bone.rest_position
-		if pose != null:
-			rotation += pose.get_rotation(bone.name)
-			position += pose.get_offset(bone.name)
-		result *= Transform2D(rotation, position)
+	if pose == null:
+		for bone: BoneDefinition in rig.line_to(bone_name):
+			result *= Transform2D(bone.rest_rotation, bone.rest_position)
+		return result
+	# Read straight from the pose: this runs dozens of times a frame.
+	var rotations: Dictionary[StringName, float] = pose.rotations
+	var offsets: Dictionary[StringName, Vector2] = pose.offsets
+	for bone: BoneDefinition in rig.line_to(bone_name):
+		var name: StringName = bone.name
+		result *= Transform2D(
+			bone.rest_rotation + rotations.get(name, 0.0),
+			bone.rest_position + offsets.get(name, Vector2.ZERO)
+		)
+	return result
+
+
+## Returns the transforms in rig space of [param limb]: bones that each hang on the one
+## before, such as thigh, shin and foot. Returns nothing if one of them is missing.
+static func limb_transforms(
+	rig: RigDefinition, pose: Pose, limb: Array[StringName]
+) -> Dictionary[StringName, Transform2D]:
+	var result: Dictionary[StringName, Transform2D] = {}
+	var place: Transform2D = Transform2D.IDENTITY
+	for bone_name: StringName in limb:
+		var bone: BoneDefinition = rig.find_bone(bone_name)
+		if bone == null:
+			return {}
+		if result.is_empty():
+			place = bone_transform(rig, pose, bone_name)
+		else:
+			place *= local_transform(bone, pose)
+		result[bone_name] = place
 	return result
 
 
@@ -53,7 +76,7 @@ static func bone_transform(
 ## own space, such as its tip) points along [param direction] in rig space. The turn is
 ## limited to [param max_angle] and then scaled by [param amount].
 static func aim_bone(
-	bones: Array[BoneDefinition],
+	rig: RigDefinition,
 	pose: Pose,
 	bone: StringName,
 	local_point: Vector2,
@@ -61,7 +84,7 @@ static func aim_bone(
 	max_angle: float,
 	amount: float
 ) -> void:
-	var transform: Transform2D = bone_transform(bones, pose, bone)
+	var transform: Transform2D = bone_transform(rig, pose, bone)
 	var current: Vector2 = transform.basis_xform(local_point)
 	if current.length() < 0.0001 or direction.length() < 0.0001:
 		return

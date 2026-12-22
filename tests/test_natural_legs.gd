@@ -164,7 +164,7 @@ func test_a_robe_covers_the_thighs() -> void:
 
 func test_a_folded_knee_keeps_its_thickness() -> void:
 	var rest: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D(0.0, Vector2(0.0, 40.0))]
-	var tied: BendPartRenderer.TiedPoints = BendPartRenderer.TiedPoints.new(rest)
+	var tied: TiedPoints = TiedPoints.new(rest)
 	var half: float = 8.0
 	for side: float in [-half, half]:
 		tied.add(Vector2(side, 40.0), PackedFloat32Array([0.5, 0.5]))

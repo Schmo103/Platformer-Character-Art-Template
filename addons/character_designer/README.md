@@ -276,6 +276,37 @@ if character.is_action_moving_body():
 
 Set `motion.look_target` and `motion.has_look_target` to make the character look and aim at something, and `aim` to 1 or -1 to keep it facing one side. Ground rays use physics layer 1 by default (`LegIKLayer.ground_mask`).
 
+### Online players and browser games
+
+A remote player's character needs no poses over the network. Send what its body does, and every computer animates it by itself:
+
+| Send | When | Set on the remote character |
+| --- | --- | --- |
+| Position, velocity, on floor | About 20 times a second | `position` of its body, `motion.set_state(velocity, on_floor, Vector2.UP)` |
+| Side it aims at, point it looks at | With the above | `aim`, `motion.look_target`, `motion.has_look_target` |
+| Clip id and side (1 or -1) | Once, when `action_started` is emitted | `play_action_by_id(id, side)` |
+| End of a held clip, such as a guard | Once | `release_action()` |
+
+That is 20 to 30 bytes per message. The clip's side is `aim`, or `get_facing()` if that is 0. Give the clip as its number in `definition.get_actions()` to save more.
+
+```gdscript
+# On the body of a remote player, whose position comes from the network.
+func _ready() -> void:
+	character.body = null  # Listen to set_state instead of the body.
+
+func _physics_process(_delta: float) -> void:
+	position = position.lerp(heard_position, 0.3)
+	character.motion.set_state(heard_velocity, heard_on_floor, Vector2.UP)
+```
+
+Call `set_state()` every physics frame, also between messages, because it works out landings and take-offs. Decide hits on one computer only: put the `WeaponHitbox2D` on the server's or the attacker's copy.
+
+What keeps a game with many characters fast:
+
+- `rest_unseen` (on by default) leaves out the cloth and drawing of characters nobody can see. Their bones, clips and hits go on. A server without a screen can call `hide()` on every character for the same effect.
+- The costly part that is left is hanging cloth. Characters without a cape or long coat take about two thirds of the time.
+- Export for the web with the Compatibility renderer, which all art styles work with. Load characters before the match starts: the first one of a kind takes a moment to paint, and the next ones share its paint.
+
 ### A smaller export
 
 Games only need `data/`, `runtime/` and the presets their characters use. To leave out the rest, add `addons/character_designer/editor/*, addons/character_designer/presets/kits/*, addons/character_designer/presets/brushes/*` to the export preset's exclude filter.

@@ -66,9 +66,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var world_to_rig: Transform2D = context.rig_to_world.affine_inverse()
 	for index: int in chain.size():
 		var next_point: Vector2 = _next_joint(context.rig, index)
-		var transform: Transform2D = RigKinematics.bone_transform(
-			context.bones_parent_first, pose, chain[index]
-		)
+		var transform: Transform2D = RigKinematics.bone_transform(context.rig, pose, chain[index])
 		var target: Vector2 = world_to_rig * rope.points[index + 1]
 		var drawn: Vector2 = transform.basis_xform(next_point)
 		var bend: float = drawn.angle_to(target - transform.origin)
@@ -80,25 +78,19 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 				index + 1, context.rig_to_world * target, context.input.velocity * context.delta
 			)
 		RigKinematics.aim_bone(
-			context.bones_parent_first,
-			pose,
-			chain[index],
-			next_point,
-			target - transform.origin,
-			max_bend,
-			weight
+			context.rig, pose, chain[index], next_point, target - transform.origin, max_bend, weight
 		)
 
 
 ## Returns the chain's joints and end point in world space as the pose currently draws them.
 func _shape_in_world(pose: Pose, context: MotionContext) -> PackedVector2Array:
-	var transforms: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		context.bones_parent_first, pose
+	var transforms: Dictionary[StringName, Transform2D] = RigKinematics.limb_transforms(
+		context.rig, pose, chain
 	)
 	var points: PackedVector2Array = []
+	if transforms.is_empty():
+		return points
 	for index: int in chain.size():
-		if not transforms.has(chain[index]):
-			return PackedVector2Array()
 		points.append(context.rig_to_world * transforms[chain[index]].origin)
 	var last: Transform2D = transforms[chain[chain.size() - 1]]
 	points.append(context.rig_to_world * (last * _next_joint(context.rig, chain.size() - 1)))
