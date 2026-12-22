@@ -18,6 +18,10 @@ class State:
 
 ## A change of ground height this large in one frame is a step or an edge, not a slope.
 const STEP_HEIGHT: float = 2.0
+## Closest a foot gets to its hip joint, in leg lengths. A knee folds no further than this.
+const FOLDED_LEG: float = 0.36
+## Share of [constant FOLDED_LEG] over which a folding knee slows down before it stops.
+const FOLD_SOFTNESS: float = 0.35
 
 ## Foot bones to solve.
 @export var feet: Array[StringName] = [&"foot_back", &"foot_front"]:
@@ -184,8 +188,16 @@ func _solve_leg(
 		target,
 		shin_bone.rest_position.length(),
 		foot_bone.rest_position.length(),
-		knee_direction
+		_knee_side(target - thigh.origin)
 	)
+	var swing: float = Vector2.DOWN.angle_to(knee - thigh.origin)
+	var limits: Vector2 = LegJoints.THIGH
+	if knee_direction.x < 0.0:
+		limits = Vector2(-limits.y, -limits.x)
+	# The thigh is measured from the hips, which are level until the whole body is spun.
+	var beyond: float = LegJoints.within(limits, swing) - swing
+	knee = thigh.origin + (knee - thigh.origin).rotated(beyond)
+	target = thigh.origin + (target - thigh.origin).rotated(beyond)
 	var current_thigh: Vector2 = thigh.basis_xform(shin_bone.rest_position)
 	pose.add_rotation(thigh_bone.name, current_thigh.angle_to(knee - thigh.origin) * weight)
 
@@ -196,14 +208,30 @@ func _solve_leg(
 
 	bones = RigKinematics.global_transforms(context.bones_parent_first, pose)
 	var foot_angle: float = bones[foot].get_rotation()
-	pose.add_rotation(foot, angle_difference(foot_angle, ground_angle) * weight)
+	var ankle: float = angle_difference(bones[shin_bone.name].get_rotation(), ground_angle)
+	var wanted: float = (
+		bones[shin_bone.name].get_rotation() + LegJoints.within(LegJoints.ANKLE, ankle)
+	)
+	pose.add_rotation(foot, angle_difference(foot_angle, wanted) * weight)
 
 
-## Shortens [param to_foot] as it nears [param leg_length], so the leg eases toward straight
-## without ever locking.
+## Returns the side of the line [param to_foot] the knee bends to. It turns along with the
+## leg, so a knee keeps bending the same way when the foot is kicked or tucked up past the hip.
+func _knee_side(to_foot: Vector2) -> Vector2:
+	var side: Vector2 = Vector2(to_foot.y, -to_foot.x)
+	return side if knee_direction.x >= 0.0 else -side
+
+
+## Keeps [param to_foot] at a distance a leg of [param leg_length] can make: it eases toward
+## straight without ever locking, and folds only as far as a knee does.
 func _within_reach(to_foot: Vector2, leg_length: float) -> Vector2:
 	var distance: float = to_foot.length()
+	var folded: float = leg_length * FOLDED_LEG
+	var softness: float = folded * FOLD_SOFTNESS
 	var free: float = leg_length - soft_reach
+	if distance < folded + softness:
+		var wanted: float = folded + softness * exp((distance - folded - softness) / softness)
+		return to_foot * (wanted / maxf(distance, 0.001))
 	if soft_reach <= 0.0 or distance <= free:
 		return to_foot
 	return to_foot * ((leg_length - soft_reach * exp((free - distance) / soft_reach)) / distance)

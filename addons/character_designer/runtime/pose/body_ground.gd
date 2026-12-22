@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## The torso and head are as thick as they are drawn, so they lie on the ground whatever the
 ## character wears. Arms, legs and the weapon give way: a limb that would go into the ground
-## turns at its joint until it lies on it.
+## turns at its joint until it lies on it. See [LegGround] for the legs.
 
 ## Bends of a limb by less than this, in character pixels, are left alone.
 const TOLERANCE: float = 0.4
@@ -12,8 +12,6 @@ const TOLERANCE: float = 0.4
 const SINK: float = 1.2
 ## A body turned this far lies on the ground instead of standing on it.
 const TIPPED_OVER: float = deg_to_rad(50.0)
-## A thigh leaning back less than this still gives way to the front, as knees do.
-const KNEE_LEAN: float = 0.35
 ## How far a limb leans to one side before it gives way to that side.
 const LEAN: float = 0.2
 ## Steps of looking for the smallest turn that brings a limb out of the ground.
@@ -31,7 +29,7 @@ const STEEPEST: float = 0.85
 const SHORTEST_ITEM: float = 0.3
 
 
-## A row of bones that hang on one another, such as thigh, shin and foot.
+## A row of bones that hang on one another, such as upper arm and forearm.
 class Limb:
 	extends RefCounted
 	var bones: Array[StringName] = []
@@ -41,7 +39,6 @@ class Limb:
 	var radii: PackedFloat32Array = []
 	## The side each bone gives way to, 1 for the front and -1 for the back.
 	var sides: PackedFloat32Array = []
-	var is_leg: bool = false
 
 
 ## The ground as it was seen for this frame.
@@ -50,7 +47,7 @@ var profile: GroundProfile = GroundProfile.new()
 var _hips: StringName
 ## The outline of each bone of the trunk, in the bone's space.
 var _outlines: Dictionary[StringName, PackedVector2Array] = {}
-var _legs: Array[Limb] = []
+var _legs: Array[LegGround] = []
 var _near_arm: Limb
 var _far_arm: Limb
 var _item: Limb
@@ -68,15 +65,20 @@ func setup(definition: CharacterDefinition, layer: ActionLayer, mask: int) -> vo
 	var rest: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
 		rig.bones_parent_first(), null
 	)
+	var thighs: Array[StringName] = []
 	for foot: StringName in [layer.near_foot, layer.far_foot]:
 		var leg: Limb = _create_limb(definition, rest, foot, 3)
 		if leg != null:
-			leg.is_leg = true
 			# The foot bone is as high above the sole as it is when standing.
 			var standing: Transform2D = rest[foot]
-			leg.radii[1] = maxf(-standing.origin.y, 0.0)
-			leg.radii[2] = maxf(-(standing * leg.ends[2]).y, 0.0)
-			_legs.append(leg)
+			var toes: Vector2 = leg.ends[2]
+			var rooms: Vector3 = Vector3(
+				maxf(leg.radii[0] - SINK, 0.0),
+				maxf(-standing.origin.y, 0.0),
+				maxf(-(standing * toes).y, 0.0)
+			)
+			_legs.append(LegGround.new(leg.bones, toes, rooms))
+			thighs.append(leg.bones[0])
 	_near_arm = _create_limb(definition, rest, layer.near_forearm, 2)
 	_far_arm = _create_limb(definition, rest, layer.far_forearm, 2)
 	_item = _create_limb(definition, rest, layer.item_bone, 1)
@@ -87,9 +89,11 @@ func setup(definition: CharacterDefinition, layer: ActionLayer, mask: int) -> vo
 		_measure_item_head(definition, layer.item_bone)
 	for bone_name: StringName in [layer.hips_bone, layer.spine_bone, layer.head_bone]:
 		_add_outline(definition, bone_name, INF)
-	for limb: Limb in _legs + [_near_arm, _far_arm]:
-		if limb != null:
-			_add_outline(definition, limb.bones[0], TRUNK_SHARE)
+	for thigh: StringName in thighs:
+		_add_outline(definition, thigh, TRUNK_SHARE)
+	for arm: Limb in [_near_arm, _far_arm]:
+		if arm != null:
+			_add_outline(definition, arm.bones[0], TRUNK_SHARE)
 
 
 ## Measures what is drawn on [param bone_name], from its joint up to [param share] of its
@@ -184,8 +188,8 @@ func apply(pose: Pose, context: MotionContext) -> void:
 		return
 	_rest_trunk(pose, context, tipped)
 	var clip: ActionClip = context.action.clip
-	for leg: Limb in _legs:
-		_clear(leg, pose, context)
+	for leg: LegGround in _legs:
+		leg.clear(pose, context, profile)
 	var moved: bool = false
 	if clip == null or not clip.handholds:
 		_clear(_far_arm, pose, context)
@@ -354,9 +358,7 @@ func _clear(limb: Limb, pose: Pose, context: MotionContext) -> bool:
 
 func _choose_side(limb: Limb, index: int, direction: Vector2) -> void:
 	var lean: float = direction.x / maxf(direction.length(), 0.01)
-	if limb.is_leg and index == 0:
-		limb.sides[index] = -1.0 if lean < -KNEE_LEAN else 1.0
-	elif absf(lean) > LEAN:
+	if absf(lean) > LEAN:
 		limb.sides[index] = signf(lean)
 
 

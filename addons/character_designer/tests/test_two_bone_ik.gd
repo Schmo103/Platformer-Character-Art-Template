@@ -24,3 +24,12 @@ func test_unreachable_target_straightens_chain() -> void:
 	var joint: Vector2 = TwoBoneIK.solve_joint(Vector2.ZERO, Vector2(0, 100), 20, 20, Vector2.RIGHT)
 	assert_almost_eq(joint.x, 0.0, 0.5)
 	assert_almost_eq(joint.y, 20.0, 0.5)
+
+
+func test_joints_never_pass_their_limits_or_jump_between_them() -> void:
+	var before: float = LegJoints.within(LegJoints.ANKLE, -PI)
+	for step: int in range(1, 361):
+		var angle: float = LegJoints.within(LegJoints.ANKLE, -PI + deg_to_rad(step))
+		assert_between(angle, LegJoints.ANKLE.x - 0.001, LegJoints.ANKLE.y + 0.001)
+		assert_lt(absf(angle - before), deg_to_rad(4.0))
+		before = angle

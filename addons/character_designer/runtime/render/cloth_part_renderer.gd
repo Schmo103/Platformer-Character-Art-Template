@@ -1,8 +1,9 @@
 @tool
 class_name ClothPartRenderer
 extends PosedPartRenderer
-## Simulates and draws a [ClothPart]. The cloth is simulated in world space, so it trails
-## behind and swings when the character moves, and is drawn as one smooth shape. A cloth
+## Moves and draws a [ClothPart] as one smooth shape. A cloth that hangs to one side of the
+## limbs, like a cape, is simulated in world space by [VerletCloth], so it trails behind. A
+## cloth that goes around the legs is laid over them by [GarmentDrape] instead. A cloth
 ## that wraps around the body is drawn in two pieces: the front one by the node from
 ## [method get_front], which has its own place in the draw order.
 
@@ -11,10 +12,22 @@ const THICKNESS_SHARE: float = 0.85
 ## How long, and how strongly, cloth is pulled back into shape after a roll.
 const UNTANGLE_TIME: float = 0.4
 const UNTANGLE_STIFFNESS: float = 0.5
+const SPINNING_STIFFNESS: float = 0.12
+## Where on a thigh, besides at the knee, a [GarmentDrape] lies on it.
+const THIGH_SPOT: float = 0.45
+## How far a [GarmentDrape] leans back per pixel per second of speed, for each unit of drag and
+## inertia, and how far it opens while falling.
+const LEAN_PER_SPEED: float = 0.026
+const FLARE_PER_SPEED: float = 0.0009
 
 var _part: ClothPart
 var _rest_grid: PackedVector2Array = []
 var _cloth: VerletCloth = VerletCloth.new()
+## Moves the cloth instead of [member _cloth] when it goes around the legs. Otherwise null.
+var _drape: GarmentDrape
+## Bone the legs hang on.
+var _hips: StringName
+var _last_height: float = INF
 ## Collision bones: name, tip, radius in character pixels, and the side of the bone each
 ## column stays on, worked out from the rest pose.
 var _colliders: Array[Dictionary] = []
@@ -53,6 +66,7 @@ func setup(
 	_painter.setup(part, definition.palette, style)
 	_rest_grid = part.get_rest_grid()
 	_cloth = VerletCloth.new()
+	_drape = null
 	_colliders.clear()
 	_details.clear()
 	_painted_outlines.clear()
@@ -75,15 +89,65 @@ func setup(
 		_colliders.append(
 			{&"name": bone_name, &"tip": bone.tip, &"radius": radius, &"sides": sides}
 		)
-	_share_sides()
+	if _goes_around_limbs():
+		_create_drape(definition, rest, rest_grid)
+	elif _part.stays_behind:
+		# Seen from the side, legs pass in front of a cape. Pushing it only made it jump.
+		_colliders = _colliders.filter(
+			func(collider: Dictionary) -> bool: return not _hangs_down(collider, rest)
+		)
+		_share_sides()
+	else:
+		_share_sides()
+
+
+func _hangs_down(collider: Dictionary, rest: Dictionary[StringName, Transform2D]) -> bool:
+	var bone: Transform2D = rest[collider[&"name"]]
+	return (bone * (collider[&"tip"] as Vector2)).y > bone.origin.y
+
+
+## Returns whether the cloth hangs on both sides of its collision bones, like a coat or skirt.
+func _goes_around_limbs() -> bool:
+	if _part.stays_behind:
+		return false
+	var in_front: bool = false
+	var behind: bool = false
+	for collider: Dictionary in _colliders:
+		var sides: PackedInt32Array = collider[&"sides"]
+		in_front = in_front or sides.has(1)
+		behind = behind or sides.has(-1)
+	return in_front and behind
+
+
+func _create_drape(
+	definition: CharacterDefinition,
+	rest: Dictionary[StringName, Transform2D],
+	rest_grid: PackedVector2Array
+) -> void:
+	# Only bones that hang down are legs, so not the spine.
+	var legs: Array[Dictionary] = _colliders.filter(
+		func(collider: Dictionary) -> bool: return _hangs_down(collider, rest)
+	)
+	_colliders = legs
+	var hip_height: float = INF
+	for leg: Dictionary in legs:
+		var parent: StringName = definition.rig.find_bone(leg[&"name"]).parent_name
+		leg[&"is_thigh"] = not _part.collide_with.has(parent)
+		if leg[&"is_thigh"]:
+			_hips = parent
+			hip_height = minf(hip_height, rest[leg[&"name"]].origin.y - leg[&"radius"])
+	for leg: Dictionary in legs:
+		var limb: BoneDefinition = definition.rig.find_bone(leg[&"name"])
+		leg[&"radius"] = maxf(leg[&"radius"], _measure_sleeve(definition.parts, limb))
+		var end: Vector2 = rest[leg[&"name"]] * (leg[&"tip"] as Vector2)
+		leg[&"reach"] = end.y - rest[_hips].origin.y
+	_drape = GarmentDrape.new()
+	_drape.setup(_part, _rest_grid, rest_grid, hip_height)
 
 
 ## Gives each column one side for every collision bone: the side most of them have it on.
 ## Limbs swap places as they swing, as legs do when running, so a column that was in front
 ## of one leg and behind the other at rest would be thrown from side to side.
-## A cloth with columns on both sides goes around the limbs, like a coat or a skirt. Only
-## its outer edges are kept clear then, and the cloth between them follows, spread out
-## over the limbs.
 func _share_sides() -> void:
 	var shared: PackedInt32Array = []
 	for column: int in _part.columns:
@@ -91,9 +155,6 @@ func _share_sides() -> void:
 		for collider: Dictionary in _colliders:
 			votes += (collider[&"sides"] as PackedInt32Array)[column]
 		shared.append(signi(votes))
-	if shared.has(1) and shared.has(-1):
-		for column: int in range(1, _part.columns - 1):
-			shared[column] = 0
 	if _part.stays_behind:
 		for column: int in _part.columns:
 			shared[column] = mini(shared[column], 0)
@@ -149,9 +210,26 @@ static func measure_thickness(parts: Array[BodyPart], bone: BoneDefinition) -> f
 	return reach if reach > 0.0 else 2.0
 
 
+## Returns half the thickness of the trousers around [param bone], if there are any.
+static func _measure_sleeve(parts: Array[BodyPart], bone: BoneDefinition) -> float:
+	var reach: float = 0.0
+	for part: BodyPart in parts:
+		var sleeve: BendPart = part as BendPart
+		if sleeve == null or sleeve.bone_name != bone.name:
+			continue
+		for point: Vector2 in Transform2D(sleeve.rotation, sleeve.offset) * sleeve.points:
+			var along: float = point.dot(bone.tip) / bone.tip.length_squared()
+			if along > THIGH_SPOT and along < 1.0:
+				reach = maxf(reach, absf(point.cross(bone.tip.normalized())))
+	return reach
+
+
 func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) -> void:
 	var anchor: Node2D = bones.get(_part.bone_name)
 	if anchor == null:
+		return
+	if _drape != null:
+		_update_drape(anchor, bones, context)
 		return
 	var target: PackedVector2Array = _target_in_world(anchor)
 	var axis_x: float = get_parent().global_position.x
@@ -183,6 +261,54 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 	_redraw_from_world(anchor)
 
 
+func _update_drape(
+	anchor: Node2D, bones: Dictionary[StringName, Node2D], context: MotionContext
+) -> void:
+	var place: Transform2D = bone_transform(anchor)
+	if _drape.points.is_empty():
+		_drape.reset(place * _on_bone())
+	if context.facing != _facing:
+		_drape.swap_sides()
+		_facing = context.facing
+	var joints: Array[GarmentDrape.Joint] = []
+	for leg: Dictionary in _colliders:
+		var node: Node2D = bones.get(leg[&"name"])
+		if node != null:
+			var end: Vector2 = bone_transform(node) * (leg[&"tip"] as Vector2)
+			var radius: float = leg[&"radius"] + _part.collision_margin
+			var is_thigh: bool = leg[&"is_thigh"]
+			var reach: float = leg[&"reach"]
+			joints.append(GarmentDrape.Joint.new(end, radius, is_thigh, reach))
+			if is_thigh:
+				var spot: Vector2 = bone_transform(node).origin.lerp(end, THIGH_SPOT)
+				joints.append(GarmentDrape.Joint.new(spot, radius, true, reach * THIGH_SPOT))
+	var speed: Vector2 = context.rig_velocity * _part.inertia
+	if _last_height != INF and context.delta > 0.0:
+		speed.y += (place.origin.y - _last_height) / context.delta * _part.inertia
+	_last_height = place.origin.y
+	var hips: Transform2D = bone_transform(bones[_hips])
+	var pull: Vector2 = Vector2(-speed.x * LEAN_PER_SPEED * _part.drag, speed.y * FLARE_PER_SPEED)
+	var flutter: float = clampf(speed.length() / GarmentDrape.FLUTTER_SPEED, 0.0, 1.0)
+	var ground: GroundProfile = context.ground if _part.collide_with_ground else null
+	_drape.step(context.delta, place * _on_bone(), hips, joints, pull, flutter, ground)
+	_show(_drape.points, place)
+
+
+## Returns where the cloth is now, in this node's space, row by row.
+func get_points() -> PackedVector2Array:
+	return _local_points
+
+
+## Returns the number of points in each row of [method get_points].
+func get_columns() -> int:
+	return _part.columns
+
+
+## Returns whether the cloth is laid over the legs instead of hanging to one side of them.
+func goes_over_legs() -> bool:
+	return _drape != null
+
+
 ## Carries the cloth along with the part of the character's movement it should not
 ## feel, and returns the speed of the air moving past it. The air speed covers a
 ## character that moves less than its motion says, such as one running in place in the
@@ -202,7 +328,8 @@ func _follow_character(context: MotionContext) -> Vector2:
 func _untangle(context: MotionContext) -> float:
 	if context.action.is_spinning():
 		_tangled = 1.0
-		return 0.0
+		# A collar or mantle keeps its shape, while a cape may fly.
+		return UNTANGLE_STIFFNESS if _part.fitted_rows > 1 else SPINNING_STIFFNESS
 	_tangled = move_toward(_tangled, 0.0, context.delta / UNTANGLE_TIME)
 	return _tangled * UNTANGLE_STIFFNESS
 
@@ -217,6 +344,12 @@ func _root_speed(delta: float) -> float:
 func show_rest(bones: Dictionary[StringName, Node2D]) -> void:
 	var anchor: Node2D = bones.get(_part.bone_name)
 	if anchor == null:
+		return
+	if _drape != null:
+		_drape.reset(bone_transform(anchor) * _on_bone())
+		_last_height = INF
+		_facing = 1
+		_show(_drape.points, bone_transform(anchor))
 		return
 	_cloth.reset(_target_in_world(anchor), _part.columns)
 	_facing = 1
@@ -252,8 +385,13 @@ func _capsules(
 
 
 func _redraw_from_world(anchor: Node2D) -> void:
-	_local_points = global_transform.affine_inverse() * _cloth.points
-	_turn = bone_transform(anchor).get_rotation()
+	_show(global_transform.affine_inverse() * _cloth.points, bone_transform(anchor))
+
+
+## Draws the cloth with its points at [param local_points], on a bone at [param place].
+func _show(local_points: PackedVector2Array, place: Transform2D) -> void:
+	_local_points = local_points
+	_turn = place.get_rotation()
 	queue_redraw()
 	if _front != null:
 		_front.queue_redraw()

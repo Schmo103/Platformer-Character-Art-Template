@@ -37,10 +37,10 @@ head = -18.0
 chest_turn = 0.4
 near_handhold = Vector2(44, -290)
 far_handhold = Vector2(46, -290)
-near_foot = Vector2(10, -66)
-near_foot_pitch = 48.0
-far_foot = Vector2(-8, -74)
-far_foot_pitch = 34.0
+near_foot = Vector2(12.5, -62)
+near_foot_pitch = 54.0
+far_foot = Vector2(-35.5, -63)
+far_foot_pitch = 64.0
 travel = Vector2(6, -74)
 
 [sub_resource type="Resource" id="Resource_fjpyf"]
@@ -52,10 +52,10 @@ head = -12.0
 chest_turn = 0.4
 near_handhold = Vector2(44, -290)
 far_handhold = Vector2(46, -290)
-near_foot = Vector2(34, -66)
-near_foot_pitch = 30.0
-far_foot = Vector2(14, -82)
-far_foot_pitch = 22.0
+near_foot = Vector2(40, -63)
+near_foot_pitch = 32.0
+far_foot = Vector2(-10.5, -53)
+far_foot_pitch = 46.0
 travel = Vector2(6, -69)
 
 [sub_resource type="Resource" id="Resource_lbi1v"]
@@ -67,10 +67,10 @@ head = -12.0
 chest_turn = 0.4
 near_handhold = Vector2(44, -290)
 far_handhold = Vector2(46, -290)
-near_foot = Vector2(8, -68)
-near_foot_pitch = 40.0
-far_foot = Vector2(-12, -76)
-far_foot_pitch = 36.0
+near_foot = Vector2(8, -56.5)
+near_foot_pitch = 52.0
+far_foot = Vector2(-39.5, -57.5)
+far_foot_pitch = 62.0
 travel = Vector2(6, -71)
 
 [sub_resource type="Resource" id="Resource_ixqkj"]
@@ -82,10 +82,10 @@ head = -13.0
 chest_turn = 0.4
 near_handhold = Vector2(44, -290)
 far_handhold = Vector2(46, -290)
-near_foot = Vector2(20, -67)
-near_foot_pitch = 36.0
-far_foot = Vector2(0, -78)
-far_foot_pitch = 30.0
+near_foot = Vector2(24, -58)
+near_foot_pitch = 44.0
+far_foot = Vector2(-24, -54.5)
+far_foot_pitch = 54.0
 travel = Vector2(6, -70)
 
 [sub_resource type="Resource" id="Resource_1klvr"]
@@ -97,10 +97,10 @@ head = -12.0
 chest_turn = 0.4
 near_handhold = Vector2(44, -290)
 far_handhold = Vector2(46, -290)
-near_foot = Vector2(8, -68)
-near_foot_pitch = 40.0
-far_foot = Vector2(-12, -76)
-far_foot_pitch = 36.0
+near_foot = Vector2(8, -56.5)
+near_foot_pitch = 52.0
+far_foot = Vector2(-39.5, -57.5)
+far_foot_pitch = 62.0
 travel = Vector2(6, -71)
 
 [sub_resource type="Resource" id="Resource_1y6n5"]
@@ -127,10 +127,10 @@ head = -4.0
 chest_turn = 0.4
 near_handhold = Vector2(44, -290)
 far_handhold = Vector2(46, -290)
-near_foot = Vector2(22, -150)
-near_foot_pitch = 40.0
-far_foot = Vector2(8, -160)
-far_foot_pitch = 30.0
+near_foot = Vector2(16.5, -163)
+near_foot_pitch = 60.0
+far_foot = Vector2(-37.5, -166)
+far_foot_pitch = 76.0
 travel = Vector2(14, -172)
 
 [sub_resource type="Resource" id="Resource_2vfdi"]
@@ -142,10 +142,10 @@ head = 6.0
 chest_turn = 0.4
 near_handhold = Vector2(44, -291)
 far_handhold = Vector2(58, -292)
-near_foot = Vector2(34, -206)
-near_foot_pitch = 50.0
-far_foot = Vector2(14, -250)
-far_foot_pitch = 30.0
+near_foot = Vector2(35, -215)
+near_foot_pitch = 54.0
+far_foot = Vector2(28.5, -236.5)
+far_foot_pitch = 36.0
 travel = Vector2(24, -222)
 
 [sub_resource type="Resource" id="Resource_g6ihk"]
@@ -157,9 +157,10 @@ head = 8.0
 chest_turn = 0.2
 near_handhold = Vector2(48, -291)
 far_handhold = Vector2(72, -294)
-near_foot = Vector2(52, -240)
-near_foot_pitch = 54.0
-far_foot = Vector2(24, -290)
+near_foot = Vector2(35.5, -245)
+near_foot_pitch = 78.0
+far_foot = Vector2(69.5, -308.5)
+far_foot_pitch = 6.0
 travel = Vector2(48, -276)
 
 [sub_resource type="Resource" id="Resource_64q8c"]

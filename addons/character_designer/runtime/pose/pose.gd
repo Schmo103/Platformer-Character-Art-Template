@@ -50,6 +50,9 @@ var scales: Dictionary[StringName, Vector2] = {}
 var foot_targets: Dictionary[StringName, FootTarget] = {}
 ## Where each foot is placed when standing still, in rig space.
 var standing_feet: Dictionary[StringName, Vector2] = {}
+## Where each foot is in the rest pose, in rig space: below its hip, without the wider stance
+## of a character that stands still or holds a weapon.
+var rest_feet: Dictionary[StringName, Vector2] = {}
 ## How the weapon is held, or null when no layer decides that.
 var held: HeldPose
 ## Draw the far arm in front of the body and the weapon.
@@ -69,6 +72,7 @@ func reset() -> void:
 	scales.clear()
 	foot_targets.clear()
 	standing_feet.clear()
+	rest_feet.clear()
 	held = null
 	far_arm_in_front = false
 	spin = 0.0

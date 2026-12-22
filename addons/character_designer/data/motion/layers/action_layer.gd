@@ -8,6 +8,9 @@ extends MotionLayer
 
 ## How far a full turn of the pelvis carries each hip joint, in leg lengths.
 const HIPS_SHIFT: float = 0.12
+## Heights, in hundredths of a leg length, between which a lifted foot lets go of the stance
+## and is placed from the body, so a kick reaches as far whatever weapon is held.
+const LIFTED: Vector2 = Vector2(8.0, 36.0)
 
 ## Bone that carries the body.
 @export var hips_bone: StringName = &"hips":
@@ -142,10 +145,13 @@ func _move_foot(
 	if not pose.foot_targets.has(foot) or not pose.standing_feet.has(foot):
 		return
 	var place: Vector2 = context.action.frame.pair(channel) - context.action.moved
+	var lifted: float = smoothstep(LIFTED.x, LIFTED.y, -place.y)
 	place *= context.leg_length / 100.0
 	var pitch: float = deg_to_rad(context.action.frame.at(channel + 2))
 	var target: Pose.FootTarget = pose.foot_targets[foot]
-	var spot: Vector2 = pose.standing_feet[foot] + Vector2(place.x, 0.0)
+	var stance: Vector2 = pose.standing_feet[foot]
+	stance = stance.lerp(pose.rest_feet.get(foot, stance), lifted)
+	var spot: Vector2 = stance + Vector2(place.x, 0.0)
 	target.ground_point = target.ground_point.lerp(spot, amount)
 	target.lift = lerpf(target.lift, -place.y, amount)
 	target.pitch = lerpf(target.pitch, pitch, amount)

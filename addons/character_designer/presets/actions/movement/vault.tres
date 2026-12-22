@@ -25,8 +25,8 @@ near_handhold = Vector2(94, -95)
 far_handhold = Vector2(96, -112)
 near_foot = Vector2(4, -6)
 near_foot_pitch = 60.0
-far_foot = Vector2(36, -20)
-far_foot_pitch = 44.0
+far_foot = Vector2(66, -16.5)
+far_foot_pitch = 46.0
 travel = Vector2(50, -12)
 
 [sub_resource type="Resource" id="Resource_03ob8"]
@@ -37,11 +37,11 @@ torso = 56.0
 head = 10.0
 near_handhold = Vector2(98, -95)
 far_handhold = Vector2(150, -150)
-near_foot = Vector2(52, -96)
-near_foot_pitch = 50.0
-far_foot = Vector2(64, -112)
-far_foot_pitch = 34.0
-travel = Vector2(92, -28)
+near_foot = Vector2(116.5, -50)
+near_foot_pitch = 76.0
+far_foot = Vector2(131, -82)
+far_foot_pitch = 16.0
+travel = Vector2(92, -34)
 
 [sub_resource type="Resource" id="Resource_3aota"]
 script = ExtResource("1_va73k")
@@ -51,11 +51,11 @@ torso = 40.0
 head = 8.0
 near_handhold = Vector2(98, -95)
 far_handhold = Vector2(186, -158)
-near_foot = Vector2(156, -112)
-near_foot_pitch = 16.0
-far_foot = Vector2(164, -104)
-far_foot_pitch = 6.0
-travel = Vector2(136, -32)
+near_foot = Vector2(185.5, -93.5)
+near_foot_pitch = 20.0
+far_foot = Vector2(185.5, -97.5)
+far_foot_pitch = -14.0
+travel = Vector2(136, -40)
 
 [sub_resource type="Resource" id="Resource_54s73"]
 script = ExtResource("1_va73k")
@@ -65,10 +65,10 @@ torso = 14.0
 head = 4.0
 near_handhold = Vector2(128, -104)
 far_handhold = Vector2(226, -146)
-near_foot = Vector2(216, -44)
-near_foot_pitch = 10.0
-far_foot = Vector2(214, -30)
-far_foot_pitch = -6.0
+near_foot = Vector2(256, -50)
+near_foot_pitch = -12.0
+far_foot = Vector2(231, -39)
+far_foot_pitch = -22.0
 travel = Vector2(186, -18)
 
 [sub_resource type="Resource" id="Resource_dlljc"]

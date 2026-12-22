@@ -8,8 +8,8 @@ extends FilledPart
 ## [member length] pixels in [member hang_direction]. Each column of the sheet swings like
 ## a rope, the way a scarf does, while the columns stay loosely joined, so it is drawn as
 ## one smooth shape that can fold and flutter.
-## Columns are kept on their own side of the bones in [member collide_with], so a cape
-## stays behind the legs and a skirt wraps around them instead of passing through.
+## A cloth that goes around the legs in [member collide_with], like a skirt or coat, is laid
+## over them. One that hangs to one side of those bones is kept on that side.
 ## With [member front_share] above 0 the cloth wraps around the body: the part nearest
 ## [member pin_start] is drawn over the body and the rest behind it.
 
@@ -169,8 +169,7 @@ const RESHAPE_GRID: Vector2i = Vector2i(5, 8)
 		collision_margin = value
 		emit_changed()
 
-## For capes: limbs push the cloth back but never forward, so a raised leg does not drag it
-## around to the front.
+## For capes: the cloth hangs behind the body and legs pass in front of it without moving it.
 @export var stays_behind: bool = false:
 	set(value):
 		stays_behind = value

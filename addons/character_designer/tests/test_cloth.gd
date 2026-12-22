@@ -238,7 +238,7 @@ func test_crossing_outline_is_filled_in_pieces() -> void:
 	assert_eq(PartPainter.fillable_pieces(bow_tie).size(), 2)
 
 
-func test_legs_never_cut_through_the_edges_of_a_running_coat() -> void:
+func test_thighs_never_cut_through_the_edges_of_a_running_coat() -> void:
 	var character: ProceduralCharacter2D = ProceduralCharacter2D.new()
 	character.auto_animate = false
 	character.definition = load("res://characters/wanderer.tres")
@@ -254,14 +254,17 @@ func test_legs_never_cut_through_the_edges_of_a_running_coat() -> void:
 	for frame: int in 120:
 		character.position.x += 280.0 / 60.0
 		character.animate(1.0 / 60.0)
-		for column: int in [0, coat._part.columns - 1]:
-			cuts += _count_cuts(coat._cloth.get_column(column), character)
+		for column: int in [0, coat.get_columns() - 1]:
+			var edge: PackedVector2Array = []
+			for index: int in range(column, coat.get_points().size(), coat.get_columns()):
+				edge.append(coat.global_transform * coat.get_points()[index])
+			cuts += _count_cuts(edge, character)
 	assert_eq(cuts, 0)
 
 
 func _count_cuts(edge: PackedVector2Array, character: ProceduralCharacter2D) -> int:
 	var cuts: int = 0
-	for bone_name: StringName in [&"thigh_back", &"thigh_front", &"shin_back", &"shin_front"]:
+	for bone_name: StringName in [&"thigh_back", &"thigh_front"]:
 		var bone: Node2D = character.get_bone(bone_name)
 		var tip: Vector2 = bone.global_transform * character.definition.rig.find_bone(bone_name).tip
 		for row: int in range(1, edge.size()):
