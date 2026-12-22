@@ -7,6 +7,8 @@ extends Resource
 
 ## Emitted when pictures are added to or removed from [member references].
 signal references_changed
+## Emitted when [member disabled_actions] or [member own_actions] is changed.
+signal actions_changed
 
 ## Name shown in the designer.
 @export var display_name: String = "New Character":
@@ -56,11 +58,21 @@ signal references_changed
 		weapon = value
 		emit_changed()
 
-## The [member ActionClip.id]s this character may not use.
+## The [member ActionClip.id]s this character may not use. Changing them emits
+## [signal actions_changed] instead of [signal Resource.changed], so the character is not
+## rebuilt.
 @export var disabled_actions: Array[StringName] = []:
 	set(value):
 		disabled_actions = value
-		emit_changed()
+		actions_changed.emit()
+
+## This character's own versions of shared clips. Each takes the place of the clip with the
+## same [member ActionClip.id] in its weapon or motion set, and waits while the character
+## holds another weapon. Changing them emits [signal actions_changed].
+@export var own_actions: Array[ActionClip] = []:
+	set(value):
+		own_actions = value
+		actions_changed.emit()
 
 ## Pictures shown in the designer's preview to trace over or compare against.
 ## Games ignore them. Changing them emits [signal references_changed] instead of
@@ -72,18 +84,35 @@ signal references_changed
 
 
 ## Returns every clip the character knows: those of its weapon, or of bare hands, and then
-## those of its motion set. With [param only_enabled], leaves out [member disabled_actions].
+## those of its motion set, with its [member own_actions] in place of the shared ones.
+## With [param only_enabled], leaves out [member disabled_actions].
 func get_actions(only_enabled: bool = true) -> Array[ActionClip]:
-	var known: Array[ActionClip] = []
-	var style: WeaponStyle = get_weapon_style()
-	if style != null:
-		known.append_array(style.actions)
+	var known: Array[ActionClip] = get_weapon_actions(false)
 	if motion_set != null:
-		known.append_array(motion_set.actions)
-	return known.filter(
-		func(clip: ActionClip) -> bool:
-			return clip != null and not (only_enabled and disabled_actions.has(clip.id))
-	)
+		known.append_array(_with_own(motion_set.actions))
+	return known.filter(is_action_enabled) if only_enabled else known
+
+
+## Returns the attacks and guards of the character's weapon, or of its bare hands.
+func get_weapon_actions(only_enabled: bool = true) -> Array[ActionClip]:
+	var style: WeaponStyle = get_weapon_style()
+	var known: Array[ActionClip] = []
+	if style != null:
+		known = _with_own(style.actions)
+	return known.filter(is_action_enabled) if only_enabled else known
+
+
+## Returns whether the character may use [param clip].
+func is_action_enabled(clip: ActionClip) -> bool:
+	return not disabled_actions.has(clip.id)
+
+
+## Returns the character's own version of the clip called [param id], or null.
+func find_own_action(id: StringName) -> ActionClip:
+	for clip: ActionClip in own_actions:
+		if clip != null and clip.id == id:
+			return clip
+	return null
 
 
 ## Returns the clip called [param id], or null if the character does not have it or it is
@@ -100,3 +129,13 @@ func get_weapon_style() -> WeaponStyle:
 	if weapon != null:
 		return weapon
 	return motion_set.bare_hands if motion_set != null else null
+
+
+## Returns [param shared] with the character's own versions put in.
+func _with_own(shared: Array[ActionClip]) -> Array[ActionClip]:
+	var clips: Array[ActionClip] = []
+	for clip: ActionClip in shared:
+		if clip != null:
+			var own: ActionClip = find_own_action(clip.id)
+			clips.append(own if own != null else clip)
+	return clips

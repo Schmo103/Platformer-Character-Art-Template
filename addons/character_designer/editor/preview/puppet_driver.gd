@@ -39,6 +39,11 @@ func update(delta: float, motion: MotionInput, motion_set: MotionSet) -> void:
 			_update_jump(motion, direction)
 
 
+## Makes the character stand still for this frame, whatever the [member state].
+func stand(motion: MotionInput) -> void:
+	motion.set_state(Vector2(-0.01 if face_left else 0.01, 0.0), true, Vector2.UP)
+
+
 ## Height of the character above the ground, for the jump loop.
 func get_height() -> float:
 	if state != State.JUMP:

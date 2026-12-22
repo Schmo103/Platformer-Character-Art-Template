@@ -133,15 +133,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _clip_for_key(keycode: Key, pressed: bool) -> ActionClip:
-	var weapon: WeaponStyle = character.definition.get_weapon_style()
-	if weapon != null and keycode in [ATTACK_KEY, HEAVY_KEY, GUARD_KEY]:
-		var attacks: Array[ActionClip] = weapon.actions.filter(
-			func(clip: ActionClip) -> bool:
-				return clip.kind == ActionClip.Kind.ATTACK and _buttons.has(clip)
+	if keycode in [ATTACK_KEY, HEAVY_KEY, GUARD_KEY]:
+		var usable: Array[ActionClip] = character.definition.get_weapon_actions()
+		var attacks: Array[ActionClip] = usable.filter(
+			func(clip: ActionClip) -> bool: return clip.kind == ActionClip.Kind.ATTACK
 		)
 		if keycode == GUARD_KEY:
-			for clip: ActionClip in weapon.actions:
-				if clip.kind == ActionClip.Kind.DEFENSE and _buttons.has(clip):
+			for clip: ActionClip in usable:
+				if clip.kind == ActionClip.Kind.DEFENSE:
 					return clip
 		elif attacks.is_empty() or not pressed:
 			return null

@@ -18,6 +18,18 @@ func reset(x: float, terrain: Node2D) -> void:
 	on_floor = true
 
 
+## Advances one frame in which an action clip moves the character at [param speed]. With
+## [param flies] it leaves the ground.
+func carry(delta: float, terrain: Node2D, speed: Vector2, flies: bool, motion: MotionInput) -> void:
+	var limits: Vector2 = terrain.get_x_range()
+	position.x = clampf(position.x + speed.x * delta, limits.x + 20.0, limits.y - 20.0)
+	var ground: float = terrain.height_at(position.x)
+	position.y = minf(position.y + speed.y * delta, ground) if flies else ground
+	on_floor = not flies
+	velocity = speed if flies else Vector2(speed.x, 0.0)
+	motion.set_state(speed, on_floor, terrain.normal_at(position.x) if on_floor else Vector2.UP)
+
+
 ## Advances one frame. [param direction] is -1, 0 or 1.
 func update(
 	delta: float,

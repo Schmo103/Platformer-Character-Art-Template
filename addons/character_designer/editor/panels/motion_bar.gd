@@ -16,6 +16,7 @@ const PreviewPanel: GDScript = preload(
 var preview: SubViewportContainer:
 	set(value):
 		preview = value
+		preview.paused_changed.connect(_sync)
 		_sync()
 
 var _mode: OptionButton
@@ -93,6 +94,19 @@ func set_edit_mode(on: bool) -> void:
 	_on_edit_toggled(on)
 
 
+## Shows the character in [param state] as if it were picked from the list, out of edit mode
+## and the playground.
+func show_state(state: PuppetDriver.State) -> void:
+	if preview.edit_mode:
+		set_edit_mode(false)
+	if preview.mode != PreviewPanel.Mode.PUPPET:
+		_mode.select(PreviewPanel.Mode.PUPPET)
+		_on_mode_selected(PreviewPanel.Mode.PUPPET)
+	_state.select(state)
+	_on_state_selected(state)
+	preview.paused = false
+
+
 func _sync() -> void:
 	if preview == null or _mode == null:
 		return
@@ -132,4 +146,3 @@ func _on_face_left_toggled(on: bool) -> void:
 
 func _on_pause_pressed() -> void:
 	preview.paused = not preview.paused
-	_sync()

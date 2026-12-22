@@ -1,3 +1,4 @@
+@tool
 class_name StageProp
 extends Node2D
 ## The ladder, wall, ledge or box a climbing animation needs, put in front of the character
@@ -52,6 +53,12 @@ func become_solid() -> void:
 	_top = StaticBody2D.new()
 	_top.add_child(collider)
 	add_child(_top)
+
+
+## Returns the height of the ground the character ends up on, in hundredths of a leg length.
+## Up is negative.
+func get_end_height() -> float:
+	return LEDGE.y if _clip_id == &"ledge_climb" else 0.0
 
 
 func leave() -> void:

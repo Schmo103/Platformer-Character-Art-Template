@@ -143,9 +143,23 @@ Springs everywhere use three settings: **frequency** (how fast), **damping** (be
 
 A character's `weapon` is a `WeaponStyle` from `presets/weapons/`. Putting a weapon kit on in the Build tab sets it. Without one, the character fights with the motion set's `bare_hands`.
 
-Clips come from two places: `WeaponStyle.actions` (attacks and guards for that weapon) and `MotionSet.actions` (rolls, climbs, reactions, emotes). To take a clip away from one character, add its id to `CharacterDefinition.disabled_actions`.
+Clips come from two places: `WeaponStyle.actions` (attacks and guards for that weapon) and `MotionSet.actions` (rolls, climbs, reactions, emotes). Both are shared by every character that uses them.
 
-A clip is a list of `ActionKey`s, and the body flows through them without stopping. To make or change one, open its `.tres` in the inspector:
+### The Animations tab
+
+**Motion > Animations** in the designer lists everything the character can do, with its own weapon in hand.
+
+- **See it:** click an animation to play it. Ladders, walls and ledges appear when needed. **Repeat** starts it over, **Play all** shows every one that is on, and the slider beside it is slow motion. Pick Walk or Run under the preview first to see an attack on the move, or choose Playground and use it while you run around.
+- **Turn it on or off:** use the ticks, for one animation or a whole group. What is off is gone from the game and from the demo's panel, once you save the character. It is stored in `CharacterDefinition.disabled_actions`.
+- **Look closely:** drag along the bar to stop at any moment. Orange is when the weapon hits, blue is the part that repeats, and green is when the next animation may start.
+- **Tune it:** move the sliders. The first change gives the character its own version (marked "changed", kept in `CharacterDefinition.own_actions`), so other characters keep theirs. **Reset** goes back to the shared one. **Edit poses in Inspector** opens the poses of the character's own version.
+- **Fights with** changes how the weapon is held and which attacks come with it.
+
+The tab beside it, **Layers**, has the motion layers behind standing, walking, running and jumping.
+
+### Make a clip
+
+A clip is a list of `ActionKey`s, and the body flows through them without stopping. To make one, or change it for every character, open its `.tres` in the inspector:
 
 - Distances are in hundredths of a leg length, so a clip fits short and tall characters. Angles are in degrees from straight down toward the front: 90 is straight ahead, 180 is up.
 - An arm is an angle and a reach, where 100 is a straight arm. The near hand holds the weapon.
@@ -205,7 +219,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	pose.add_rotation(arm_bone, -PI * 0.8 * idle * weight + sin(memory.time * 8.0) * swing * idle)
 ```
 
-It shows up in the designer's **Add** menu under Motion layers. Anything that changes over time goes in the `State` object, because one layer resource can be shared by many characters.
+It shows up in the designer's **Add** menu under Motion > Layers. Anything that changes over time goes in the `State` object, because one layer resource can be shared by many characters.
 
 ## Folder layout
 

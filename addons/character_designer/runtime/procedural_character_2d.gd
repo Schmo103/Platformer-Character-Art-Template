@@ -189,6 +189,11 @@ func can_act() -> bool:
 	return _context.action.can_follow()
 
 
+## Returns how many seconds into the clip the character is.
+func get_action_time() -> float:
+	return _context.action.time
+
+
 ## Returns true while a clip, such as a roll, moves the character. Move the body with
 ## [method plan_action_velocity] then.
 func is_action_moving_body() -> bool:
@@ -201,6 +206,14 @@ func plan_action_velocity(delta: float) -> Vector2:
 	_context.action.plan(delta, _context.leg_length)
 	var speed: Vector2 = _context.action.velocity * absf(global_scale.x)
 	return Vector2(speed.x * _context.facing, speed.y)
+
+
+## Call this after putting the character somewhere else at once, so that hair and other
+## chains start fresh there instead of being dragged along.
+func settle_chains() -> void:
+	for layer: MotionLayer in _layer_states.keys():
+		if layer is ChainPhysicsLayer:
+			_layer_states.erase(layer)
 
 
 ## Returns the node for the bone called [param bone_name], or null.

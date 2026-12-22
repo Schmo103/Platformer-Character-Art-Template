@@ -4,7 +4,8 @@ extends Control
 ##
 ## Left: the rig and parts tree, and the colors. Center: the live preview and its controls,
 ## with the tools for changing the art by hand above it. Right: tabs for proportions and
-## part kits, paint, ink marks, art styles, the motion layer stack, and reference pictures.
+## part kits, paint, ink marks, art styles, animations and motion layers, and reference
+## pictures.
 ## Selecting anything opens it in Godot's Inspector, where every setting can be changed
 ## while the character keeps moving.
 
@@ -14,6 +15,8 @@ const STARTING_PRESET: String = PRESET_FOLDER + "hero/hero.tres"
 const SAVE_FOLDER: String = "res://characters"
 ## Titles of the tabs on the right, in order.
 const SIDE_TAB_TITLES: PackedStringArray = ["Build", "Paint", "Ink", "Style", "Motion", "Reference"]
+## Titles of the tabs inside the Motion tab, in order.
+const MOTION_TAB_TITLES: PackedStringArray = ["Animations", "Layers"]
 const PreviewPanel: GDScript = preload(
 	"res://addons/character_designer/editor/preview/preview_panel.gd"
 )
@@ -25,6 +28,7 @@ var undo_redo: EditorUndoRedoManager:
 		if is_node_ready():
 			_rig_tree.undo_redo = value
 			_motion_stack.undo_redo = value
+			_animations_panel.undo_redo = value
 			_preview.undo_redo = value
 			_palette_panel.undo_redo = value
 			_build_panel.undo_redo = value
@@ -45,6 +49,8 @@ var _presets: Dictionary[String, String] = {}
 @onready var _preview: SubViewportContainer = %Preview
 @onready var _motion_bar: HFlowContainer = %MotionBar
 @onready var _motion_stack: VBoxContainer = %MotionStackPanel
+@onready var _motion_tabs: TabContainer = %MotionTabs
+@onready var _animations_panel: VBoxContainer = %AnimationsPanel
 @onready var _palette_panel: VBoxContainer = %PalettePanel
 @onready var _side_tabs: TabContainer = %SideTabs
 @onready var _build_panel: VBoxContainer = %BuildPanel
@@ -58,6 +64,13 @@ var _presets: Dictionary[String, String] = {}
 func _ready() -> void:
 	_motion_bar.preview = _preview
 	_motion_stack.undo_redo = undo_redo
+	_animations_panel.undo_redo = undo_redo
+	_animations_panel.preview = _preview
+	_animations_panel.edit_mode_left.connect(_motion_bar.set_edit_mode.bind(false))
+	_animations_panel.state_chosen.connect(_motion_bar.show_state)
+	_animations_panel.resource_selected.connect(_inspect)
+	for index: int in MOTION_TAB_TITLES.size():
+		_motion_tabs.set_tab_title(index, MOTION_TAB_TITLES[index])
 	_preview.undo_redo = undo_redo
 	_palette_panel.undo_redo = undo_redo
 	_build_panel.undo_redo = undo_redo
@@ -111,6 +124,7 @@ func open_definition(definition: CharacterDefinition) -> void:
 	_rig_tree.set_definition(definition)
 	_preview.set_definition(definition)
 	_motion_stack.set_motion_set(definition.motion_set)
+	_animations_panel.set_definition(definition)
 	_palette_panel.set_palette(definition.palette)
 	_build_panel.set_definition(definition)
 	_design_tools.set_definition(definition)
@@ -148,6 +162,11 @@ func _open_copy_of(path: String) -> void:
 	var copy: CharacterDefinition = preset.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
 	# Styles are shared, so that improving one improves every character that uses it.
 	copy.style = preset.style
+	# So are weapon styles and animations.
+	copy.weapon = preset.weapon
+	if copy.motion_set != null:
+		copy.motion_set.actions = preset.motion_set.actions.duplicate()
+		copy.motion_set.bare_hands = preset.motion_set.bare_hands
 	copy.display_name = "New %s" % preset.display_name
 	open_definition(copy)
 
