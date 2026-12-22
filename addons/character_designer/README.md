@@ -96,11 +96,11 @@ Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `M
 
 | Layer | Does |
 | --- | --- |
-| `IdleBreathLayer` | Chest rises and falls, head nods. |
+| `IdleBreathLayer` | Breathing, and weight drifting from leg to leg while standing. |
 | `GaitCycleLayer` | Walk and run. Plays two `GaitStyle` files (`presets/gaits/walk.tres`, `run.tres`): thigh, knee, foot, arm, hip and torso curves you can edit in the inspector. Driven by distance, so feet do not slide. The Personality sliders change stride, lift, bounce, arm swing and torso. |
 | `BodyLeanLayer` | Leans into speed and acceleration with a spring. |
-| `AirPoseLayer` | Blends rising and falling `KeyPose`s by vertical speed, softly. |
-| `SquashStretchLayer` | Stretch in the air, squash on landing, springy recovery. |
+| `AirPoseLayer` | Blends rising, top-of-jump and falling `KeyPose`s by vertical speed. Feet spread wider in a running leap. |
+| `SquashStretchLayer` | On landing the knees give and the torso folds, then springs back. Slight stretch in the air. |
 | `LegIKLayer` | Two-bone IK so feet reach their targets, with ground rays and slope alignment. Put it after the layers that set foot targets. |
 | `ShoulderLayer` | Slides the shoulders along with the arms so they do not turn on a fixed pin. Put it after the layers that turn the arms. |
 | `LookAtLayer` | Head tilts toward `MotionInput.look_target`, or along the path of travel. |
