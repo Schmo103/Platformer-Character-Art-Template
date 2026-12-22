@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_8yd0p"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_isvfe"]
+
+[sub_resource type="Resource" id="Resource_ynt75"]
+script = ExtResource("1_8yd0p")
+time = 0.14
+hips = Vector2(-4, 5)
+torso = -4.0
+head = -1.0
+chest_turn = -0.3
+hips_turn = -0.2
+near_arm = Vector2(110, 70)
+far_arm = Vector2(46, 74)
+weapon_angle = 176.0
+far_foot = Vector2(6, -6)
+far_foot_pitch = -8.0
+
+[sub_resource type="Resource" id="Resource_2sch6"]
+script = ExtResource("1_8yd0p")
+time = 0.27
+hips = Vector2(-9, 3)
+torso = -11.0
+head = -3.0
+chest_turn = -0.8
+hips_turn = -0.4
+near_arm = Vector2(186, 72)
+far_arm = Vector2(66, 80)
+weapon_angle = 256.0
+far_foot = Vector2(14, -9)
+far_foot_pitch = -12.0
+
+[sub_resource type="Resource" id="Resource_2vs0a"]
+script = ExtResource("1_8yd0p")
+time = 0.36
+hips = Vector2(12, 7)
+torso = 8.0
+head = 3.0
+chest_turn = 0.5
+hips_turn = 0.6
+near_arm = Vector2(122, 96)
+far_arm = Vector2(8, 64)
+weapon_angle = 148.0
+near_foot_pitch = 20.0
+far_foot = Vector2(28, 0)
+
+[sub_resource type="Resource" id="Resource_58d6a"]
+script = ExtResource("1_8yd0p")
+time = 0.43
+hips = Vector2(20, 14)
+torso = 24.0
+head = 9.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(68, 98)
+far_arm = Vector2(-36, 74)
+weapon_angle = 74.0
+near_foot_pitch = 34.0
+far_foot = Vector2(28, 0)
+
+[sub_resource type="Resource" id="Resource_snxfa"]
+script = ExtResource("1_8yd0p")
+time = 0.56
+hips = Vector2(21, 17)
+torso = 28.0
+head = 9.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(48, 92)
+far_arm = Vector2(-46, 78)
+weapon_angle = 56.0
+near_foot_pitch = 36.0
+far_foot = Vector2(28, 0)
+
+[sub_resource type="Resource" id="Resource_0670u"]
+script = ExtResource("1_8yd0p")
+time = 0.76
+hips = Vector2(8, 8)
+torso = 10.0
+head = 2.0
+chest_turn = 0.3
+hips_turn = 0.2
+near_arm = Vector2(38, 82)
+far_arm = Vector2(-8, 86)
+weapon_angle = 100.0
+near_foot_pitch = 10.0
+far_foot = Vector2(12, -6)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_yfb3g"]
+script = ExtResource("1_8yd0p")
+time = 0.87
+hips = Vector2(1, 5)
+torso = 2.0
+near_arm = Vector2(29, 77)
+far_arm = Vector2(-8, 86)
+weapon_angle = 126.0
+
+[resource]
+script = ExtResource("2_isvfe")
+id = &"flail_crush"
+display_name = "Crushing blow"
+length = 0.95
+next_from = 0.56
+keys = Array[ExtResource("1_8yd0p")]([SubResource("Resource_ynt75"), SubResource("Resource_2sch6"), SubResource("Resource_2vs0a"), SubResource("Resource_58d6a"), SubResource("Resource_snxfa"), SubResource("Resource_0670u"), SubResource("Resource_yfb3g")])
+strike_from = 0.3
+strike_to = 0.52

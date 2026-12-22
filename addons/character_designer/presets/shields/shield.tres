@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="ShieldStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_017i2"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/shield/shield_guard.tres" id="2_gnrny"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/shield/shield_bash.tres" id="3_yogx4"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/shield/shield_rim.tres" id="4_7lt4c"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/shield/shield_rush.tres" id="5_82u3q"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/shield/shield_blocked.tres" id="6_yaanh"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/shield_hold.gd" id="7_klyqf"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/shield_style.gd" id="8_bgfuq"]
+
+[sub_resource type="Resource" id="Resource_poyqv"]
+script = ExtResource("7_klyqf")
+arm = Vector2(58, 62)
+arm_swing = 0.15
+angle = 4.0
+turn = 52.0
+
+[sub_resource type="Resource" id="Resource_web5v"]
+script = ExtResource("7_klyqf")
+arm = Vector2(40, 58)
+angle = -4.0
+turn = 60.0
+
+[sub_resource type="Resource" id="Resource_66i0m"]
+script = ExtResource("7_klyqf")
+arm = Vector2(50, 58)
+arm_swing = 0.12
+angle = 8.0
+turn = 52.0
+
+[sub_resource type="Resource" id="Resource_75q62"]
+script = ExtResource("7_klyqf")
+arm = Vector2(36, 62)
+arm_swing = 0.25
+angle = -3.0
+turn = 58.0
+
+[resource]
+script = ExtResource("8_bgfuq")
+display_name = "Shield"
+idle = SubResource("Resource_web5v")
+walk = SubResource("Resource_75q62")
+run = SubResource("Resource_66i0m")
+air = SubResource("Resource_poyqv")
+actions = Array[ExtResource("1_017i2")]([ExtResource("2_gnrny"), ExtResource("3_yogx4"), ExtResource("4_7lt4c"), ExtResource("5_82u3q"), ExtResource("6_yaanh")])

@@ -34,6 +34,8 @@ const BESIDE_HEAD_ANGLE: float = deg_to_rad(90.0)
 
 ## Depth of a weapon that is put away on the back.
 const BACK_DEPTH: int = -8
+## Depth of a shield the character takes cover behind: over the head and the near arm.
+const COVER_DEPTH: int = 27
 ## A covered arm comes out from under its cloth when raised further than this, and goes back
 ## under it below the other. Two angles, so that it does not flicker between them.
 const LIMB_OUT_ANGLE: float = deg_to_rad(50.0)
@@ -101,8 +103,13 @@ var _pose: Pose = Pose.new()
 var _turn_view: TurnView = TurnView.new()
 var _rebuild_queued: bool = false
 var _trail: SwingTrail
+## The streak of the other end of a weapon that cuts with both.
+var _back_trail: SwingTrail
 ## The layer that plays clips, if the character has one. It knows which bones are which.
 var _action_layer: ActionLayer
+var _shield_layer: ShieldLayer
+## The bones that are put away with the weapon: its own and those of its chain.
+var _item_bones: Array[StringName] = []
 ## Keeps the body out of the ground, or null for a character without an [ActionLayer].
 var _ground: BodyGround
 
@@ -141,6 +148,7 @@ func animate(delta: float) -> void:
 	_rig_root.scale = Vector2(_context.facing, 1.0)
 	_context.rig_to_world = _rig_root.global_transform
 	_context.weapon = definition.get_weapon_style()
+	_context.shield = definition.shield
 	_context.action.advance(delta, _context.rig_velocity * delta, _context.leg_length)
 
 	_pose.reset()
@@ -150,6 +158,9 @@ func animate(delta: float) -> void:
 	_pose.apply_turns(_context.bones_parent_first)
 	if _ground != null:
 		_ground.apply(_pose, _context)
+	for layer: MotionLayer in definition.motion_set.layers:
+		if layer != null and layer.enabled:
+			layer.finish(_pose, _context, _get_layer_state(layer))
 	_stack_arms()
 	_apply_pose()
 	for part: PosedPartRenderer in _posed_parts:
@@ -254,7 +265,7 @@ func plan_action_velocity(delta: float) -> Vector2:
 ## chains start fresh there instead of being dragged along.
 func settle_chains() -> void:
 	for layer: MotionLayer in _layer_states.keys():
-		if layer is ChainPhysicsLayer:
+		if layer is ChainPhysicsLayer or layer is WeaponChainLayer:
 			_layer_states.erase(layer)
 
 
@@ -323,6 +334,7 @@ func _stack_arms() -> void:
 	var far_fore: StringName = _action_layer.far_forearm
 	var far_upper: StringName = definition.rig.find_bone(far_fore).parent_name
 	var holds: bool = _pose.held != null and _pose.held.far_hand > 0.5
+	_lower_shield()
 	for bone_name: StringName in [far_upper, far_fore]:
 		if _pose.far_arm_in_front:
 			_layers.raise(bone_name, FAR_ARM_DEPTH)
@@ -334,11 +346,44 @@ func _stack_arms() -> void:
 		_layers.raise(_hand_of(far_fore), FAR_ARM_DEPTH)
 	else:
 		_layers.lower(_hand_of(far_fore))
-	if _pose.held != null and _pose.held.stowed > 0.5:
-		_layers.raise(_action_layer.item_bone, BACK_DEPTH)
-	else:
-		_layers.lower(_action_layer.item_bone)
+	for bone_name: StringName in _item_bones:
+		if _pose.held != null and _pose.held.stowed > 0.5:
+			_layers.raise(bone_name, BACK_DEPTH)
+		else:
+			_layers.lower(bone_name)
 	_stack_near_arm()
+	_raise_shield()
+
+
+## Returns the depth of the shield right now: on the back, in front of everything, just above
+## the arm that carries it, or at its own depth.
+func _shield_depth() -> int:
+	var shield: Pose.ShieldPose = _pose.shield
+	if shield == null:
+		return PartLayers.NOT_RAISED
+	if shield.stowed > 0.5:
+		return BACK_DEPTH
+	if shield.covers_body:
+		return COVER_DEPTH
+	return FAR_ARM_DEPTH if _pose.far_arm_in_front else PartLayers.NOT_RAISED
+
+
+## Takes the shield out of the way when its depth is about to change or its arm is raised to
+## the same depth: what is raised last is on top.
+func _lower_shield() -> void:
+	if _shield_layer == null:
+		return
+	var bone_name: StringName = _shield_layer.shield_bone
+	var arm_moves: bool = (
+		_pose.far_arm_in_front != (_layers.get_raised(_shield_layer.forearm) == FAR_ARM_DEPTH)
+	)
+	if arm_moves or _layers.get_raised(bone_name) != _shield_depth():
+		_layers.lower(bone_name)
+
+
+func _raise_shield() -> void:
+	if _shield_layer != null and _shield_depth() != PartLayers.NOT_RAISED:
+		_layers.raise(_shield_layer.shield_bone, _shield_depth())
 
 
 ## Draws the near arm in front of the cloth that covers it while it hangs down, once it is
@@ -386,11 +431,18 @@ func _draw_trail(delta: float) -> void:
 		return
 	var clip: ActionClip = _context.action.clip
 	var time: float = _context.action.time
-	var on: bool = show_swing_trail and clip != null and clip.strikes()
+	var on: bool = (
+		show_swing_trail and clip != null and clip.strikes() and not clip.moves_shield
+	)
 	on = on and time >= clip.strike_from and time <= clip.strike_to
 	var item: BoneDefinition = definition.rig.find_bone(_trail.bone)
 	var node: Node2D = _bones[_trail.bone]
-	_trail.follow(node.global_position, node.to_global(item.tip), on, delta)
+	var tip: Vector2 = node.to_global(item.tip)
+	if _pose.held != null and _pose.held.striking_end != Vector2.INF:
+		tip = _rig_root.to_global(_pose.held.striking_end)
+	_trail.follow(node.global_position, tip, on, delta)
+	if _back_trail != null:
+		_back_trail.follow(node.global_position, node.to_global(-item.tip), on, delta)
 
 
 func _get_layer_state(layer: MotionLayer) -> RefCounted:
@@ -482,7 +534,12 @@ func _clear() -> void:
 	if is_instance_valid(_trail):
 		_trail.queue_free()
 	_trail = null
+	if is_instance_valid(_back_trail):
+		_back_trail.queue_free()
+	_back_trail = null
 	_action_layer = null
+	_shield_layer = null
+	_item_bones.clear()
 	_ground = null
 	_context.ground = null
 	_context.action.stop()
@@ -510,6 +567,11 @@ func _find_ground_layers() -> void:
 	for layer: MotionLayer in definition.motion_set.layers:
 		if layer is ActionLayer:
 			_action_layer = layer as ActionLayer
+			_item_bones.append(_action_layer.item_bone)
+		elif layer is ShieldLayer:
+			_shield_layer = layer as ShieldLayer
+		elif layer is WeaponChainLayer and (layer as WeaponChainLayer).fits(definition.rig):
+			_item_bones.append_array((layer as WeaponChainLayer).chain)
 		elif layer is LegIKLayer:
 			legs = layer as LegIKLayer
 	if _action_layer == null:
@@ -532,10 +594,16 @@ func _build_trail() -> void:
 		if layer is ActionLayer:
 			var item: StringName = (layer as ActionLayer).item_bone
 			if _bones.has(item) and definition.weapon != null:
-				_trail = SwingTrail.new()
-				_trail.bone = item
-				_trail.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-				add_child(_trail, false, Node.INTERNAL_MODE_BACK)
+				_trail = _create_trail(item)
+				if definition.weapon.double_ended:
+					_back_trail = _create_trail(item)
+
+
+func _create_trail(item: StringName) -> SwingTrail:
+	var trail: SwingTrail = SwingTrail.new()
+	trail.bone = item
+	add_child(trail, false, Node.INTERNAL_MODE_BACK)
+	return trail
 
 
 func _build_bones() -> void:

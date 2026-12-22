@@ -61,13 +61,13 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 	var run: WeaponHold = style.run if style.run != null else walk
 	var air: WeaponHold = style.air if style.air != null else run
 	var holds: Array[WeaponHold] = [style.idle, walk, run, air]
-	var shares: PackedFloat32Array = _shares(context)
+	var shares: PackedFloat32Array = get_shares(context)
 	_stand(pose, context, holds, shares)
 	_hold(pose, context, holds, shares)
 
 
 ## Returns how much each hold counts right now: standing, walking, running and in the air.
-func _shares(context: MotionContext) -> PackedFloat32Array:
+static func get_shares(context: MotionContext) -> PackedFloat32Array:
 	var ground: float = 1.0 - context.air_amount
 	# A slow walk is still a walk: a weapon carried halfway between two holds would be in the
 	# way of the face.

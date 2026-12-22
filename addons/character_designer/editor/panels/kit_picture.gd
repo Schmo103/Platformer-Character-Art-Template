@@ -24,6 +24,7 @@ func _ready() -> void:
 	var shown: CharacterDefinition = CharacterDefinition.new()
 	# A copy, so that reshaping the character doesn't redraw every picture.
 	shown.rig = wearer.rig.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	shown.rig.bones = kit.add_bones(shown.rig)
 	shown.motion_set = wearer.motion_set
 	shown.style = wearer.style
 	shown.parts = kit.swap_into([], wearer.rig)

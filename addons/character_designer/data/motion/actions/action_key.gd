@@ -116,6 +116,20 @@ extends Resource
 		far_grip = value
 		emit_changed()
 
+@export_group("Shield")
+## Tilt of the shield. 0 is upright and positive tips its top forward. Used when the clip has
+## [member ActionClip.moves_shield].
+@export var shield_angle: float = 0.0:
+	set(value):
+		shield_angle = value
+		emit_changed()
+
+## How much of the shield's front is seen, from 0 to 90 (all of it).
+@export_range(0.0, 90.0, 0.5) var shield_turn: float = 45.0:
+	set(value):
+		shield_turn = value
+		emit_changed()
+
 @export_group("Feet")
 ## Near foot, from where it stands. Negative y lifts it.
 @export var near_foot: Vector2 = Vector2.ZERO:

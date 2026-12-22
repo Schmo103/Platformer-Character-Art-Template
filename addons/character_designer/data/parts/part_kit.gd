@@ -9,6 +9,8 @@ extends Resource
 
 ## The [member group] of weapon kits.
 const WEAPON_GROUP: StringName = &"weapon"
+## The [member group] of shield kits.
+const SHIELD_GROUP: StringName = &"shield"
 
 ## Name shown in the designer.
 @export var display_name: String = "":
@@ -36,6 +38,20 @@ const WEAPON_GROUP: StringName = &"weapon"
 		weapon = value
 		emit_changed()
 
+## For a shield kit: how the shield is carried and used. Putting the kit on a character sets
+## its [member CharacterDefinition.shield].
+@export var shield: ShieldStyle:
+	set(value):
+		shield = value
+		emit_changed()
+
+## Bones the parts need that most characters do not have, such as the links of a chain. They
+## are added to the character's rig along with the parts.
+@export var bones: Array[BoneDefinition] = []:
+	set(value):
+		bones = value
+		emit_changed()
+
 ## The parts to add. They attach to bones by name, so the character needs those bones.
 ## Leave empty for a kit that only removes, like "no hat".
 @export var parts: Array[BodyPart] = []:
@@ -50,15 +66,50 @@ const WEAPON_GROUP: StringName = &"weapon"
 		emit_changed()
 
 
-## Returns the names of the bones the parts attach to that [param rig] does not have.
+## Returns the names of the bones the parts attach to that neither [param rig] nor this kit has.
 func find_missing_bones(rig: RigDefinition) -> Array[StringName]:
 	var missing: Array[StringName] = []
 	for part: BodyPart in parts:
 		if part == null or missing.has(part.bone_name):
 			continue
-		if rig == null or rig.find_bone(part.bone_name) == null:
+		if not _has_bone(rig, part.bone_name):
 			missing.append(part.bone_name)
 	return missing
+
+
+func _has_bone(rig: RigDefinition, bone_name: StringName) -> bool:
+	if rig != null and rig.find_bone(bone_name) != null:
+		return true
+	for bone: BoneDefinition in bones:
+		if bone.name == bone_name:
+			return bone.is_root() or _has_bone(rig, bone.parent_name)
+	return false
+
+
+## Returns the bones of [param rig] and copies of those of this kit's own [member bones] that
+## it does not have yet. Set them on the rig before the parts are swapped in.
+func add_bones(rig: RigDefinition) -> Array[BoneDefinition]:
+	var all: Array[BoneDefinition] = rig.bones.duplicate()
+	for bone: BoneDefinition in bones:
+		if rig.find_bone(bone.name) == null and _has_bone(rig, bone.name):
+			all.append(bone.duplicate())
+	return all
+
+
+## Returns everything that putting this kit on [param definition] changes, each as the object,
+## the property and its new value.
+func list_changes(definition: CharacterDefinition) -> Array[Array]:
+	var changes: Array[Array] = []
+	if not bones.is_empty():
+		changes.append([definition.rig, &"bones", add_bones(definition.rig)])
+	changes.append([definition, &"parts", swap_into(definition.parts, definition.rig)])
+	if group == WEAPON_GROUP:
+		changes.append([definition, &"weapon", weapon])
+	elif group == SHIELD_GROUP:
+		changes.append([definition, &"shield", shield])
+	var palette: Palette = definition.palette
+	changes.append([palette, &"colors", add_missing_colors(palette.colors)])
+	return changes
 
 
 ## Returns [param current] with the parts of this kit's group swapped for copies of
@@ -98,6 +149,8 @@ static func from_character(
 	kit.group = group_name
 	if group_name == WEAPON_GROUP:
 		kit.weapon = definition.weapon
+	elif group_name == SHIELD_GROUP:
+		kit.shield = definition.shield
 	kit.body = definition.rig.body if definition.rig != null else &""
 	var kit_parts: Array[BodyPart] = []
 	var kit_colors: Dictionary[StringName, Color] = {}
@@ -109,6 +162,25 @@ static func from_character(
 			for slot: StringName in (part as FilledPart).get_slots():
 				if definition.palette.colors.has(slot):
 					kit_colors[slot] = definition.palette.colors[slot]
+	kit.bones = _find_own_bones(definition, group_name)
 	kit.parts = kit_parts
 	kit.colors = kit_colors
 	return kit
+
+
+## Returns copies of the bones of [param definition] that only parts of [param group_name]
+## are on.
+static func _find_own_bones(
+	definition: CharacterDefinition, group_name: StringName
+) -> Array[BoneDefinition]:
+	var own: Array[BoneDefinition] = []
+	if definition.rig == null:
+		return own
+	for bone: BoneDefinition in definition.rig.bones:
+		var on_bone: Array[BodyPart] = definition.parts.filter(
+			func(part: BodyPart) -> bool: return part != null and part.bone_name == bone.name
+		)
+		var is_own: Callable = func(part: BodyPart) -> bool: return part.group == group_name
+		if not on_bone.is_empty() and on_bone.all(is_own):
+			own.append(bone.duplicate())
+	return own

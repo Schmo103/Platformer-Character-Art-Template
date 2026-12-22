@@ -220,7 +220,11 @@ func _move_weapon(pose: Pose, context: MotionContext, amount: float) -> void:
 	if pose.held == null:
 		pose.held = Pose.HeldPose.new()
 	var held: Pose.HeldPose = pose.held
-	held.angle = lerpf(held.angle, deg_to_rad(frame.at(ActionFrame.WEAPON_ANGLE)), amount)
+	var angle: float = deg_to_rad(frame.at(ActionFrame.WEAPON_ANGLE))
+	if context.action.is_leaving():
+		# Going back to the stance must not unwind the turns the weapon has made.
+		held.angle += roundf((angle - held.angle) / TAU) * TAU
+	held.angle = lerpf(held.angle, angle, amount)
 	held.roll = lerpf(held.roll, deg_to_rad(frame.at(ActionFrame.WEAPON_ROLL)), amount)
 	held.tilt = lerpf(held.tilt, deg_to_rad(frame.at(ActionFrame.WEAPON_TILT)), amount)
 	held.slide = lerpf(held.slide, frame.at(ActionFrame.WEAPON_SLIDE) * unit, amount)

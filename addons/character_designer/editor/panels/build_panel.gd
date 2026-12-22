@@ -9,6 +9,9 @@ extends VBoxContainer
 const ProportionTool: GDScript = preload(
 	"res://addons/character_designer/editor/tools/proportion_tool.gd"
 )
+const EditHistory: GDScript = preload(
+	"res://addons/character_designer/editor/tools/edit_history.gd"
+)
 const KitPicture: GDScript = preload("res://addons/character_designer/editor/panels/kit_picture.gd")
 ## Folders searched for [PartKit]s, including their subfolders.
 const KIT_FOLDERS: PackedStringArray = [
@@ -230,24 +233,9 @@ func _make_kit_button(kit: PartKit) -> Button:
 
 
 func _put_on(kit: PartKit) -> void:
-	var parts: Array[BodyPart] = kit.swap_into(_definition.parts, _definition.rig)
-	var palette: Palette = _definition.palette
-	var colors: Dictionary[StringName, Color] = kit.add_missing_colors(palette.colors)
-	if undo_redo == null:
-		_definition.parts = parts
-		if kit.group == PartKit.WEAPON_GROUP:
-			_definition.weapon = kit.weapon
-		palette.colors = colors
-		return
-	undo_redo.create_action("Put on %s" % kit.display_name, UndoRedo.MERGE_DISABLE, _definition)
-	undo_redo.add_do_property(_definition, &"parts", parts)
-	undo_redo.add_undo_property(_definition, &"parts", _definition.parts)
-	if kit.group == PartKit.WEAPON_GROUP:
-		undo_redo.add_do_property(_definition, &"weapon", kit.weapon)
-		undo_redo.add_undo_property(_definition, &"weapon", _definition.weapon)
-	undo_redo.add_do_property(palette, &"colors", colors)
-	undo_redo.add_undo_property(palette, &"colors", palette.colors)
-	undo_redo.commit_action()
+	EditHistory.commit(
+		undo_redo, "Put on %s" % kit.display_name, _definition, kit.list_changes(_definition)
+	)
 
 
 ## Returns the kits found in [constant KIT_FOLDERS] for the character's body, by their

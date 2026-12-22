@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_hb81u"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_tubtg"]
+
+[sub_resource type="Resource" id="Resource_wgj8x"]
+script = ExtResource("1_hb81u")
+time = 0.14
+hips = Vector2(-14, 11)
+torso = -3.0
+chest_turn = 0.5
+hips_turn = 0.4
+near_arm = Vector2(-6, 80)
+far_arm = Vector2(34, 36)
+weapon_angle = 52.0
+shield_angle = -10.0
+shield_turn = 56.0
+far_foot = Vector2(6, -6)
+far_foot_pitch = -12.0
+
+[sub_resource type="Resource" id="Resource_gv2v7"]
+script = ExtResource("1_hb81u")
+time = 0.215
+hips = Vector2(14, 10)
+torso = 12.0
+head = 3.0
+chest_turn = -0.6
+hips_turn = -0.3
+near_arm = Vector2(-24, 84)
+far_arm = Vector2(82, 90)
+weapon_angle = 34.0
+shield_angle = 4.0
+shield_turn = 36.0
+near_foot_pitch = 16.0
+far_foot = Vector2(30, -1)
+far_foot_pitch = -4.0
+
+[sub_resource type="Resource" id="Resource_f7mtg"]
+script = ExtResource("1_hb81u")
+time = 0.26
+hips = Vector2(24, 14)
+torso = 19.0
+head = 6.0
+chest_turn = -1.0
+hips_turn = -0.6
+near_arm = Vector2(-38, 86)
+far_arm = Vector2(86, 99)
+weapon_angle = 22.0
+shield_angle = 9.0
+shield_turn = 32.0
+near_foot_pitch = 30.0
+far_foot = Vector2(34, 0)
+
+[sub_resource type="Resource" id="Resource_80byn"]
+script = ExtResource("1_hb81u")
+time = 0.36
+hips = Vector2(25, 15)
+torso = 20.0
+head = 5.0
+chest_turn = -1.0
+hips_turn = -0.6
+near_arm = Vector2(-38, 86)
+far_arm = Vector2(84, 95)
+weapon_angle = 22.0
+shield_angle = 11.0
+shield_turn = 32.0
+near_foot_pitch = 32.0
+far_foot = Vector2(34, 0)
+
+[sub_resource type="Resource" id="Resource_s6w6w"]
+script = ExtResource("1_hb81u")
+time = 0.54
+hips = Vector2(8, 8)
+torso = 7.0
+head = 1.0
+chest_turn = -0.2
+near_arm = Vector2(0, 84)
+far_arm = Vector2(54, 64)
+weapon_angle = 52.0
+shield_turn = 50.0
+near_foot_pitch = 8.0
+far_foot = Vector2(14, -6)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_b5fd7"]
+script = ExtResource("1_hb81u")
+time = 0.64
+hips = Vector2(1, 4)
+torso = 2.0
+near_arm = Vector2(12, 86)
+far_arm = Vector2(42, 58)
+weapon_angle = 62.0
+shield_angle = -4.0
+shield_turn = 58.0
+
+[resource]
+script = ExtResource("2_tubtg")
+id = &"shield_bash"
+display_name = "Shield bash"
+length = 0.72
+next_from = 0.4
+keys = Array[ExtResource("1_hb81u")]([SubResource("Resource_wgj8x"), SubResource("Resource_gv2v7"), SubResource("Resource_f7mtg"), SubResource("Resource_80byn"), SubResource("Resource_s6w6w"), SubResource("Resource_b5fd7")])
+moves_shield = true
+strike_from = 0.18
+strike_to = 0.3

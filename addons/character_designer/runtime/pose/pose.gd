@@ -42,6 +42,22 @@ class HeldPose:
 	var stowed: float = 0.0
 	## How exactly the weapon follows the pose, from 0 (it sways with its weight) to 1.
 	var firmness: float = 0.0
+	## Middle of the weight that swings from the weapon on a chain, in rig space, or
+	## [constant Vector2.INF] for a weapon without one. Set by [WeaponChainLayer].
+	var striking_end: Vector2 = Vector2.INF
+
+
+## How a shield is held. Set by [ShieldLayer].
+class ShieldPose:
+	extends RefCounted
+	## Tilt of the shield in radians, positive with its top forward.
+	var angle: float = 0.0
+	## How much of its front is seen, in radians. A quarter turn is all of it.
+	var turn: float = 0.0
+	## How far it is put away on the back, from 0 (on the arm) to 1.
+	var stowed: float = 0.0
+	## Draw it in front of everything, because the character takes cover behind it.
+	var covers_body: bool = false
 
 
 var rotations: Dictionary[StringName, float] = {}
@@ -55,6 +71,8 @@ var standing_feet: Dictionary[StringName, Vector2] = {}
 var rest_feet: Dictionary[StringName, Vector2] = {}
 ## How the weapon is held, or null when no layer decides that.
 var held: HeldPose
+## How the shield is held, or null without a shield.
+var shield: ShieldPose
 ## Draw the far arm in front of the body and the weapon.
 var far_arm_in_front: bool = false
 ## Turn of the finished pose around [member spin_center], as in a roll. In radians.
@@ -77,6 +95,7 @@ func reset() -> void:
 	standing_feet.clear()
 	rest_feet.clear()
 	held = null
+	shield = null
 	far_arm_in_front = false
 	spin = 0.0
 	ground_tilt = 0.0

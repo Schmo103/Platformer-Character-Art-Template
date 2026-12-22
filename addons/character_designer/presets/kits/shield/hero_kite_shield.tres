@@ -1,0 +1,393 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_fckfp"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="2_1ri5c"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="3_j32yv"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="4_2txns"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="5_dtftt"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/shields/shield.tres" id="6_vc53v"]
+
+[sub_resource type="Resource" id="Resource_1bera"]
+script = ExtResource("1_fckfp")
+name = &"shield"
+parent_name = &"forearm_back"
+rest_position = Vector2(0, 10)
+tip = Vector2(0, 19)
+
+[sub_resource type="Resource" id="Resource_xcjhv"]
+resource_name = "Shade"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-14, -15, -12.82, -14.469999, -11.429999, -13.809999, -10.599999, -13, -10.3, -10.23, -10.4, -6.83, -10.4, -4, -10.09, -1.79, -9.58, 0.84999996, -9, 3, -7.8999996, 5.5699997, -6.39, 8.57, -5, 11, -3.52, 12.99, -1.5999999, 15.29, 0, 17.199999, 0, 21, -2.61, 19.23, -5.72, 17.09, -8, 15, -10.139999, 11.09, -12.259999, 6.14, -14, 2)
+smoothing = 0
+color_slot = &"steel_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_ql0bt"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(3, -15.599999, 11.599999, -13.4, 11.7, -11.4, 11.8, -9, 11.8, -7, 11.55, -5.12, 11.15, -2.87, 10.8, -1, 10.74, -2.8799999, 10.66, -5.12, 10.599999, -7, 10.719999, -8.76, 10.83, -10.86, 10.4, -12.4, 8.61, -13.349999, 6.1, -13.94, 4, -14.4)
+smoothing = 0
+color_slot = &"steel_light"
+opacity = 0.8
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_due7s"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(11.8, -3, 11.2, -2.75, 10.599999, -2.5)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.6
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_nnbep"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(12.099999, -2.6, 11.5, -2.35, 10.9, -2.1)
+smoothing = 0
+color_slot = &"steel_light"
+line_width = 0.36
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_m3r2g"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-11, 2.6, -10.69, 2.51, -10.3, 2.3999999, -9.91, 2.29, -9.599999, 2.2)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.6
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_gyxdp"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-10.7, 3, -10.389999, 2.9099998, -10, 2.8, -9.61, 2.69, -9.3, 2.6)
+smoothing = 0
+color_slot = &"steel_light"
+line_width = 0.36
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_6b4od"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(6, 12.799999, 5.5, 12.4, 5, 12)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.6
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_l1jj3"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(6.2999997, 13.2, 5.7999997, 12.799999, 5.2999997, 12.4)
+smoothing = 0
+color_slot = &"steel_light"
+line_width = 0.36
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_j7ys6"]
+resource_name = "Rim"
+script = ExtResource("4_2txns")
+points = PackedVector2Array(0, -16.6, 1.38, -16.35, 3.02, -16.05, 4.4, -15.799999, 5.9, -15.57, 7.71, -15.29, 9.2, -15, 10.15, -14.67, 11.2699995, -14.2, 12.2, -13.799999, 12.36, -11.67, 12.55, -9.13, 12.599999, -7, 12.41, -4.49, 12.04, -1.48, 11.599999, 1, 10.86, 3.55, 9.809999, 6.5499997, 8.8, 9, 7.6699996, 11.01, 6.17, 13.34, 4.7999997, 15.2, 3.37, 16.64, 1.53, 18.26, 0, 19.6, -1.53, 18.26, -3.37, 16.64, -4.7999997, 15.2, -6.17, 13.34, -7.6699996, 11.01, -8.8, 9, -9.809999, 6.5499997, -10.86, 3.55, -11.599999, 1, -12.04, -1.48, -12.41, -4.49, -12.599999, -7, -12.55, -9.13, -12.36, -11.67, -12.2, -13.799999, -11.2699995, -14.2, -10.15, -14.67, -9.2, -15, -7.71, -15.29, -5.9, -15.57, -4.4, -15.799999, -3.02, -16.05, -1.38, -16.35)
+smoothing = 0
+color_slot = &"steel"
+shade_slot = &"steel_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"steel_shade"
+shadow_size = 1.2
+light_slot = &"steel_light"
+light_size = 0.4
+details = Array[ExtResource("3_j32yv")]([SubResource("Resource_xcjhv"), SubResource("Resource_ql0bt"), SubResource("Resource_due7s"), SubResource("Resource_nnbep"), SubResource("Resource_m3r2g"), SubResource("Resource_gyxdp"), SubResource("Resource_6b4od"), SubResource("Resource_l1jj3")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"shield"
+z_index = 7
+group = &"shield"
+
+[sub_resource type="Resource" id="Resource_wd2nj"]
+resource_name = "Shade"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-12, -13, -9.96, -13.28, -7.5499997, -13.559999, -6, -13, -5.7999997, -10.309999, -6.5299997, -6.8799996, -7, -4, -6.75, -1.4699999, -6.21, 1.53, -5.6, 4, -4.56, 6.5299997, -3.1399999, 9.5, -2, 12, -1.3399999, 13.86, -0.61, 16.119999, 0, 18, -1.9799999, 17.19, -4.3399997, 16.19, -6, 15, -8.15, 11.099999, -10.26, 6.15, -12, 2)
+smoothing = 0
+color_slot = &"mantle_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_dp2c1"]
+resource_name = "Shade"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(0, -14.599999, 0, 17, -0.5, 16.4, -1.1, 15.67, -1.4, 15, -1.4, 10.309999, -1.16, 4.69, -1, 0, -1.03, -4.38, -1.12, -9.62, -1.1999999, -14)
+smoothing = 0
+color_slot = &"mantle_shade"
+opacity = 0.8
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_1kywn"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(2, -13.2, 3.21, -13.299999, 4.74, -12.969999, 6, -12.599999, 7.17, -12.309999, 8.53, -11.86, 9.4, -11.2, 9.86, -9.55, 9.94, -7.48, 9.4, -6, 8.639999, -6.37, 7.79, -7.83, 7, -9, 5.77, -9.66, 4.21, -10.32, 3, -11, 2.4299998, -11.679999, 1.93, -12.59)
+smoothing = 0
+color_slot = &"mantle_light"
+opacity = 0.3
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_2ud1k"]
+resource_name = "Mark"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-0.7, -11.8, 0.7, -11.8, 0.79999995, -8.4, 3.3999999, -8.2, 3.3999999, -6.7999997, 0.79999995, -6.6, 0.85999995, -3.29, 0.93, 0.69, 0.9, 4, 0.68, 6.6299996, 0.31, 9.78, 0, 12.4, -0.31, 9.78, -0.68, 6.6299996, -0.9, 4, -0.93, 0.69, -0.85999995, -3.29, -0.79999995, -6.6, -3.3999999, -6.7999997, -3.3999999, -8.2, -0.79999995, -8.4)
+smoothing = 0
+color_slot = &"bone"
+opacity = 0.9
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_utsii"]
+resource_name = "Mark"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-6.3999996, -0.59999996, -6.22, 0.85999995, -5.99, 2.61, -5.6, 4, -4.75, 5.12, -3.52, 6.31, -2.3999999, 7.2, -1.6899999, 7.5, -0.78, 7.72, 0, 7.7999997, 0.78, 7.72, 1.6899999, 7.5, 2.3999999, 7.2, 3.52, 6.31, 4.75, 5.12, 5.6, 4, 5.99, 2.61, 6.22, 0.85999995, 6.3999996, -0.59999996, 5.69, 0.44, 4.83, 1.68, 4, 2.6, 2.83, 3.35, 1.3199999, 4.08, 0, 4.4, -1.3199999, 4.08, -2.83, 3.35, -4, 2.6, -4.83, 1.68, -5.69, 0.44)
+smoothing = 0
+color_slot = &"bone"
+opacity = 0.85
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_rhjop"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(0, -6, 0.03, -4.21, 0.06, -2, 0.089999996, 0.21, 0.099999994, 2, 0.089999996, 4.0099998, 0.06, 6.5, 0.03, 8.99, 0, 11)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_4g3bt"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-5, 2.3999999, -4.5499997, 2.9399998, -4, 3.6, -3.4499998, 4.2599998, -3, 4.7999997)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.7
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_mgt3l"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(3, 5.6, 3.3999999, 5.02, 3.8999999, 4.2999997, 4.4, 3.58, 4.7999997, 3)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.7
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_mg6jl"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-0.59999996, -2, -0.29, -2.18, 0.099999994, -2.3999999, 0.48999998, -2.62, 0.79999995, -2.8)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.7
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_5hena"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(4.4, -10, 5.3399997, -9.059999, 6.5, -7.8999996, 7.66, -6.74, 8.599999, -5.7999997)
+smoothing = 0
+color_slot = &"deep"
+line_width = 1.2
+taper_start = 0.35
+taper_end = 0.65
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_r3col"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-8.8, -8.4, -7.99, -7.5499997, -7, -6.5, -6.0099998, -5.45, -5.2, -4.6)
+smoothing = 0
+color_slot = &"deep"
+line_width = 1.2
+taper_start = 0.35
+taper_end = 0.65
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_q03w0"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(2.6, 9.599999, 3.1799998, 9.0199995, 3.8999999, 8.3, 4.62, 7.58, 5.2, 7)
+smoothing = 0
+color_slot = &"deep"
+line_width = 1.2
+taper_start = 0.35
+taper_end = 0.65
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_cq4im"]
+resource_name = "Line"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-6, 7, -5.5499997, 7.6299996, -5, 8.4, -4.45, 9.17, -4, 9.8)
+smoothing = 0
+color_slot = &"deep"
+line_width = 1.2
+taper_start = 0.35
+taper_end = 0.65
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_ng8x5"]
+resource_name = "Shadow"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-11.3, -13.5, -10.8, -14, -10.2, -13.4, -10.8, -12.9)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_jhftv"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-11.099999, -13.599999, -10.8, -13.9, -10.5, -13.599999, -10.8, -13.299999)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_wtwt6"]
+resource_name = "Shadow"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(10.3, -13.5, 10.8, -14, 11.4, -13.4, 10.8, -12.9)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_y5w8d"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(10.5, -13.599999, 10.8, -13.9, 11.099999, -13.599999, 10.8, -13.299999)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_m4xm8"]
+resource_name = "Shadow"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-11.7, -1.9, -11.2, -2.3999999, -10.599999, -1.8, -11.2, -1.3)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_1uxpf"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-11.5, -2, -11.2, -2.3, -10.9, -2, -11.2, -1.6999999)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_iv7tf"]
+resource_name = "Shadow"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(10.7, -1.9, 11.2, -2.3999999, 11.8, -1.8, 11.2, -1.3)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_0xgpl"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(10.9, -2, 11.2, -2.3, 11.5, -2, 11.2, -1.6999999)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_iws14"]
+resource_name = "Shadow"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-7.5, 11.099999, -7, 10.599999, -6.3999996, 11.2, -7, 11.7)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_m2ics"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-7.2999997, 11, -7, 10.7, -6.7, 11, -7, 11.3)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_ubldk"]
+resource_name = "Shadow"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(6.5, 11.099999, 7, 10.599999, 7.6, 11.2, 7, 11.7)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_lx6n4"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(6.7, 11, 7, 10.7, 7.2999997, 11, 7, 11.3)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_04t5a"]
+resource_name = "Shadow"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-0.5, 17.9, 0, 17.4, 0.59999996, 18, 0, 18.5)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_t3hp4"]
+resource_name = "Light"
+script = ExtResource("3_j32yv")
+points = PackedVector2Array(-0.29999998, 17.8, 0, 17.5, 0.29999998, 17.8, 0, 18.1)
+smoothing = 0
+color_slot = &"mantle_light"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_w5w7n"]
+resource_name = "Field"
+script = ExtResource("4_2txns")
+points = PackedVector2Array(0, -14.599999, 1.25, -14.42, 2.75, -14.2, 4, -14, 5.2599998, -13.78, 6.7599998, -13.49, 8, -13.2, 8.76, -12.92, 9.66, -12.53, 10.4, -12.2, 10.5199995, -10.45, 10.67, -8.349999, 10.7, -6.6, 10.5199995, -4.3399997, 10.19, -1.64, 9.8, 0.59999996, 9.17, 2.95, 8.28, 5.73, 7.3999996, 8, 6.45, 9.69, 5.16, 11.639999, 4, 13.2, 2.8, 14.44, 1.28, 15.839999, 0, 17, -1.28, 15.839999, -2.8, 14.44, -4, 13.2, -5.16, 11.639999, -6.45, 9.69, -7.3999996, 8, -8.28, 5.73, -9.17, 2.95, -9.8, 0.59999996, -10.19, -1.64, -10.5199995, -4.3399997, -10.7, -6.6, -10.67, -8.349999, -10.5199995, -10.45, -10.4, -12.2, -9.66, -12.53, -8.76, -12.92, -8, -13.2, -6.7599998, -13.49, -5.2599998, -13.78, -4, -14, -2.75, -14.2, -1.25, -14.42)
+smoothing = 0
+color_slot = &"mantle"
+shade_slot = &"mantle_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"mantle_shade"
+shadow_size = 1.2
+light_slot = &"mantle_light"
+light_size = 0.4
+details = Array[ExtResource("3_j32yv")]([SubResource("Resource_wd2nj"), SubResource("Resource_dp2c1"), SubResource("Resource_1kywn"), SubResource("Resource_2ud1k"), SubResource("Resource_utsii"), SubResource("Resource_rhjop"), SubResource("Resource_4g3bt"), SubResource("Resource_mgt3l"), SubResource("Resource_mg6jl"), SubResource("Resource_5hena"), SubResource("Resource_r3col"), SubResource("Resource_q03w0"), SubResource("Resource_cq4im"), SubResource("Resource_ng8x5"), SubResource("Resource_jhftv"), SubResource("Resource_wtwt6"), SubResource("Resource_y5w8d"), SubResource("Resource_m4xm8"), SubResource("Resource_1uxpf"), SubResource("Resource_iv7tf"), SubResource("Resource_0xgpl"), SubResource("Resource_iws14"), SubResource("Resource_m2ics"), SubResource("Resource_ubldk"), SubResource("Resource_lx6n4"), SubResource("Resource_04t5a"), SubResource("Resource_t3hp4")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"shield"
+z_index = 7
+group = &"shield"
+flush = true
+
+[resource]
+script = ExtResource("5_dtftt")
+display_name = "Kite Shield"
+group = &"shield"
+body = &"hero"
+shield = ExtResource("6_vc53v")
+bones = Array[ExtResource("1_fckfp")]([SubResource("Resource_1bera")])
+parts = Array[ExtResource("2_1ri5c")]([SubResource("Resource_j7ys6"), SubResource("Resource_w5w7n")])
+colors = Dictionary[StringName, Color]({
+&"bone": Color(0.7607843, 0.7058824, 0.5882353, 1),
+&"deep": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"mantle": Color(0.47843137, 0.18431373, 0.16470589, 1),
+&"mantle_light": Color(0.6392157, 0.28235295, 0.22745098, 1),
+&"mantle_shade": Color(0.2784314, 0.10980392, 0.1254902, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"steel": Color(0.5529412, 0.5882353, 0.6039216, 1),
+&"steel_light": Color(0.8, 0.827451, 0.8235294, 1),
+&"steel_shade": Color(0.3019608, 0.33333334, 0.37254903, 1)
+})

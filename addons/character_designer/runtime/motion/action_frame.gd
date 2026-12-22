@@ -31,6 +31,8 @@ enum {
 	WEAPON_ANGLE,
 	WEAPON_ROLL,
 	WEAPON_TILT,
+	SHIELD_ANGLE,
+	SHIELD_TURN,
 	TRAVEL_X,
 	TRAVEL_Y,
 	COUNT
@@ -70,6 +72,8 @@ static func read_key(key: ActionKey) -> PackedFloat32Array:
 			key.weapon_angle,
 			key.weapon_roll,
 			key.weapon_tilt,
+			key.shield_angle,
+			key.shield_turn,
 			key.travel.x,
 			key.travel.y,
 		]

@@ -29,3 +29,9 @@ func create_state() -> RefCounted:
 ## Adds this layer's motion to [param pose]. [param state] is what [method create_state] made.
 func apply(_pose: Pose, _context: MotionContext, _state: RefCounted) -> void:
 	pass
+
+
+## Adds what depends on the finished pose, such as things that hang from it. Called after every
+## layer was applied and the body was moved out of the ground.
+func finish(_pose: Pose, _context: MotionContext, _state: RefCounted) -> void:
+	pass

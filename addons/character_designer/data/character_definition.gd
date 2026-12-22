@@ -58,6 +58,13 @@ signal actions_changed
 		weapon = value
 		emit_changed()
 
+## How the character carries and uses its shield. Empty for no shield.
+@export var shield: ShieldStyle:
+	set(value):
+		ChangeRelay.relink(self, [shield], [value])
+		shield = value
+		emit_changed()
+
 ## The [member ActionClip.id]s this character may not use. Changing them emits
 ## [signal actions_changed] instead of [signal Resource.changed], so the character is not
 ## rebuilt.
@@ -83,22 +90,34 @@ signal actions_changed
 		references_changed.emit()
 
 
-## Returns every clip the character knows: those of its weapon, or of bare hands, and then
-## those of its motion set, with its [member own_actions] in place of the shared ones.
+## Returns every clip the character knows: those of its weapon, or of bare hands, those of its
+## shield and then those of its motion set, with its [member own_actions] in place of the shared ones.
 ## With [param only_enabled], leaves out [member disabled_actions].
 func get_actions(only_enabled: bool = true) -> Array[ActionClip]:
 	var known: Array[ActionClip] = get_weapon_actions(false)
+	known.append_array(get_shield_actions(false))
 	if motion_set != null:
 		known.append_array(_with_own(motion_set.actions))
 	return known.filter(is_action_enabled) if only_enabled else known
 
 
-## Returns the attacks and guards of the character's weapon, or of its bare hands.
+## Returns the attacks and guards of the character's weapon, or of its bare hands. With a
+## shield that has a guard of its own, those of the weapon are left out.
 func get_weapon_actions(only_enabled: bool = true) -> Array[ActionClip]:
 	var style: WeaponStyle = get_weapon_style()
 	var known: Array[ActionClip] = []
 	if style != null:
 		known = _with_own(style.actions)
+	if get_shield_actions(false).any(_is_guard):
+		known = known.filter(func(clip: ActionClip) -> bool: return not _is_guard(clip))
+	return known.filter(is_action_enabled) if only_enabled else known
+
+
+## Returns the attacks and guards of the character's shield. Empty without one.
+func get_shield_actions(only_enabled: bool = true) -> Array[ActionClip]:
+	var known: Array[ActionClip] = []
+	if shield != null:
+		known = _with_own(shield.actions)
 	return known.filter(is_action_enabled) if only_enabled else known
 
 
@@ -129,6 +148,10 @@ func get_weapon_style() -> WeaponStyle:
 	if weapon != null:
 		return weapon
 	return motion_set.bare_hands if motion_set != null else null
+
+
+func _is_guard(clip: ActionClip) -> bool:
+	return clip.kind == ActionClip.Kind.DEFENSE
 
 
 ## Returns [param shared] with the character's own versions put in.
