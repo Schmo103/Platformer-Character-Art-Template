@@ -22,6 +22,9 @@ const LANDING_STEPS: int = 12
 const LANDING_LOOKAHEAD: float = 1.2
 ## The pointer has to be this far to a side of the body, in pixels, to turn it.
 const POINTER_MARGIN: float = 8.0
+## Extra margin per pixel that the pointer is above or below, so that a character that aims
+## straight up or down does not keep turning around.
+const STEEP_MARGIN: float = 0.06
 ## How far a gamepad stick has to move before it counts as being used.
 const STICK_IN_USE: float = 0.3
 
@@ -192,8 +195,9 @@ func _aim_at_pointer() -> void:
 	var place: Vector2 = get_canvas_transform().affine_inverse() * _pointer
 	character.motion.look_target = place
 	character.motion.has_look_target = true
-	var side: float = place.x - global_position.x
-	if absf(side) > POINTER_MARGIN:
+	var way: Vector2 = place - global_position
+	var side: float = way.x
+	if absf(side) > POINTER_MARGIN + absf(way.y) * STEEP_MARGIN:
 		character.aim = side
 
 

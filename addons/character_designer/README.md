@@ -229,7 +229,7 @@ if Input.is_action_just_released("block"):
 
 `play_action(clip, direction)` plays a clip toward a side. Set `aim` to 1 or -1 to keep the character facing that side while it walks the other way, or turn on `faces_pointer` in `PlatformerController2D` to face the mouse.
 
-Attacks and guards are aimed at `motion.look_target` while `motion.has_look_target` is true; `faces_pointer` sets both to the mouse. How far they turn is set in `ActionLayer` (Aim), and `aiming` on a clip makes it follow less, or not at all with 0. A clip with `aims_leg`, such as the kick, turns its lifted leg instead of the arms.
+Attacks and guards are aimed at `motion.look_target` while `motion.has_look_target` is true; `faces_pointer` sets both to the mouse. They can go straight up, and straight down in the air. How far they turn is set in `ActionLayer` (Aim), and `aiming` on a clip makes it follow less, or not at all with 0. A clip with `aims_leg`, such as the kick, turns its lifted leg instead of the arms.
 
 Characters with a `WingLayer` hold their fall back while jump is held: see Glide in `PlatformerMovement`, and `glide_beats` in the layer. With your own controller, set `motion.is_gliding`.
 

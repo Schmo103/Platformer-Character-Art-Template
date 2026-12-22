@@ -21,16 +21,22 @@ const SLOPE_SPEED: float = 16.0
 const AIM_HEIGHT: float = 1.45
 ## Height of a foot, in hundredths of a leg length, at which a kick is fully aimed.
 const KICK_HEIGHT: float = 90.0
-## Share of the aim that is in a blow while it is still being wound up, and how long before the
-## strike the rest comes in, in seconds.
+## Share of the aim that is in a blow when it starts. The rest comes in until the strike.
 const WOUND_UP_AIM: float = 0.25
-const AIM_LEAD: float = 0.14
+## How long a guard takes to turn to the aim, in seconds.
+const GUARD_AIM_TIME: float = 0.3
+## Reach of an arm that guards straight up or down, so that it covers the head or the feet.
+const STEEP_GUARD_REACH: float = 0.85
+## Furthest an aimed arm turns down and back, and up and back, from straight down.
+const AIMED_ARM_RANGE: Vector2 = Vector2(deg_to_rad(-75.0), deg_to_rad(200.0))
 
 
 class State:
 	extends RefCounted
 	## The slope the body is on, a little behind the real one so that it never jolts.
 	var slope: float = 0.0
+	## For how many seconds the clip that is playing, or the ones before it, did not strike.
+	var guard_time: float = 0.0
 	## Follows the aim, so that a jerk of the mouse does not jerk the arms.
 	var aim: SecondOrderFloat = SecondOrderFloat.new(4.0, 1.0, 0.0)
 
@@ -78,14 +84,25 @@ class State:
 
 @export_group("Aim")
 ## Furthest a blow or a guard is turned up toward the look target.
-@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var max_aim_up: float = deg_to_rad(38.0):
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var max_aim_up: float = deg_to_rad(90.0):
 	set(value):
 		max_aim_up = value
 		emit_changed()
-## Furthest a blow or a guard is turned down.
-@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var max_aim_down: float = deg_to_rad(28.0):
+## Furthest a blow or a guard is turned down in the air.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var max_aim_down: float = deg_to_rad(90.0):
 	set(value):
 		max_aim_down = value
+		emit_changed()
+## Furthest a blow or a guard is turned down while standing, where the ground is in the way.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees")
+var max_aim_down_standing: float = deg_to_rad(45.0):
+	set(value):
+		max_aim_down_standing = value
+		emit_changed()
+## Furthest the torso bends along, however steep the aim is.
+@export_range(0.0, 45.0, 0.5, "radians_as_degrees") var max_aim_bend: float = deg_to_rad(9.0):
+	set(value):
+		max_aim_bend = value
 		emit_changed()
 ## Share of the aim the torso bends along with.
 @export_range(0.0, 1.0, 0.01) var aim_torso: float = 0.2:
@@ -103,7 +120,9 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var memory: State = state as State
 	var slope: float = context.ground.slope_underfoot() if context.ground != null else 0.0
 	memory.slope = lerp_angle(memory.slope, slope, 1.0 - exp(-SLOPE_SPEED * context.delta))
-	var aim: float = _find_aim(context)
+	var is_guarding: bool = player.clip != null and not player.clip.strikes()
+	memory.guard_time = memory.guard_time + context.delta if is_guarding else 0.0
+	var aim: float = _find_aim(context, memory.guard_time)
 	aim = memory.aim.update(context.delta, aim)
 	if player.clip == null:
 		return
@@ -138,17 +157,20 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		pose.spin = wrapf(pose.spin, -PI, PI) * amount
 
 
-## Returns how far the clip that is playing should be turned up or down right now. With no
-## clip, it is the aim of a blow that would start now.
-func _find_aim(context: MotionContext) -> float:
+## Returns how far the clip that is playing should be turned up or down right now. [param guard_time] is for how many seconds
+## a guard has been up.
+func _find_aim(context: MotionContext, guard_time: float) -> float:
 	var eye: Vector2 = Vector2(0.0, -AIM_HEIGHT * context.leg_length)
-	var aim: float = clampf(context.angle_to_target(eye), -max_aim_up, max_aim_down)
+	var lowest: float = lerpf(max_aim_down_standing, max_aim_down, context.air_amount)
+	var aim: float = clampf(context.angle_to_target(eye), -max_aim_up, lowest)
 	var clip: ActionClip = context.action.clip
 	if clip == null:
-		return aim * WOUND_UP_AIM
+		return 0.0
 	if clip.strikes():
-		var from: float = clip.strike_from
-		aim *= lerpf(WOUND_UP_AIM, 1.0, smoothstep(from - AIM_LEAD, from, context.action.time))
+		var ready: float = smoothstep(0.0, clip.strike_from, context.action.time)
+		aim *= lerpf(WOUND_UP_AIM, 1.0, ready)
+	else:
+		aim *= smoothstep(0.0, GUARD_AIM_TIME, guard_time)
 	return aim * clip.aim_share()
 
 
@@ -171,7 +193,7 @@ func _move_body(pose: Pose, context: MotionContext, amount: float, legs: float) 
 
 	# Keep the torso level in its own right, whatever the layers before did.
 	var torso: float = deg_to_rad(frame.at(ActionFrame.TORSO))
-	var bent: float = torso + pose.aim_turn * aim_torso
+	var bent: float = torso + clampf(pose.aim_turn * aim_torso, -max_aim_bend, max_aim_bend)
 	pose.rotations[spine_bone] = lerpf(pose.get_rotation(spine_bone), bent, amount)
 	var head: float = deg_to_rad(frame.at(ActionFrame.HEAD)) - torso
 	pose.rotations[head_bone] = lerpf(pose.get_rotation(head_bone), head, amount)
@@ -261,10 +283,24 @@ func _move_arm(
 		target = arm.polar()
 	else:
 		target = frame.pair(channel)
-		var angle: float = deg_to_rad(target.x) - pose.aim_turn
-		target = Vector2(angle, clampf(target.y / 100.0, 0.25, 1.0))
+		target = Vector2(deg_to_rad(target.x), clampf(target.y / 100.0, 0.25, 1.0))
+		target = _aim_arm(target, pose.aim_turn, context, forearm == far_forearm)
 	now = now.lerp(target, amount)
 	ArmSolver.reach(context, pose, arm, arm.point_at(now.x, now.y))
+
+
+## Turns the place of a hand, as angle and reach, by [param turn]. An arm that carries a shield
+## keeps it up in front while the other one strikes.
+func _aim_arm(place: Vector2, turn: float, context: MotionContext, is_far: bool) -> Vector2:
+	var clip: ActionClip = context.action.clip
+	if turn == 0.0 or (is_far and context.shield != null and not clip.moves_shield):
+		return place
+	var lowest: float = minf(place.x, AIMED_ARM_RANGE.x)
+	var highest: float = maxf(place.x, AIMED_ARM_RANGE.y)
+	var reach: float = place.y
+	if not clip.strikes():
+		reach = lerpf(reach, maxf(reach, STEEP_GUARD_REACH), sin(turn) * sin(turn))
+	return Vector2(clampf(place.x - turn, lowest, highest), reach)
 
 
 func _move_weapon(pose: Pose, context: MotionContext, amount: float) -> void:
@@ -275,10 +311,11 @@ func _move_weapon(pose: Pose, context: MotionContext, amount: float) -> void:
 	if pose.held == null:
 		pose.held = Pose.HeldPose.new()
 	var held: Pose.HeldPose = pose.held
-	var angle: float = deg_to_rad(frame.at(ActionFrame.WEAPON_ANGLE)) - pose.aim_turn
+	var angle: float = deg_to_rad(frame.at(ActionFrame.WEAPON_ANGLE))
 	if context.action.is_leaving():
 		# Going back to the stance must not unwind the turns the weapon has made.
 		held.angle += roundf((angle - held.angle) / TAU) * TAU
+	angle -= pose.aim_turn
 	held.angle = lerpf(held.angle, angle, amount)
 	held.roll = lerpf(held.roll, deg_to_rad(frame.at(ActionFrame.WEAPON_ROLL)), amount)
 	held.tilt = lerpf(held.tilt, deg_to_rad(frame.at(ActionFrame.WEAPON_TILT)), amount)

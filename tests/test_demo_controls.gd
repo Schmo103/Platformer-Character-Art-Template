@@ -340,3 +340,31 @@ func test_wings_slow_the_fall_while_space_is_held() -> void:
 	_press_key(KEY_SPACE, false)
 	await wait_physics_frames(10)
 	assert_gt(_player.velocity.y, 300.0, "falls again once let go")
+
+
+func test_attacks_and_guards_go_straight_up_and_down() -> void:
+	_player.set_physics_process(false)
+	_character.auto_animate = false
+	_character.aim = 1.0
+	_character.motion.has_look_target = true
+	for up: bool in [true, false]:
+		var place: Vector2 = Vector2(0.0, -500.0 if up else 300.0)
+		_character.motion.look_target = _character.global_position + place
+		_character.stop_action()
+		_float(40)
+		_character.play_action_by_id(&"sword_thrust")
+		var clip: ActionClip = _character.get_action()
+		while _character.get_action_time() < clip.strike_to:
+			_float(1)
+		var line: PackedVector2Array = _character.get_striking_lines()[0]
+		var way: Vector2 = line[0].direction_to(line[1])
+		var aim: Vector2 = Vector2.UP if up else Vector2.DOWN
+		assert_lt(absf(rad_to_deg(way.angle_to(aim))), 25.0, "hits along the aim, up: %s" % up)
+		_float(60)
+
+
+## Animates the character in the air for [param frames] frames.
+func _float(frames: int) -> void:
+	for frame: int in frames:
+		_character.motion.set_state(Vector2.ZERO, false, Vector2.UP)
+		_character.animate(1.0 / 60.0)

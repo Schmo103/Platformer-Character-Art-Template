@@ -53,7 +53,6 @@ script = ExtResource("2_33rfj")
 id = &"greatsword_guard"
 display_name = "Guard"
 kind = 1
-aiming = 0.6
 length = 0.95
 loops = true
 loop_from = 0.09
