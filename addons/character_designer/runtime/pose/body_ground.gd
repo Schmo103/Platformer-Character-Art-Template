@@ -282,8 +282,8 @@ func _keep_out_of_walls(pose: Pose, context: MotionContext, tipped: float) -> vo
 ## Works out how thick the weapon is on the side that is turned to the ground.
 func _face_item_down(pose: Pose, context: MotionContext) -> void:
 	var bone_name: StringName = _item.bones[0]
-	var item: Transform2D = (
-		RigKinematics.global_transforms(context.bones_parent_first, pose)[bone_name]
+	var item: Transform2D = RigKinematics.bone_transform(
+		context.bones_parent_first, pose, bone_name
 	)
 	var across: Vector2 = item.basis_xform(_across_item() * pose.get_scale(bone_name))
 	var below: float = _item_sides.y if across.y > 0.0 else _item_sides.x
@@ -294,8 +294,8 @@ func _face_item_down(pose: Pose, context: MotionContext) -> void:
 ## the viewer instead, so that it is seen shorter.
 func _shorten_item(pose: Pose, context: MotionContext) -> void:
 	var bone_name: StringName = _item.bones[0]
-	var item: Transform2D = (
-		RigKinematics.global_transforms(context.bones_parent_first, pose)[bone_name]
+	var item: Transform2D = RigKinematics.bone_transform(
+		context.bones_parent_first, pose, bone_name
 	)
 	var drawn_end: Vector2 = _item.ends[0] * pose.get_scale(bone_name)
 	var arm: Vector2 = item.basis_xform(drawn_end)
@@ -399,9 +399,9 @@ func _hold_again(pose: Pose, context: MotionContext) -> void:
 	if held == null or held.far_hand < 0.5 or _far_arm == null:
 		return
 	var arm: ArmSolver.Arm = ArmSolver.read(context, pose, _far_arm.bones[1])
-	var item: Transform2D = RigKinematics.global_transforms(context.bones_parent_first, pose)[
-		_item.bones[0]
-	]
+	var item: Transform2D = RigKinematics.bone_transform(
+		context.bones_parent_first, pose, _item.bones[0]
+	)
 	var along: Vector2 = item.basis_xform(_item.ends[0]).normalized()
 	var grip: Vector2 = item.origin + along * (held.far_grip - held.slide) * cos(held.tilt)
 	ArmSolver.reach(context, pose, arm, arm.hand.lerp(grip, held.far_hand))

@@ -15,6 +15,8 @@ class TiedPoints:
 	const OWNED: float = 0.995
 
 	var _rest: Array[Transform2D] = []
+	## Leads from rig space to the space of each bone at rest.
+	var _to_bones: Array[Transform2D] = []
 	## For each bone, the points it has for itself: which ones, and where in its rest space.
 	var _own: Array[PackedInt32Array] = []
 	var _own_places: Array[PackedVector2Array] = []
@@ -29,6 +31,7 @@ class TiedPoints:
 	func _init(rest: Array[Transform2D]) -> void:
 		_rest = rest
 		for bone: int in rest.size():
+			_to_bones.append(rest[bone].affine_inverse())
 			_own.append(PackedInt32Array())
 			_own_places.append(PackedVector2Array())
 
@@ -37,7 +40,7 @@ class TiedPoints:
 		for bone: int in weights.size():
 			if weights[bone] >= OWNED:
 				_own[bone].append(_count)
-				_own_places[bone].append(_rest[bone].affine_inverse() * place)
+				_own_places[bone].append(_to_bones[bone] * place)
 				_count += 1
 				return
 		_shared.append(_count)
@@ -51,24 +54,50 @@ class TiedPoints:
 		result.resize(_count)
 		for bone: int in _own.size():
 			var moved: PackedVector2Array = transforms[bone] * _own_places[bone]
-			for index: int in moved.size():
-				result[_own[bone][index]] = moved[index]
+			var own: PackedInt32Array = _own[bone]
+			for index: int in own.size():
+				result[own[index]] = moved[index]
+		if not _shared.is_empty():
+			_bend_into(result, transforms)
+			_stretch_into(result, transforms)
+		return result
+
+	## Writes where the shared points are into [param result]. This runs for thousands of
+	## points a frame, so everything is worked out right here instead of in functions.
+	func _bend_into(result: PackedVector2Array, transforms: Array[Transform2D]) -> void:
 		var bends: PackedVector4Array = _bends(transforms)
-		var stretches: Array[Transform2D] = []
-		for bone: int in transforms.size():
-			stretches.append(_stretch_of(transforms[bone]) * _rest[bone].affine_inverse())
+		# Points are only shared between two bones or more.
+		var first: Vector4 = bends[0]
+		var second: Vector4 = bends[1]
+		var count: int = bends.size()
 		var next: int = 0
 		for index: int in _shared.size():
+			var bend: Vector4 = first * _shares[next] + second * _shares[next + 1]
+			for bone: int in range(2, count):
+				bend += bends[bone] * _shares[next + bone]
+			next += count
 			var place: Vector2 = _shared_places[index]
-			var bend: Vector4 = Vector4.ZERO
-			var seen: Vector2 = Vector2.ZERO
-			for bone: int in bends.size():
-				var share: float = _shares[next]
-				next += 1
-				bend += bends[bone] * share
-				seen += (stretches[bone] * place) * share
-			result[_shared[index]] = _bend_point(bend, place) + seen
-		return result
+			var a: float = bend.x
+			var b: float = bend.y
+			var size: float = maxf(a * a + b * b, 0.000001)
+			var cosine: float = (a * a - b * b) / size
+			var sine: float = 2.0 * a * b / size
+			result[_shared[index]] = Vector2(
+				place.x * cosine - place.y * sine + 2.0 * (a * bend.z - b * bend.w) / size,
+				place.x * sine + place.y * cosine + 2.0 * (a * bend.w + b * bend.z) / size
+			)
+
+	## Adds what the sizes of the bones do to the shared points, which is nothing most of the
+	## time.
+	func _stretch_into(result: PackedVector2Array, transforms: Array[Transform2D]) -> void:
+		var count: int = transforms.size()
+		for bone: int in count:
+			var stretch: Transform2D = _stretch_of(transforms[bone])
+			if stretch.x.is_zero_approx() and stretch.y.is_zero_approx():
+				continue
+			var moved: PackedVector2Array = (stretch * _to_bones[bone]) * _shared_places
+			for index: int in _shared.size():
+				result[_shared[index]] += moved[index] * _shares[index * count + bone]
 
 	## Returns how each bone moves the points from their rest places, as a planar dual
 	## quaternion: x and y turn, z and w move. A mix of two of these turns around the joint
@@ -90,15 +119,6 @@ class TiedPoints:
 				bend = -bend
 			bends.append(bend)
 		return bends
-
-	func _bend_point(bend: Vector4, place: Vector2) -> Vector2:
-		var size: float = maxf(bend.x * bend.x + bend.y * bend.y, 0.000001)
-		var cosine: float = (bend.x * bend.x - bend.y * bend.y) / size
-		var sine: float = 2.0 * bend.x * bend.y / size
-		return Vector2(
-			place.x * cosine - place.y * sine + 2.0 * (bend.x * bend.z - bend.y * bend.w) / size,
-			place.x * sine + place.y * cosine + 2.0 * (bend.x * bend.w + bend.y * bend.z) / size
-		)
 
 	## Returns what the size of a bone adds to a point in its rest space. Nothing at size 1.
 	func _stretch_of(bone: Transform2D) -> Transform2D:
@@ -143,19 +163,29 @@ func setup(
 ## Ties [param points], in the part's space, to the bones around them.
 func _tie(points: PackedVector2Array) -> TiedPoints:
 	var at_rest: Array[Transform2D] = []
+	var tips: PackedVector2Array = []
 	for bone_name: StringName in _bones:
 		at_rest.append(_rest[bone_name])
-	var tied: TiedPoints = TiedPoints.new(at_rest)
+		tips.append(_rest[bone_name] * _rig.find_bone(bone_name).tip)
 	var to_rig: Transform2D = _rest[_part.bone_name] * Transform2D(_part.rotation, _part.offset)
-	for point: Vector2 in points:
-		var corner: Vector2 = to_rig * point
-		var distances: PackedFloat32Array = []
-		for bone_name: StringName in _bones:
-			var start: Vector2 = _rest[bone_name].origin
-			var end: Vector2 = _rest[bone_name] * _rig.find_bone(bone_name).tip
-			distances.append(
-				Geometry2D.get_closest_point_to_segment(corner, start, end).distance_to(corner)
+	var look: Array = ["tied", points, at_rest, tips, to_rig, _part.bend_softness]
+	return PaintCache.fetch(look, _tie_to.bind(at_rest, tips, to_rig * points))
+
+
+## Ties [param corners], in rig space, to bones at [param at_rest] that reach to
+## [param tips].
+func _tie_to(
+	at_rest: Array[Transform2D], tips: PackedVector2Array, corners: PackedVector2Array
+) -> TiedPoints:
+	var tied: TiedPoints = TiedPoints.new(at_rest)
+	var distances: PackedFloat32Array = []
+	distances.resize(tips.size())
+	for corner: Vector2 in corners:
+		for bone: int in tips.size():
+			var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(
+				corner, at_rest[bone].origin, tips[bone]
 			)
+			distances[bone] = nearest.distance_to(corner)
 		tied.add(corner, blend_weights(distances, _part.bend_softness))
 	return tied
 

@@ -70,8 +70,8 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	memory.spring.configure(frequency, damping, 0.0)
 	var direction: Vector2 = Vector2(100.0, context.rig_velocity.y * look_ahead_time)
 	if context.input.has_look_target:
-		var head: Transform2D = (
-			RigKinematics.global_transforms(context.bones_parent_first, pose)[head_bone]
+		var head: Transform2D = RigKinematics.bone_transform(
+			context.bones_parent_first, pose, head_bone
 		)
 		var target: Vector2 = context.rig_to_world.affine_inverse() * context.input.look_target
 		direction = target - head.origin

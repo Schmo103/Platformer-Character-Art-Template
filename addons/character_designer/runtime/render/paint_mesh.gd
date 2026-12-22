@@ -44,6 +44,19 @@ func use_texture(texture: Texture2D) -> void:
 	uvs.resize(points.size())
 
 
+## Adds triangles between points that are about to be added, counted from the first of those.
+func add_triangles(corners: PackedInt32Array) -> void:
+	var first: int = points.size()
+	if first == 0:
+		triangles.append_array(corners)
+		return
+	var place: int = triangles.size()
+	triangles.resize(place + corners.size())
+	for corner: int in corners:
+		triangles[place] = first + corner
+		place += 1
+
+
 ## Draws the triangles on [param canvas]. [param moved_points] says where each of
 ## [member points] is now. [param painted_points] says where they were when the part was
 ## painted, so that an [ArtStyle]'s grit sticks to them; left out, [member points] is used.

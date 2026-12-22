@@ -66,8 +66,8 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var world_to_rig: Transform2D = context.rig_to_world.affine_inverse()
 	for index: int in chain.size():
 		var next_point: Vector2 = _next_joint(context.rig, index)
-		var transform: Transform2D = (
-			RigKinematics.global_transforms(context.bones_parent_first, pose)[chain[index]]
+		var transform: Transform2D = RigKinematics.bone_transform(
+			context.bones_parent_first, pose, chain[index]
 		)
 		var target: Vector2 = world_to_rig * rope.points[index + 1]
 		var drawn: Vector2 = transform.basis_xform(next_point)

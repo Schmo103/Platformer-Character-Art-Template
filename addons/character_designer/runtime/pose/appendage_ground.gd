@@ -57,9 +57,9 @@ func apply(pose: Pose, context: MotionContext) -> void:
 	if _pieces.is_empty() or context.ground == null or not context.ground.has_ground():
 		return
 	for piece: Piece in _pieces:
-		var place: Transform2D = RigKinematics.global_transforms(context.bones_parent_first, pose)[
-			piece.bone
-		]
+		var place: Transform2D = RigKinematics.bone_transform(
+			context.bones_parent_first, pose, piece.bone
+		)
 		# It drops back to where it would hang by itself, so that a tail lies down piece by
 		# piece instead of standing up straight behind its first one.
 		var carried: float = piece.parent.turn if piece.parent != null else 0.0
@@ -126,6 +126,7 @@ func _outline_of(
 	rest: Dictionary[StringName, Transform2D]
 ) -> PackedVector2Array:
 	var own: PackedVector2Array = []
+	var to_bone: Transform2D = rest[bone_name].affine_inverse()
 	for part: BodyPart in definition.parts:
 		if not part is ShapePart or not rest.has(part.bone_name):
 			continue
@@ -134,31 +135,32 @@ func _outline_of(
 			bones = (part as BendPart).get_all_bones()
 		if not bones.has(bone_name):
 			continue
+		bones = bones.filter(func(name: StringName) -> bool: return rest.has(name))
+		var tips: PackedVector2Array = []
+		for name: StringName in bones:
+			tips.append(rest[name] * definition.rig.find_bone(name).tip)
 		var on_rig: Transform2D = rest[part.bone_name] * Transform2D(part.rotation, part.offset)
-		for point: Vector2 in (part as ShapePart).points:
-			var spot: Vector2 = on_rig * point
-			if _nearest_bone(spot, bones, definition.rig, rest) == bone_name:
-				own.append(rest[bone_name].affine_inverse() * spot)
+		for spot: Vector2 in on_rig * (part as ShapePart).points:
+			if _nearest_bone(spot, bones, tips, rest) == bone_name:
+				own.append(to_bone * spot)
 	return Geometry2D.convex_hull(own) if own.size() > 2 else own
 
 
+## Returns which of [param bones], that reach to [param tips], is nearest to [param spot].
 func _nearest_bone(
 	spot: Vector2,
 	bones: Array[StringName],
-	rig: RigDefinition,
+	tips: PackedVector2Array,
 	rest: Dictionary[StringName, Transform2D]
 ) -> StringName:
 	var nearest: StringName = &""
 	var least: float = INF
-	for bone_name: StringName in bones:
-		if not rest.has(bone_name):
-			continue
-		var from: Vector2 = rest[bone_name].origin
-		var to: Vector2 = rest[bone_name] * rig.find_bone(bone_name).tip
+	for index: int in bones.size():
+		var from: Vector2 = rest[bones[index]].origin
 		var distance: float = spot.distance_squared_to(
-			Geometry2D.get_closest_point_to_segment(spot, from, to)
+			Geometry2D.get_closest_point_to_segment(spot, from, tips[index])
 		)
 		if distance < least:
 			least = distance
-			nearest = bone_name
+			nearest = bones[index]
 	return nearest

@@ -68,6 +68,36 @@ func _sink_into_shadow(shadow: Color, amount: float) -> void:
 ## Paints the whole part once, in its rest shape, whose outline is [param points]. For
 ## parts that keep their shape or whose painted points are simply moved along with it.
 func paint(points: PackedVector2Array, feather: float) -> PaintMesh:
+	return PaintCache.fetch(["part", points, feather, get_look()], _paint.bind(points, feather))
+
+
+## Returns everything but the shape that decides how the part is painted, for
+## [method PaintCache.fetch].
+func get_look() -> Array:
+	var look: Array = [
+		fill,
+		shade,
+		outline,
+		_shadow,
+		_light,
+		_shade_amount,
+		_shade_direction,
+		_part.shadow_size,
+		_part.light_size,
+		_part.outline_width,
+		_part.outline_variation,
+		_detail_colors,
+		_style == null or _style.keep_outlines,
+	]
+	for detail: PartDetail in _part.details:
+		if detail != null and (_style == null or _style.shows_detail(detail)):
+			look.append(PaintCache.settings_of(detail))
+		else:
+			look.append(null)
+	return look
+
+
+func _paint(points: PackedVector2Array, feather: float) -> PaintMesh:
 	var mesh: PaintMesh = PaintMesh.new()
 	if points.size() < 3:
 		return mesh
@@ -165,8 +195,9 @@ func outline_widths(points: PackedVector2Array, direction: Vector2) -> PackedFlo
 func _paint_area(
 	mesh: PaintMesh, points: PackedVector2Array, direction: Vector2, feather: float
 ) -> void:
-	for piece: PackedVector2Array in fillable_pieces(points):
-		SoftBrush.fill(mesh, piece, shade_colors(piece, direction, points), feather)
+	if not SoftBrush.fill(mesh, points, shade_colors(points, direction, points), feather):
+		for piece: PackedVector2Array in fillable_pieces(points):
+			SoftBrush.fill(mesh, piece, shade_colors(piece, direction, points), feather)
 	_paint_band(mesh, points, direction * _part.shadow_size, _shadow, feather)
 	_paint_band(mesh, points, -direction * _part.light_size, _light, feather)
 

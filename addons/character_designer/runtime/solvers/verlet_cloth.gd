@@ -30,6 +30,9 @@ class Capsule:
 	## For each column, which side of the limb it must stay on: 1 for the right
 	## (larger x), -1 for the left, 0 for no limit.
 	var sides: PackedInt32Array
+	## Cloth further right than this, or further left than the other, is clear of the limb.
+	var clear_right: float
+	var clear_left: float
 
 	func _init(
 		from: Vector2, to: Vector2, thickness: float, column_sides: PackedInt32Array
@@ -38,6 +41,9 @@ class Capsule:
 		end = to
 		radius = thickness
 		sides = column_sides
+		var reach: float = thickness * sqrt(1.0 + SLOPE_ABOVE * SLOPE_ABOVE)
+		clear_right = maxf(from.x, to.x) + reach
+		clear_left = minf(from.x, to.x) - reach
 
 	## Returns this limb on its way here from [param earlier], [param share] of the way.
 	func blended_from(earlier: Capsule, share: float) -> Capsule:
@@ -234,9 +240,9 @@ func _substep(
 	var spring: float = clampf(stiffness, 0.0, 1.0) * 3600.0 * delta
 	var pinned: int = _pinned_count()
 	var before: PackedVector2Array = points.duplicate()
-	var goals: PackedVector2Array = []
-	for index: int in points.size():
-		goals.append(_last_target[index].lerp(target[index], share))
+	var goals: PackedVector2Array = target.duplicate()
+	for index: int in goals.size():
+		goals[index] = _last_target[index].lerp(target[index], share)
 	for index: int in pinned:
 		points[index] = goals[index]
 	for index: int in range(pinned, points.size()):
@@ -267,15 +273,18 @@ func _hold_rows_together(pinned: int) -> void:
 		var between: Vector2 = points[index + 1] - points[index]
 		var distance: float = maxf(between.length(), 0.0001)
 		var wanted: float = clampf(distance, rest * ROW_SQUEEZE, rest * ROW_STRETCH)
-		var fix: Vector2 = between * ((distance - wanted) / distance) * ROW_STRENGTH * 0.5
-		points[index] += fix
-		points[index + 1] -= fix
+		if wanted != distance:
+			var fix: Vector2 = between * ((distance - wanted) / distance) * ROW_STRENGTH * 0.5
+			points[index] += fix
+			points[index + 1] -= fix
 		if index % columns == 0:
 			continue
 		var uneven: Vector2 = (points[index - 1] + points[index + 1]) * 0.5 - points[index]
-		points[index] += uneven * ROW_EVENNESS
-		points[index - 1] -= uneven * ROW_EVENNESS * 0.5
-		points[index + 1] -= uneven * ROW_EVENNESS * 0.5
+		uneven *= ROW_EVENNESS
+		points[index] += uneven
+		uneven *= 0.5
+		points[index - 1] -= uneven
+		points[index + 1] -= uneven
 
 
 ## Gives every segment of the columns its rest length back, and keeps joints from bending
@@ -285,11 +294,24 @@ func _hold_columns(pinned: int, goals: PackedVector2Array) -> void:
 	for index: int in range(pinned, points.size()):
 		var above: int = index - columns
 		var length: float = _segment_lengths[index]
-		_hold_apart(above, index, length, length, above < pinned)
+		var segment: Vector2 = points[index] - points[above]
+		var distance: float = maxf(segment.length(), 0.0001)
+		# How much too short the segment is.
+		segment *= (length - distance) / distance
+		if above < pinned:
+			points[index] += segment
+		else:
+			segment *= 0.5
+			points[index] += segment
+			points[above] -= segment
 		var top: int = above - columns
 		if top >= 0:
 			var span: float = length + _segment_lengths[above]
-			_hold_apart(top, index, span * straightness, span, top < pinned)
+			var nearest: float = span * straightness
+			var apart: float = points[top].distance_squared_to(points[index])
+			# Most joints are fine, and asking first is quicker than the call.
+			if apart < nearest * nearest or apart > span * span:
+				_hold_apart(top, index, nearest, span, top < pinned)
 		else:
 			# The first segment bends against the way the cloth hangs at rest.
 			var hang: Vector2 = goals[index] - goals[above]
@@ -318,13 +340,21 @@ func _hold_apart(upper: int, lower: int, nearest: float, furthest: float, fixed:
 ## Pushes points to their column's side of every limb, and above the floor. Fitted rows
 ## below the pinned edge give way too, as a coat's waist does to a raised thigh.
 func _keep_clear(pinned: int, capsules: Array[Capsule], floors: PackedFloat32Array) -> void:
-	for index: int in range(columns, points.size()):
-		var column: int = index % columns
-		var start: Vector2 = points[index]
-		for capsule: Capsule in capsules:
-			var side: int = capsule.sides[column] if column < capsule.sides.size() else 0
-			if side != 0:
-				points[index].x += capsule.push_for(points[index], side) * side
-		if index >= pinned and not floors.is_empty():
-			points[index].y = minf(points[index].y, floors[index])
-		_pushes[index] += points[index] - start
+	for capsule: Capsule in capsules:
+		for column: int in mini(capsule.sides.size(), columns):
+			var side: int = capsule.sides[column]
+			if side == 0:
+				continue
+			for index: int in range(columns + column, points.size(), columns):
+				var at: Vector2 = points[index]
+				if at.x > capsule.clear_right if side > 0 else at.x < capsule.clear_left:
+					continue
+				var push: float = capsule.push_for(at, side) * side
+				points[index].x += push
+				_pushes[index].x += push
+	if floors.is_empty():
+		return
+	for index: int in range(maxi(pinned, columns), points.size()):
+		var above_floor: float = minf(points[index].y, floors[index])
+		_pushes[index].y += above_floor - points[index].y
+		points[index].y = above_floor

@@ -6,8 +6,10 @@ extends RefCounted
 const SURFACE_SHADER: Shader = preload(
 	"res://addons/character_designer/runtime/shaders/part_surface.gdshader"
 )
-## Room around the character for ink and glow, in screen pixels.
-const MARGIN: float = 48.0
+## Room around the character that shaders may look at, in screen pixels.
+const CLEAR_MARGIN: float = 48.0
+## Smallest room around the character for its ink, in screen pixels.
+const LEAST_ROOM: float = 3.0
 ## Most depths a style's shader can tell apart. Same as in packing.gdshaderinc.
 const MAX_DEPTH: int = 63
 ## Returned by [method get_raised] for what is at its own depth.
@@ -53,8 +55,7 @@ func _init(style: ArtStyle) -> void:
 		node = Node2D.new()
 	else:
 		var group: CanvasGroup = CanvasGroup.new()
-		group.fit_margin = MARGIN
-		group.clear_margin = MARGIN
+		group.clear_margin = CLEAR_MARGIN
 		group.material = style.finish
 		node = group
 	node.name = &"Layers"
@@ -220,6 +221,19 @@ func follow_bones(rig_root: Node2D, view: TurnView = null) -> void:
 				step = step.get_parent()
 			layer.item.transform = place
 	_cover_with_reset()
+
+
+## Leaves as much room around the character as the style draws outside it at the size it is
+## seen now. The finish shader runs on every pixel of that room, so more would be wasted.
+## Call it every frame, since a camera can zoom at any time.
+func fit_to_view() -> void:
+	var group: CanvasGroup = node as CanvasGroup
+	if group == null:
+		return
+	var size: Vector2 = group.get_global_transform_with_canvas().get_scale().abs()
+	var room: float = LEAST_ROOM + ceilf(_style.reach * maxf(size.x, size.y))
+	if room != group.fit_margin:
+		group.fit_margin = room
 
 
 func _inherited_modulate() -> Color:

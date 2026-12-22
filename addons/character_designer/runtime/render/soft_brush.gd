@@ -8,30 +8,65 @@ const FEATHER: float = 1.0
 ## How much a corner may lengthen the edge around it before it is cut short.
 const MAX_MITER: float = 2.0
 
+## The result of [method _edge_triangles] for every number of points it was asked for.
+static var _known_edges: Dictionary[int, PackedInt32Array] = {}
+
 
 ## Fills [param area] with one color per point, or one color for all of it. Its edges fade
-## out over [param feather] pixels.
+## out over [param feather] pixels. Returns false, having painted nothing, if the area can't
+## be filled because its outline crosses itself.
 static func fill(
 	mesh: PaintMesh, area: PackedVector2Array, colors: PackedColorArray, feather: float
-) -> void:
+) -> bool:
 	var inside: PackedInt32Array = Geometry2D.triangulate_polygon(area)
 	if inside.is_empty():
-		return
-	var first: int = mesh.points.size()
+		return false
 	var count: int = area.size()
-	var normals: PackedVector2Array = outward_normals(area)
+	var faded_edge: PackedVector2Array = outward_normals(area)
+	for index: int in count:
+		faded_edge[index] = area[index] + faded_edge[index] * feather
+	inside.append_array(_edge_triangles(count))
+	mesh.add_triangles(inside)
 	mesh.points.append_array(area)
-	for index: int in count:
-		mesh.tints.append(colors[mini(index, colors.size() - 1)])
-	for index: int in count:
-		mesh.points.append(area[index] + normals[index] * feather)
-		mesh.tints.append(Color(mesh.tints[first + index], 0.0))
-	for index: int in inside:
-		mesh.triangles.append(first + index)
-	var here: int = first + count - 1
-	for next: int in range(first, first + count):
-		mesh.triangles.append_array([here, next, count + here, next, count + next, count + here])
-		here = next
+	mesh.points.append_array(faded_edge)
+	mesh.tints.append_array(_tints_of(colors, count))
+	mesh.tints.append_array(_tints_of(_see_through(colors), count))
+	return true
+
+
+## Returns one color for each of [param count] points. The last of [param colors] is used for
+## all points that have none.
+static func _tints_of(colors: PackedColorArray, count: int) -> PackedColorArray:
+	var given: int = colors.size()
+	if given >= count:
+		return colors.slice(0, count)
+	var tints: PackedColorArray = []
+	tints.resize(count)
+	tints.fill(colors[-1])
+	for index: int in given:
+		tints[index] = colors[index]
+	return tints
+
+
+static func _see_through(colors: PackedColorArray) -> PackedColorArray:
+	var clear: PackedColorArray = colors.duplicate()
+	for index: int in clear.size():
+		clear[index].a = 0.0
+	return clear
+
+
+## Returns the triangles between an outline of [param count] points and its faded edge, whose
+## points come right after it. They are the same for every outline with as many points, so
+## they are only worked out once.
+static func _edge_triangles(count: int) -> PackedInt32Array:
+	if not _known_edges.has(count):
+		var edge: PackedInt32Array = []
+		var here: int = count - 1
+		for next: int in count:
+			edge.append_array([here, next, count + here, next, count + next, count + here])
+			here = next
+		_known_edges[count] = edge
+	return _known_edges[count]
 
 
 ## Adds a stroke along [param line], [param widths] wide at each point. A [param closed]
@@ -163,8 +198,7 @@ static func feather_on(canvas: CanvasItem) -> float:
 static func outward_normals(area: PackedVector2Array) -> PackedVector2Array:
 	var normals: PackedVector2Array = line_normals(area, true)
 	if Geometry2D.is_polygon_clockwise(area):
-		for index: int in normals.size():
-			normals[index] = -normals[index]
+		return Transform2D(Vector2.LEFT, Vector2.UP, Vector2.ZERO) * normals
 	return normals
 
 
@@ -172,19 +206,29 @@ static func outward_normals(area: PackedVector2Array) -> PackedVector2Array:
 static func line_normals(line: PackedVector2Array, closed: bool) -> PackedVector2Array:
 	var count: int = line.size()
 	var sides: PackedVector2Array = []
+	sides.resize(count)
 	var side: Vector2 = Vector2.UP
-	for index: int in count:
-		var along: Vector2 = line[(index + 1) % count] - line[index]
-		if along.length_squared() > 0.000001 and (closed or index < count - 1):
+	for index: int in count - 1:
+		var along: Vector2 = line[index + 1] - line[index]
+		if along.length_squared() > 0.000001:
 			side = along.normalized().orthogonal()
-		sides.append(side)
+		sides[index] = side
+	if closed and count > 0:
+		var along: Vector2 = line[0] - line[-1]
+		if along.length_squared() > 0.000001:
+			side = along.normalized().orthogonal()
+	if count > 0:
+		sides[-1] = side
 	var normals: PackedVector2Array = []
+	normals.resize(count)
+	var before: Vector2 = side if closed or count == 0 else sides[0]
 	for index: int in count:
-		var before: Vector2 = sides[index - 1] if index > 0 or closed else sides[index]
-		var middle: Vector2 = (before + sides[index]).normalized()
+		side = sides[index]
+		var middle: Vector2 = (before + side).normalized()
 		if middle == Vector2.ZERO:
-			middle = sides[index]
-		normals.append(middle * minf(1.0 / maxf(middle.dot(sides[index]), 0.001), MAX_MITER))
+			middle = side
+		normals[index] = middle * minf(1.0 / maxf(middle.dot(side), 0.001), MAX_MITER)
+		before = side
 	return normals
 
 

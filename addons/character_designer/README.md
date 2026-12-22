@@ -135,6 +135,8 @@ limbs as they move. That changes how to paint parts:
   Otherwise they throw a shadow and get their own outline.
 - Raise **Hidden In Shadow** on hands, far limbs and anything that looks better hinted at.
 - Draw order decides what throws shadows on what: higher `z_index` is closer.
+- A style draws at most its **Reach** outside the parts. Raise it if a thick outline or a glow
+  gets cut off; keep it small otherwise, since every pixel of that room costs time.
 
 **Customize** gives the character its own copy of the style to change. Save the copy in
 `res://characters/styles/` to list it for every character. To write a new shader, copy one from

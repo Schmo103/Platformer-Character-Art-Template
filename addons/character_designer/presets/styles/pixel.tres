@@ -11,4 +11,5 @@ script = ExtResource("1_style")
 display_name = "Pixel"
 description = "Pixel art: chunky pixels, few tones, dithered shadows."
 finish = SubResource("finish")
+reach = 12.0
 smallest_detail = 1.1

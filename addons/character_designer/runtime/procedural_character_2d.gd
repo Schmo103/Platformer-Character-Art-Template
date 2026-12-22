@@ -140,6 +140,11 @@ func _ready() -> void:
 	_rebuild()
 
 
+func _process(_delta: float) -> void:
+	if _layers != null:
+		_layers.fit_to_view()
+
+
 func _physics_process(delta: float) -> void:
 	if not auto_animate or (Engine.is_editor_hint() and not animate_in_editor):
 		return

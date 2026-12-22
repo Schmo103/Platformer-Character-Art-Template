@@ -29,6 +29,13 @@ extends Resource
 		finish = value
 		emit_changed()
 
+## How far the finish draws outside the parts, as with an ink line around the character.
+## What is further out is cut off. More takes longer to draw.
+@export_range(0.0, 60.0, 0.5, "suffix:px") var reach: float = 8.0:
+	set(value):
+		reach = value
+		emit_changed()
+
 @export_group("Painted touches")
 ## Keep the outline painted around every part. Turn off when the finish draws its own.
 @export var keep_outlines: bool = false:
