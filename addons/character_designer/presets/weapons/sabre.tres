@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_wcd05"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sabre/sabre_moulinet.tres" id="2_s1lu8"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sabre/sabre_backhand.tres" id="3_7g8gb"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sabre/sabre_lunge.tres" id="4_v4knr"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/sabre/sabre_guard.tres" id="5_a5kua"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="6_mcaqj"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="7_s2ocq"]
+
+[sub_resource type="Resource" id="Resource_ldwye"]
+script = ExtResource("6_mcaqj")
+arm = Vector2(40, 72)
+weapon_angle = 130.0
+
+[sub_resource type="Resource" id="Resource_tf5xu"]
+script = ExtResource("6_mcaqj")
+arm = Vector2(30, 72)
+weapon_angle = 118.0
+chest_turn = 0.3
+stance = 10.0
+crouch = 4.0
+
+[sub_resource type="Resource" id="Resource_l2wjr"]
+script = ExtResource("6_mcaqj")
+arm = Vector2(40, 76)
+arm_swing = 0.2
+weapon_angle = 140.0
+
+[sub_resource type="Resource" id="Resource_87mbv"]
+script = ExtResource("6_mcaqj")
+arm = Vector2(14, 86)
+arm_swing = 0.35
+
+[resource]
+script = ExtResource("7_s2ocq")
+display_name = "Sabre"
+idle = SubResource("Resource_tf5xu")
+walk = SubResource("Resource_87mbv")
+run = SubResource("Resource_l2wjr")
+air = SubResource("Resource_ldwye")
+actions = Array[ExtResource("1_wcd05")]([ExtResource("2_s1lu8"), ExtResource("3_7g8gb"), ExtResource("4_v4knr"), ExtResource("5_a5kua")])
+heft = 0.75

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_0r0vy"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_jwrda"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_wluds"]
+
+[sub_resource type="Resource" id="Resource_wkh0j"]
+resource_name = "Face"
+script = ExtResource("2_jwrda")
+points = PackedVector2Array(12, -20, 13, -8, 11, -2, 4, 0, -8, -1, -11, -6, -11, -20, -6, -25, 8, -25)
+smoothing = 2
+color_slot = &"skin"
+shade_slot = &"skin_shade"
+bone_name = &"head"
+z_index = 4
+
+[sub_resource type="Resource" id="Resource_01n16"]
+resource_name = "Ear"
+script = ExtResource("2_jwrda")
+points = PackedVector2Array(-1, -16, 2, -13, -1, -9, -4, -12)
+smoothing = 3
+color_slot = &"skin"
+shade_slot = &"skin_shade"
+bone_name = &"head"
+z_index = 5
+
+[resource]
+script = ExtResource("3_wluds")
+display_name = "Square with ear"
+group = &"head"
+parts = Array[ExtResource("1_0r0vy")]([SubResource("Resource_wkh0j"), SubResource("Resource_01n16")])
+colors = Dictionary[StringName, Color]({
+&"skin": Color(0.9490196, 0.7607843, 0.60784316, 1),
+&"skin_shade": Color(0.8392157, 0.61960787, 0.47843137, 1)
+})

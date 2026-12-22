@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_pybl8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_jxnjf"]
+
+[sub_resource type="Resource" id="Resource_elj73"]
+script = ExtResource("1_pybl8")
+time = 0.15
+hips = Vector2(-13, 10)
+chest_turn = -0.6
+hips_turn = -0.5
+near_arm = Vector2(-40, 72)
+weapon_angle = 95.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 52.0
+far_foot = Vector2(4, -5)
+far_foot_pitch = -10.0
+
+[sub_resource type="Resource" id="Resource_xd7jh"]
+script = ExtResource("1_pybl8")
+time = 0.22
+hips = Vector2(14, 12)
+torso = 10.0
+chest_turn = 0.2
+hips_turn = 0.5
+near_arm = Vector2(34, 74)
+weapon_angle = 93.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 34.0
+near_foot_pitch = 14.0
+far_foot = Vector2(28, -2)
+far_foot_pitch = -6.0
+
+[sub_resource type="Resource" id="Resource_ggs6i"]
+script = ExtResource("1_pybl8")
+time = 0.265
+hips = Vector2(26, 17)
+torso = 17.0
+chest_turn = 0.9
+hips_turn = 1.0
+near_arm = Vector2(72, 94)
+weapon_angle = 91.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 14.0
+near_foot_pitch = 28.0
+far_foot = Vector2(36, 0)
+
+[sub_resource type="Resource" id="Resource_84ssp"]
+script = ExtResource("1_pybl8")
+time = 0.34
+hips = Vector2(28, 18)
+torso = 18.0
+chest_turn = 0.9
+hips_turn = 1.0
+near_arm = Vector2(73, 95)
+weapon_angle = 90.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 13.0
+near_foot_pitch = 30.0
+far_foot = Vector2(36, 0)
+
+[sub_resource type="Resource" id="Resource_03s14"]
+script = ExtResource("1_pybl8")
+time = 0.5
+hips = Vector2(8, 11)
+torso = 7.0
+chest_turn = 0.1
+hips_turn = 0.1
+near_arm = Vector2(2, 74)
+weapon_angle = 97.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 42.0
+near_foot_pitch = 8.0
+far_foot = Vector2(14, -6)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_pr2gg"]
+script = ExtResource("1_pybl8")
+time = 0.61
+hips = Vector2(1, 7)
+torso = 4.0
+chest_turn = -0.1
+near_arm = Vector2(3, 79)
+weapon_angle = 100.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 44.0
+
+[resource]
+script = ExtResource("2_jxnjf")
+id = &"spear_thrust"
+display_name = "Thrust"
+length = 0.68
+next_from = 0.38
+keys = Array[ExtResource("1_pybl8")]([SubResource("Resource_elj73"), SubResource("Resource_xd7jh"), SubResource("Resource_ggs6i"), SubResource("Resource_84ssp"), SubResource("Resource_03s14"), SubResource("Resource_pr2gg")])
+strike_from = 0.18
+strike_to = 0.28

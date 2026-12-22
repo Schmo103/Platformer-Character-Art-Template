@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_6nsvt"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_kf0vo"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/layers/hover_layer.gd" id="3_3ennd"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="4_5moqd"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="5_xvccm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="6_krbdi"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="7_nvhif"]
+
+[sub_resource type="Resource" id="Resource_sj78b"]
+resource_name = "halo"
+script = ExtResource("1_6nsvt")
+name = &"halo"
+parent_name = &"head"
+group = &"horns"
+rest_position = Vector2(-1, -18.6)
+tip = Vector2(0, -3)
+
+[sub_resource type="Resource" id="Resource_djrci"]
+resource_name = "Halo floats"
+script = ExtResource("3_3ennd")
+bones = Array[StringName]([&"halo"])
+drift = Vector2(0.2, 0.9)
+pace = 0.3
+tilt = 0.08726646259971647
+follow_speed = 3.0
+longest_lag = 5.0
+group = &"horns"
+
+[sub_resource type="Resource" id="Resource_y07w6"]
+resource_name = "Light"
+script = ExtResource("5_xvccm")
+points = PackedVector2Array(-6.2999997, -0.42, -5.23, -0.9, -3.9199998, -1.39, -2.8, -1.68, -1.05, -1.8, 1.05, -1.8, 2.8, -1.68, 3.9199998, -1.39, 5.23, -0.9, 6.2999997, -0.42, 6.08, -0.44, 5.08, -0.74, 4.2, -0.97999996, 2.8899999, -1.1999999, 1.3199999, -1.43, 0, -1.54, -1.3199999, -1.43, -2.8899999, -1.1999999, -4.2, -0.97999996, -5.08, -0.74, -6.08, -0.44)
+smoothing = 0
+color_slot = &"gold_light"
+opacity = 0.8
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_n6ty1"]
+resource_name = "Line"
+script = ExtResource("5_xvccm")
+points = PackedVector2Array(-7, 0.28, -6.3799996, 0.63, -5.62, 1.0799999, -4.85, 1.49, -4.2, 1.75, -3.27, 1.91, -2.11, 2.02, -0.95, 2.08, 0, 2.1, 0.78999996, 2.05, 1.75, 1.92, 2.72, 1.79, 3.5, 1.68)
+smoothing = 0
+color_slot = &"gold_light"
+line_width = 0.48
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_lwncb"]
+resource_name = "Halo"
+script = ExtResource("6_krbdi")
+points = PackedVector2Array(6.04, 1.81, 5.6, 2.06, 4.87, 2.1499999, 4.45, 2.24, 3.9499998, 2.33, 3.52, 2.4099998, 3.06, 2.47, 2.51, 2.53, 2.05, 2.58, 1.5699999, 2.61, 0.98999995, 2.6399999, 0.5, 2.6599998, 0.01, 2.6599998, -0.57, 2.6499999, -1.06, 2.6399999, -1.54, 2.61, -2.12, 2.57, -2.59, 2.53, -3.04, 2.47, -3.58, 2.3899999, -4.0299997, 2.32, -4.43, 2.24, -4.92, 2.1299999, -5.3199997, 2.04, -5.87, 1.87, -6.41, 1.68, -6.85, 1.48, -7.2799997, 1.26, -7.6, 1.04, -7.89, 0.78999996, -8.07, 0.56, -8.21, 0.29999998, -8.25, 0.049999997, -8.23, -0.21, -8.12, -0.47, -7.96, -0.71, -7.7, -0.96, -7.41, -1.18, -7, -1.4, -6.58, -1.61, -6.06, -1.8, -5.52, -1.9799999, -4.9, -2.1399999, -4.2599998, -2.28, -3.82, -2.35, -3.29, -2.44, -2.85, -2.5, -2.3799999, -2.54, -1.81, -2.59, -1.3399999, -2.6299999, -0.84999996, -2.6399999, -0.26, -2.6599998, 0.22999999, -2.6599998, 0.71, -2.6499999, 1.3, -2.62, 1.78, -2.6, 2.25, -2.56, 2.81, -2.5, 3.27, -2.44, 3.7099998, -2.37, 4.22, -2.28, 4.65, -2.2, 5.25, -2.05, 5.85, -1.88, 6.5, -1.73, 6.85, -1.49, 6.35, -1.12, 5.62, -0.84, 4.99, -0.66999996, 4.63, -0.71999997, 4.27, -0.84, 3.83, -0.91999996, 3.3899999, -0.97999996, 2.8899999, -1.04, 2.3899999, -1.09, 1.8399999, -1.13, 1.3, -1.16, 0.72999996, -1.18, 0.17, -1.1899999, -0.39999998, -1.1899999, -0.96999997, -1.17, -1.53, -1.15, -2.08, -1.12, -2.59, -1.0699999, -3.11, -1.02, -3.57, -0.96, -4.0299997, -0.88, -4.41, -0.81, -4.7999997, -0.71999997, -5.1, -0.63, -5.4, -0.53, -5.6099997, -0.42999998, -5.7999997, -0.32, -5.91, -0.21, -6, -0.089999996, -6.0099998, 0.02, -5.98, 0.13, -5.8799996, 0.25, -5.75, 0.35, -5.5299997, 0.47, -5.31, 0.56, -4.99, 0.65999997, -4.67, 0.75, -4.2799997, 0.84, -3.87, 0.90999997, -3.4099998, 0.97999996, -2.9299998, 1.04, -2.4099998, 1.09, -1.89, 1.13, -1.3299999, 1.16, -0.78, 1.18, -0.19999999, 1.1899999, 0.37, 1.1899999, 0.93, 1.17, 1.49, 1.15, 2.03, 1.12, 2.57, 1.0799999, 3.06, 1.02, 3.55, 0.96, 3.98, 0.84999996, 4.4, 0.81, 4.99, 1.04, 5.65, 1.39)
+smoothing = 0
+color_slot = &"gold"
+shade_slot = &"gold_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"gold_shade"
+shadow_size = 1.2
+light_slot = &"gold_light"
+light_size = 0.4
+details = Array[ExtResource("5_xvccm")]([SubResource("Resource_y07w6"), SubResource("Resource_n6ty1")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"halo"
+z_index = 24
+group = &"horns"
+
+[sub_resource type="Resource" id="Resource_ksjig"]
+resource_name = "Halo shard"
+script = ExtResource("6_krbdi")
+points = PackedVector2Array(6.02, 2.8, 7.56, 1.68, 8.12, 2.6599998, 6.8599997, 3.9199998)
+smoothing = 0
+color_slot = &"gold"
+shade_slot = &"gold_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"gold_shade"
+shadow_size = 1.2
+light_slot = &"gold_light"
+light_size = 0.4
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"halo"
+z_index = 24
+group = &"horns"
+
+[sub_resource type="Resource" id="Resource_ujyeb"]
+resource_name = "Small shard"
+script = ExtResource("6_krbdi")
+points = PackedVector2Array(8.82, 3.9199998, 9.8, 3.08, 9.94, 4.3399997)
+smoothing = 0
+color_slot = &"gold"
+shade_slot = &"gold_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"gold_shade"
+shadow_size = 1.2
+light_slot = &"gold_light"
+light_size = 0.4
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"halo"
+z_index = 24
+group = &"horns"
+
+[resource]
+script = ExtResource("7_nvhif")
+display_name = "Broken Halo"
+group = &"horns"
+body = &"hero"
+families = Array[StringName]([&"raven", &"undead"])
+parts = Array[ExtResource("4_5moqd")]([SubResource("Resource_lwncb"), SubResource("Resource_ksjig"), SubResource("Resource_ujyeb")])
+bones = Array[ExtResource("1_6nsvt")]([SubResource("Resource_sj78b")])
+layers = Array[ExtResource("2_kf0vo")]([SubResource("Resource_djrci")])
+colors = Dictionary[StringName, Color]({
+&"gold": Color(0.65882355, 0.5019608, 0.24313726, 1),
+&"gold_light": Color(0.8392157, 0.6901961, 0.39215687, 1),
+&"gold_shade": Color(0.41568628, 0.2901961, 0.14901961, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_j6ynf"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="2_5qje7"]
+
+[resource]
+script = ExtResource("2_5qje7")
+display_name = "Bald"
+group = &"hair"

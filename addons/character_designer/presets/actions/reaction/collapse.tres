@@ -1,0 +1,209 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_84l6j"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_tbufq"]
+
+[sub_resource type="Resource" id="Resource_nkp0s"]
+script = ExtResource("1_84l6j")
+time = 0.1
+hips = Vector2(-6, 6)
+torso = -10.0
+head = -12.0
+chest_turn = -0.2
+near_arm = Vector2(20, 88)
+far_arm = Vector2(40, 80)
+weapon_angle = 50.0
+
+[sub_resource type="Resource" id="Resource_c1xk7"]
+script = ExtResource("1_84l6j")
+time = 0.34
+hips = Vector2(0, 20)
+torso = 16.0
+head = 22.0
+chest_turn = -0.2
+near_arm = Vector2(6, 92)
+far_arm = Vector2(34, 74)
+weapon_angle = 26.0
+near_foot_pitch = 10.0
+
+[sub_resource type="Resource" id="Resource_e0qsa"]
+script = ExtResource("1_84l6j")
+time = 0.62
+hips = Vector2(2, 55)
+torso = 10.0
+head = 26.0
+chest_turn = -0.2
+near_arm = Vector2(-4, 95)
+far_arm = Vector2(20, 84)
+weapon_angle = 30.0
+near_foot = Vector2(-30, 0)
+near_foot_pitch = 62.0
+far_foot = Vector2(-54, 0)
+far_foot_pitch = 58.0
+
+[sub_resource type="Resource" id="Resource_2kg8n"]
+script = ExtResource("1_84l6j")
+time = 0.9
+hips = Vector2(0, 53)
+torso = 16.0
+head = 34.0
+chest_turn = -0.2
+near_arm = Vector2(-6, 96)
+far_arm = Vector2(10, 90)
+weapon_angle = 34.0
+near_foot = Vector2(-30, 0)
+near_foot_pitch = 64.0
+far_foot = Vector2(-54, 0)
+far_foot_pitch = 60.0
+
+[sub_resource type="Resource" id="Resource_c3xin"]
+script = ExtResource("1_84l6j")
+time = 1.14
+hips = Vector2(8, 66)
+torso = 36.0
+head = 44.0
+chest_turn = -0.2
+spin = 14.0
+near_arm = Vector2(10, 94)
+far_arm = Vector2(30, 88)
+weapon_angle = 50.0
+near_foot = Vector2(-28.5, 53)
+near_foot_pitch = 102.0
+far_foot = Vector2(-68, 47)
+far_foot_pitch = 106.0
+
+[sub_resource type="Resource" id="Resource_r7s0y"]
+script = ExtResource("1_84l6j")
+time = 1.4
+hips = Vector2(26, 88)
+torso = 22.0
+head = 36.0
+chest_turn = -0.2
+spin = 58.0
+near_arm = Vector2(128, 88)
+far_arm = Vector2(140, 90)
+weapon_angle = 158.0
+near_foot = Vector2(9, 100.5)
+near_foot_pitch = 74.0
+far_foot = Vector2(-33, 94)
+far_foot_pitch = 84.0
+
+[sub_resource type="Resource" id="Resource_ps754"]
+script = ExtResource("1_84l6j")
+time = 1.52
+hips = Vector2(28, 90)
+torso = 8.0
+head = 12.0
+chest_turn = -0.2
+spin = 80.0
+near_arm = Vector2(150, 84)
+far_arm = Vector2(164, 90)
+weapon_angle = 172.0
+near_foot = Vector2(37, 108)
+near_foot_pitch = 58.0
+far_foot = Vector2(-5, 107.5)
+far_foot_pitch = 69.0
+
+[sub_resource type="Resource" id="Resource_mon2p"]
+script = ExtResource("1_84l6j")
+time = 1.64
+hips = Vector2(28, 92)
+torso = 5.0
+head = 8.0
+chest_turn = -0.2
+spin = 84.0
+near_arm = Vector2(152, 86)
+far_arm = Vector2(166, 92)
+weapon_angle = 176.0
+near_foot = Vector2(40.5, 110)
+near_foot_pitch = 57.0
+far_foot = Vector2(-2.5, 110.5)
+far_foot_pitch = 69.0
+
+[sub_resource type="Resource" id="Resource_84l6j"]
+script = ExtResource("1_84l6j")
+time = 2.55
+hips = Vector2(28, 93)
+torso = 5.63
+head = 8.0
+chest_turn = -0.2
+spin = 84.0
+near_arm = Vector2(152, 87)
+far_arm = Vector2(166, 93)
+weapon_angle = 176.0
+near_foot = Vector2(40.5, 111)
+near_foot_pitch = 57.0
+far_foot = Vector2(-2.5, 111.5)
+far_foot_pitch = 69.0
+
+[sub_resource type="Resource" id="Resource_tbufq"]
+script = ExtResource("1_84l6j")
+time = 2.84
+hips = Vector2(20, 78)
+torso = 30.0
+head = 14.9
+chest_turn = -0.2
+spin = 56.0
+near_arm = Vector2(119, 85.5)
+far_arm = Vector2(129.5, 88.5)
+weapon_angle = 145.65
+near_foot = Vector2(5, 88)
+near_foot_pitch = 74.0
+far_foot = Vector2(-9.5, 88.5)
+far_foot_pitch = 68.0
+
+[sub_resource type="Resource" id="Resource_s8ac3"]
+script = ExtResource("1_84l6j")
+time = 3.08
+hips = Vector2(10, 48)
+torso = 48.0
+head = 20.0
+chest_turn = -0.2
+spin = 22.0
+near_arm = Vector2(60, 84.5)
+far_arm = Vector2(73.5, 82.5)
+weapon_angle = 92.47
+near_foot = Vector2(-18.5, 36)
+near_foot_pitch = 113.0
+far_foot = Vector2(-36, 36)
+far_foot_pitch = 108.0
+
+[sub_resource type="Resource" id="Resource_syecy"]
+script = ExtResource("1_84l6j")
+time = 3.26
+hips = Vector2(6, 44)
+torso = 44.0
+head = 20.0
+chest_turn = -0.2
+spin = 8.0
+near_arm = Vector2(24, 86)
+far_arm = Vector2(56, 82)
+weapon_angle = 70.0
+near_foot = Vector2(-27.5, 21.5)
+near_foot_pitch = 112.0
+far_foot = Vector2(10.5, 22.5)
+far_foot_pitch = 38.0
+
+[sub_resource type="Resource" id="Resource_ojool"]
+script = ExtResource("1_84l6j")
+time = 3.44
+hips = Vector2(4, 48)
+torso = 36.0
+head = 16.0
+chest_turn = -0.2
+near_arm = Vector2(14, 88)
+far_arm = Vector2(40, 80)
+weapon_angle = 52.0
+near_foot = Vector2(-20, 0)
+near_foot_pitch = 52.0
+far_foot = Vector2(8, 0)
+
+[resource]
+script = ExtResource("2_tbufq")
+id = &"collapse"
+display_name = "Collapse"
+kind = 4
+length = 3.8
+keys = Array[ExtResource("1_84l6j")]([SubResource("Resource_nkp0s"), SubResource("Resource_c1xk7"), SubResource("Resource_e0qsa"), SubResource("Resource_2kg8n"), SubResource("Resource_c3xin"), SubResource("Resource_r7s0y"), SubResource("Resource_ps754"), SubResource("Resource_mon2p"), SubResource("Resource_84l6j"), SubResource("Resource_tbufq"), SubResource("Resource_s8ac3"), SubResource("Resource_syecy"), SubResource("Resource_ojool")])
+legs = 0
+follow_through = 0.0

@@ -1,0 +1,324 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_rn84j"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_vdmok"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_h4tdg"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/cloth_part.gd" id="4_bgrab"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="5_evbxv"]
+
+[sub_resource type="Resource" id="Resource_behpp"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(-8.6, -16.5, -4, -14.2, 0.8, -16.4)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_lo8rt"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(8.8, -16.5, 5, -14.2, 1.6, -16.4)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_pmu27"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(1.2, -15, 0.9, -8, 1.1, -2)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_3bhjd"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(-3.6, -11.5, -1.4, -10.8, 0.6, -11.4)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_mxsej"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(-3.8, -7.8, -1.5, -7.1, 0.5, -7.7)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_ay8cj"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(5.6, -11.5, 3.4, -10.8, 1.8, -11.4)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_6qhnv"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(5.6, -7.8, 3.4, -7.1, 1.8, -7.7)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_lrp0j"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(-7.6, -12, -5.6, -7, -4.2, -1.5)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_1u535"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(7.6, -12, 6.4, -7, 5.4, -1.5)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_uoy1g"]
+resource_name = "Crease"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(-5.4, -25.5, -2, -24.6, 0.6, -25)
+color_slot = &"deep"
+line_width = 0.75
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_pqkrl"]
+resource_name = "Light"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(2, -22, 7, -22.5, 8.4, -18.6, 5, -16.4, 2.2, -17.6)
+smoothing = 1
+color_slot = &"skin_light"
+
+[sub_resource type="Resource" id="Resource_0oi25"]
+resource_name = "Shadow"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(-9.6, -23, -7, -20, -6.4, -12, -7, -2, -9.5, -2)
+smoothing = 1
+color_slot = &"skin_shade"
+
+[sub_resource type="Resource" id="Resource_2pirv"]
+resource_name = "Bare chest"
+script = ExtResource("3_h4tdg")
+points = PackedVector2Array(-6.5, -26.5, -3, -28, 3, -28, 6.5, -26.5, 10, -23.5, 10, -16, 8.2, -8, 8.4, -1, -8.4, -1, -8.2, -8, -10, -16, -10, -23.5)
+smoothing = 1
+color_slot = &"skin"
+shade_slot = &"skin_shade"
+details = Array[ExtResource("2_vdmok")]([SubResource("Resource_behpp"), SubResource("Resource_lo8rt"), SubResource("Resource_pmu27"), SubResource("Resource_3bhjd"), SubResource("Resource_mxsej"), SubResource("Resource_ay8cj"), SubResource("Resource_6qhnv"), SubResource("Resource_lrp0j"), SubResource("Resource_1u535"), SubResource("Resource_uoy1g"), SubResource("Resource_pqkrl"), SubResource("Resource_0oi25")])
+outline_width = 1.0
+bone_name = &"spine"
+z_index = 1
+group = &"torso"
+
+[sub_resource type="Resource" id="Resource_mpemb"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.064938, 0.19203743, 0.0500811, 0.5160342, 0.05257875, 0.8400308)
+color_slot = &"leather_light"
+line_width = 0.65
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_5eyq2"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.11263457, 0.19203742, 0.09163561, 0.5160341, 0.08939265, 0.8400308)
+color_slot = &"leather_shade"
+line_width = 2.3000000000000003
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_aox0b"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.11263457, 0.19203742, 0.09163561, 0.5160341, 0.08939265, 0.8400308)
+color_slot = &"deep"
+line_width = 1.0
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_2j4gi"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.18777278, 0.12633546, 0.16505046, 0.49354076, 0.17968874, 0.860746)
+color_slot = &"leather_light"
+line_width = 0.45
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_0r82j"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.22139727, 0.12633546, 0.19372332, 0.49354073, 0.20468111, 0.860746)
+color_slot = &"leather_shade"
+line_width = 1.55
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_du064"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.22139727, 0.12633546, 0.19372332, 0.49354073, 0.20468111, 0.860746)
+color_slot = &"deep"
+line_width = 0.7000000000000001
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_ng7f6"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.36002147, 0.19805059, 0.36616862, 0.5631824, 0.36321512, 0.9283142)
+color_slot = &"leather_light"
+line_width = 0.5
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_mgy88"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.39749107, 0.19805059, 0.39830056, 0.5631824, 0.39134052, 0.9283142)
+color_slot = &"leather_shade"
+line_width = 1.8
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_751gw"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.39749107, 0.19805059, 0.39830056, 0.5631824, 0.39134052, 0.9283142)
+color_slot = &"deep"
+line_width = 0.8
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_i3tdm"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.55224025, 0.2865856, 0.5476569, 0.564862, 0.5676414, 0.8431385)
+color_slot = &"leather_light"
+line_width = 0.65
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_ashn0"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.6002035, 0.2865856, 0.5904163, 0.564862, 0.6062157, 0.84313846)
+color_slot = &"leather_shade"
+line_width = 2.4000000000000004
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_7yqgc"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.6002035, 0.2865856, 0.5904163, 0.564862, 0.6062157, 0.84313846)
+color_slot = &"deep"
+line_width = 1.05
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_w36hq"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.6926249, 0.12779447, 0.72064847, 0.49225238, 0.71670157, 0.8567103)
+color_slot = &"leather_light"
+line_width = 0.5
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_6thr7"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.73234826, 0.12779446, 0.7545628, 0.49225238, 0.74628913, 0.8567103)
+color_slot = &"leather_shade"
+line_width = 1.85
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_2l4qo"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.73234826, 0.12779446, 0.7545628, 0.49225238, 0.74628913, 0.8567103)
+color_slot = &"deep"
+line_width = 0.8
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_dulsm"]
+resource_name = "Folds: Fold light"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.86140203, 0.19622977, 0.8904425, 0.53237927, 0.89833605, 0.8685288)
+color_slot = &"leather_light"
+line_width = 0.7000000000000001
+taper_start = 0.8
+taper_end = 0.3
+
+[sub_resource type="Resource" id="Resource_c1xh5"]
+resource_name = "Folds: Fold shade"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.91320676, 0.19622976, 0.93537056, 0.53237927, 0.9379992, 0.8685288)
+color_slot = &"leather_shade"
+line_width = 2.5
+taper_start = 1.0
+taper_end = 0.15
+
+[sub_resource type="Resource" id="Resource_rkn3i"]
+resource_name = "Folds: Fold"
+script = ExtResource("2_vdmok")
+points = PackedVector2Array(0.91320676, 0.19622976, 0.93537056, 0.53237927, 0.9379992, 0.8685288)
+color_slot = &"deep"
+line_width = 1.1
+taper_start = 1.0
+taper_end = 0.1
+
+[sub_resource type="Resource" id="Resource_s7i0y"]
+resource_name = "Kilt"
+script = ExtResource("4_bgrab")
+pin_start = Vector2(9, -5)
+pin_end = Vector2(-9, -5)
+hang_direction = Vector2(-0.06, 1)
+length = 24.0
+hem_width = 1.5
+columns = 7
+rows = 13
+fitted_rows = 2
+hem_cut = PackedVector2Array(0, 0.95, 0.1, 1, 0.2, 0.93, 0.31, 0.99, 0.42, 0.94, 0.52, 1, 0.63, 0.93, 0.74, 1, 0.86, 0.94, 1, 0.98)
+folds = false
+inertia = 0.55
+drag = 0.14
+stiffness = 0.05
+max_bend = 0.4886921905584123
+collide_with = Array[StringName]([&"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
+smoothing = 1
+color_slot = &"leather"
+shade_slot = &"leather_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_size = 1.4
+light_size = 0.5
+details = Array[ExtResource("2_vdmok")]([SubResource("Resource_mpemb"), SubResource("Resource_5eyq2"), SubResource("Resource_aox0b"), SubResource("Resource_2j4gi"), SubResource("Resource_0r82j"), SubResource("Resource_du064"), SubResource("Resource_ng7f6"), SubResource("Resource_mgy88"), SubResource("Resource_751gw"), SubResource("Resource_i3tdm"), SubResource("Resource_ashn0"), SubResource("Resource_7yqgc"), SubResource("Resource_w36hq"), SubResource("Resource_6thr7"), SubResource("Resource_2l4qo"), SubResource("Resource_dulsm"), SubResource("Resource_c1xh5"), SubResource("Resource_rkn3i")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"hips"
+z_index = 2
+group = &"torso"
+
+[resource]
+script = ExtResource("5_evbxv")
+display_name = "Bare chest and kilt"
+group = &"torso"
+body = &"hero"
+parts = Array[ExtResource("1_rn84j")]([SubResource("Resource_2pirv"), SubResource("Resource_s7i0y")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"leather": Color(0.41960785, 0.29803923, 0.21176471, 1),
+&"leather_light": Color(0.6099765, 0.50524235, 0.4011859, 1),
+&"leather_shade": Color(0.23524706, 0.1754353, 0.16898824, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"skin": Color(0.7529412, 0.56078434, 0.44705883, 1),
+&"skin_light": Color(0.8339765, 0.6818071, 0.5593035, 1),
+&"skin_shade": Color(0.39924708, 0.3047059, 0.28475294, 1)
+})

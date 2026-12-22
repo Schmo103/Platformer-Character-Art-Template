@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_2t3tj"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_7kgbr"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_kve6h"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="4_eaioo"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="5_efyy0"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="6_njgnl"]
+
+[sub_resource type="Resource" id="Resource_4ekgo"]
+resource_name = "Strap"
+script = ExtResource("5_efyy0")
+points = PackedVector2Array(-3.9199998, -11.2, -0.7, -10.219999, 3.22, -8.96, 2.8, -8.26, -0.84, -9.5199995, -3.9199998, -10.36)
+smoothing = 0
+color_slot = &"leather_shade"
+shade_slot = &"leather_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"leather_shade"
+shadow_size = 1.2
+light_slot = &"leather_light"
+light_size = 0.4
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 20
+group = &"face"
+flush = true
+
+[sub_resource type="Resource" id="Resource_yum4x"]
+resource_name = "Shade"
+script = ExtResource("4_eaioo")
+points = PackedVector2Array(-1.4, -9.66, -1.01, -9.8, -0.56, -9.66, -0.44, -9.01, -0.41, -8.2, -0.28, -7.56, 0.22, -7.2599998, 0.9, -7, 1.12, -6.72, 0.59, -6.56, -0.16, -6.7, -0.7, -7, -1.0799999, -7.77, -1.3299999, -8.79)
+smoothing = 0
+color_slot = &"leather_shade"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_tes7h"]
+resource_name = "Line"
+script = ExtResource("4_eaioo")
+points = PackedVector2Array(-0.84, -9.38, -0.78999996, -8.88, -0.7, -8.4, -0.39, -7.8799996, 0, -7.4199996, 0.39999998, -7.21, 0.84, -7.14, 1.23, -7.43, 1.54, -7.8399997, 1.6999999, -8.389999, 1.8199999, -8.96)
+smoothing = 0
+color_slot = &"leather_light"
+line_width = 0.42
+taper_start = 0.5
+taper_end = 0.5
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_vdbsu"]
+resource_name = "Line"
+script = ExtResource("4_eaioo")
+points = PackedVector2Array(0.42, -10.639999, 0.52, -10.92, 0.65, -11.259999, 0.77, -11.61, 0.84, -11.9, 0.78999996, -12.389999, 0.7, -12.88)
+smoothing = 0
+color_slot = &"blood"
+line_width = 0.54
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_5sel7"]
+resource_name = "Line"
+script = ExtResource("4_eaioo")
+points = PackedVector2Array(0.84, -6.58, 0.90999997, -6.27, 1, -5.8799996, 1.0799999, -5.5, 1.12, -5.18, 1.0699999, -4.5499997, 0.97999996, -3.9199998)
+smoothing = 0
+color_slot = &"blood"
+line_width = 0.54
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_xpe6q"]
+resource_name = "Patch"
+script = ExtResource("5_efyy0")
+points = PackedVector2Array(-1.26, -9.66, -0.78, -9.719999, -0.19999999, -9.79, 0.28, -9.8, 0.85999995, -9.66, 1.53, -9.429999, 2.1, -9.24, 2.09, -8.75, 2.06, -8.16, 1.9599999, -7.7, 1.66, -7.3599997, 1.2099999, -7.0099998, 0.84, -6.72, 0.39, -6.87, -0.14999999, -7.06, -0.56, -7.2799997, -0.84, -7.6299996, -1.09, -8.12, -1.26, -8.54, -1.29, -9.099999)
+smoothing = 0
+color_slot = &"leather_shade"
+shade_slot = &"leather_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"leather_shade"
+shadow_size = 1.2
+light_slot = &"leather_light"
+light_size = 0.4
+details = Array[ExtResource("4_eaioo")]([SubResource("Resource_yum4x"), SubResource("Resource_tes7h"), SubResource("Resource_vdbsu"), SubResource("Resource_5sel7")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 21
+group = &"face"
+flush = true
+
+[resource]
+script = ExtResource("6_njgnl")
+display_name = "Eyepatch"
+group = &"face"
+body = &"hero"
+parts = Array[ExtResource("3_kve6h")]([SubResource("Resource_4ekgo"), SubResource("Resource_xpe6q")])
+colors = Dictionary[StringName, Color]({
+&"blood": Color(0.47843137, 0.16470589, 0.13333334, 1),
+&"leather_light": Color(0.5411765, 0.42745098, 0.3137255, 1),
+&"leather_shade": Color(0.21176471, 0.15294118, 0.12156863, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

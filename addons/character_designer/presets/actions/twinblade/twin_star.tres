@@ -1,0 +1,160 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_t5qnb"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_v3abj"]
+
+[sub_resource type="Resource" id="Resource_s6gx4"]
+script = ExtResource("1_t5qnb")
+time = 0.17
+hips = Vector2(2, 25)
+torso = 22.0
+head = 2.0
+chest_turn = 0.3
+near_arm = Vector2(-24, 76)
+far_arm = Vector2(-30, 82)
+weapon_angle = 40.0
+
+[sub_resource type="Resource" id="Resource_d08jp"]
+script = ExtResource("1_t5qnb")
+time = 0.31
+hips = Vector2(8, -6)
+torso = -4.0
+head = -3.0
+chest_turn = -0.5
+near_arm = Vector2(130, 74)
+far_arm = Vector2(100, 80)
+weapon_angle = -90.0
+near_foot = Vector2(6, -6)
+near_foot_pitch = 46.0
+far_foot = Vector2(22, -26)
+far_foot_pitch = 10.0
+travel = Vector2(18, -10)
+
+[sub_resource type="Resource" id="Resource_0ubkd"]
+script = ExtResource("1_t5qnb")
+time = 0.41
+hips = Vector2(6, -6)
+torso = -6.0
+head = -3.0
+chest_turn = -0.4
+near_arm = Vector2(150, 70)
+far_arm = Vector2(110, 78)
+weapon_angle = -250.0
+near_foot = Vector2(34, -40)
+near_foot_pitch = 54.0
+far_foot = Vector2(62, -40)
+travel = Vector2(46, -30)
+
+[sub_resource type="Resource" id="Resource_ijemh"]
+script = ExtResource("1_t5qnb")
+time = 0.51
+hips = Vector2(6, -4)
+torso = -12.0
+head = -2.0
+chest_turn = -0.8
+near_arm = Vector2(178, 80)
+far_arm = Vector2(120, 80)
+weapon_angle = -440.0
+near_foot = Vector2(60, -40)
+near_foot_pitch = 50.0
+far_foot = Vector2(104, -34)
+far_foot_pitch = -6.0
+travel = Vector2(74, -32)
+
+[sub_resource type="Resource" id="Resource_y0167"]
+script = ExtResource("1_t5qnb")
+time = 0.62
+hips = Vector2(4, 6)
+torso = 14.0
+head = 6.0
+chest_turn = 0.6
+hips_turn = 0.5
+near_arm = Vector2(112, 97)
+far_arm = Vector2(20, 62)
+weapon_angle = -585.0
+near_foot = Vector2(88, -24)
+near_foot_pitch = 30.0
+far_foot = Vector2(144, -4)
+far_foot_pitch = -10.0
+travel = Vector2(106, -6)
+
+[sub_resource type="Resource" id="Resource_tmjou"]
+script = ExtResource("1_t5qnb")
+time = 0.67
+hips = Vector2(4, 27)
+torso = 34.0
+head = 13.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(62, 98)
+far_arm = Vector2(-46, 72)
+weapon_angle = -650.0
+near_foot = Vector2(96, 0)
+near_foot_pitch = 36.0
+far_foot = Vector2(146, 0)
+travel = Vector2(116, 0)
+
+[sub_resource type="Resource" id="Resource_jkw5f"]
+script = ExtResource("1_t5qnb")
+time = 0.86
+hips = Vector2(5, 31)
+torso = 38.0
+head = 12.0
+chest_turn = 1.0
+hips_turn = 0.9
+near_arm = Vector2(54, 97)
+far_arm = Vector2(-56, 78)
+weapon_angle = -662.0
+near_foot = Vector2(96, 0)
+near_foot_pitch = 40.0
+far_foot = Vector2(146, 0)
+travel = Vector2(120, 0)
+
+[sub_resource type="Resource" id="Resource_1153x"]
+script = ExtResource("1_t5qnb")
+time = 1.04
+hips = Vector2(2, 15)
+torso = 18.0
+head = 4.0
+chest_turn = 0.4
+hips_turn = 0.3
+near_arm = Vector2(30, 86)
+far_arm = Vector2(4, 78)
+weapon_angle = -656.0
+far_hand_on_weapon = 0.4
+far_grip = 26.0
+near_foot = Vector2(108, -6)
+near_foot_pitch = 22.0
+far_foot = Vector2(134, 0)
+travel = Vector2(122, 0)
+
+[sub_resource type="Resource" id="Resource_5u3n1"]
+script = ExtResource("1_t5qnb")
+time = 1.16
+hips = Vector2(1, 8)
+torso = 4.0
+chest_turn = 0.1
+near_arm = Vector2(23, 78)
+far_arm = Vector2(4, 78)
+weapon_angle = -654.0
+far_hand_on_weapon = 1.0
+far_grip = 26.0
+near_foot = Vector2(122, 0)
+far_foot = Vector2(122, 0)
+travel = Vector2(122, 0)
+
+[resource]
+script = ExtResource("2_v3abj")
+id = &"twin_star"
+display_name = "Falling star"
+length = 1.24
+next_from = 0.96
+keys = Array[ExtResource("1_t5qnb")]([SubResource("Resource_s6gx4"), SubResource("Resource_d08jp"), SubResource("Resource_0ubkd"), SubResource("Resource_ijemh"), SubResource("Resource_y0167"), SubResource("Resource_tmjou"), SubResource("Resource_jkw5f"), SubResource("Resource_1153x"), SubResource("Resource_5u3n1")])
+legs = 0
+follow_through = 0.6
+aiming = 0.4
+takes_off_at = 0.27
+lands_at = 0.655
+strike_from = 0.3
+strike_to = 0.7
+works_in_air = true

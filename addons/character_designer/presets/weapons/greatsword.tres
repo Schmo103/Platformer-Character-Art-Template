@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_pluar"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_wrath.tres" id="2_2soai"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_sweep.tres" id="3_jhh3h"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_plunge.tres" id="4_bopmu"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/greatsword/greatsword_guard.tres" id="5_a18qj"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="6_xlqvd"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="7_mnc47"]
+
+[sub_resource type="Resource" id="Resource_ctdgn"]
+script = ExtResource("6_xlqvd")
+arm = Vector2(44, 62)
+arm_swing = 0.2
+weapon_angle = 170.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+
+[sub_resource type="Resource" id="Resource_ol8po"]
+script = ExtResource("6_xlqvd")
+arm = Vector2(30, 84)
+arm_swing = 0.12
+weapon_angle = 122.0
+far_hand_on_weapon = 1.0
+far_grip = -12.0
+torso = 3.0
+chest_turn = 0.35
+stance = 16.0
+crouch = 6.0
+
+[sub_resource type="Resource" id="Resource_obteq"]
+script = ExtResource("6_xlqvd")
+arm = Vector2(34, 50)
+arm_swing = 0.14
+weapon_angle = 208.0
+
+[sub_resource type="Resource" id="Resource_r6pn1"]
+script = ExtResource("6_xlqvd")
+arm = Vector2(24, 50)
+arm_swing = 0.12
+weapon_angle = 214.0
+
+[resource]
+script = ExtResource("7_mnc47")
+display_name = "Greatsword"
+idle = SubResource("Resource_ol8po")
+walk = SubResource("Resource_r6pn1")
+run = SubResource("Resource_obteq")
+air = SubResource("Resource_ctdgn")
+actions = Array[ExtResource("1_pluar")]([ExtResource("2_2soai"), ExtResource("3_jhh3h"), ExtResource("4_bopmu"), ExtResource("5_a18qj")])
+heft = 1.8

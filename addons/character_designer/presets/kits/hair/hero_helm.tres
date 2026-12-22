@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_8pef1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_hyvrv"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_ny6jk"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_fviib"]
+
+[sub_resource type="Resource" id="Resource_n468h"]
+resource_name = "Crease"
+script = ExtResource("2_hyvrv")
+points = PackedVector2Array(5, -10.6, 0, -10.8, -5.6, -9.6)
+color_slot = &"deep"
+line_width = 1.1
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_rj7ci"]
+resource_name = "Trim edge"
+script = ExtResource("2_hyvrv")
+points = PackedVector2Array(5, -11.8, 0, -12.2, -5.4, -10.8)
+color_slot = &"deep"
+line_width = 1.9000000000000001
+taper_start = 0.0
+taper_end = 0.0
+
+[sub_resource type="Resource" id="Resource_pkvhc"]
+resource_name = "Trim"
+script = ExtResource("2_hyvrv")
+points = PackedVector2Array(5, -11.8, 0, -12.2, -5.4, -10.8)
+color_slot = &"gold"
+line_width = 1.0
+taper_start = 0.0
+taper_end = 0.0
+
+[sub_resource type="Resource" id="Resource_if6dw"]
+resource_name = "Glint"
+script = ExtResource("2_hyvrv")
+points = PackedVector2Array(3.4, -13.8, 0.6, -16.2, -2.4, -15.8)
+color_slot = &"steel_light"
+line_width = 0.9500000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_fyuts"]
+resource_name = "Glint"
+script = ExtResource("2_hyvrv")
+points = PackedVector2Array(-4.4, -7, -4, -3)
+color_slot = &"steel_light"
+line_width = 0.6000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_cbfoi"]
+resource_name = "Helm"
+script = ExtResource("3_ny6jk")
+points = PackedVector2Array(5.4, -10, 5, -14, 2.8, -17, -0.6, -18, -4, -16.4, -5.8, -12.6, -5.8, -7, -5, -1.6, -2, -0.6, -1.4, -4, -0.6, -8.4, 2.2, -9, 2.6, -6, 4, -5.6, 3.9, -9.2)
+smoothing = 0
+color_slot = &"steel"
+shade_slot = &"steel_shade"
+details = Array[ExtResource("2_hyvrv")]([SubResource("Resource_n468h"), SubResource("Resource_rj7ci"), SubResource("Resource_pkvhc"), SubResource("Resource_if6dw"), SubResource("Resource_fyuts")])
+outline_width = 1.0
+bone_name = &"head"
+z_index = 22
+group = &"hair"
+
+[resource]
+script = ExtResource("4_fviib")
+display_name = "Iron helm"
+group = &"hair"
+body = &"hero"
+clashes = Array[StringName]([&"horns"])
+parts = Array[ExtResource("1_8pef1")]([SubResource("Resource_cbfoi")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"gold": Color(0.7254902, 0.5529412, 0.23529412, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"steel": Color(0.59607846, 0.627451, 0.65882355, 1),
+&"steel_light": Color(0.72856474, 0.7266071, 0.70160943, 1),
+&"steel_shade": Color(0.3220706, 0.3375059, 0.3889412, 1)
+})

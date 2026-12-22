@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PaintBrush" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/paint_brush.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/character_designer/presets/brushes/textures/stipple.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+resource_name = "Stipple"
+hint = "Fine dots that thin out to the sides. For stubble, freckles and pores."
+texture = ExtResource("2")
+tone = 0
+size = 8.0
+repeat = 4.0
+pressure_on_width = 0.2
+taper_start = 0.1
+taper_end = 0.1
+runs_dry = 0.0

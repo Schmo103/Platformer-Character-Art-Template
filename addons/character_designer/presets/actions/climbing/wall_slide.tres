@@ -1,0 +1,154 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_68xm0"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_7va3t"]
+
+[sub_resource type="Resource" id="Resource_h6pwg"]
+script = ExtResource("1_68xm0")
+time = 0.12
+hips = Vector2(4, 28)
+torso = 18.0
+head = -10.0
+chest_turn = 0.2
+near_handhold = Vector2(0, -84)
+far_handhold = Vector2(40, -100)
+near_foot_pitch = 8.0
+
+[sub_resource type="Resource" id="Resource_dq7dv"]
+script = ExtResource("1_68xm0")
+time = 0.24
+hips = Vector2(4, -2)
+torso = 4.0
+head = -14.0
+chest_turn = 0.3
+near_handhold = Vector2(24, -190)
+far_handhold = Vector2(38, -230)
+near_foot = Vector2(6, -40)
+near_foot_pitch = 40.0
+far_foot = Vector2(-4, -70)
+far_foot_pitch = 10.0
+travel = Vector2(4, -60)
+
+[sub_resource type="Resource" id="Resource_k3iq5"]
+script = ExtResource("1_68xm0")
+time = 0.38
+hips = Vector2(-6, 12)
+torso = 2.0
+head = -4.0
+chest_turn = 0.4
+near_handhold = Vector2(37, -270)
+far_handhold = Vector2(38, -300)
+near_foot = Vector2(38, -160)
+near_foot_pitch = -54.0
+far_foot = Vector2(2, -196)
+far_foot_pitch = -62.0
+travel = Vector2(8, -128)
+
+[sub_resource type="Resource" id="Resource_nuk20"]
+script = ExtResource("1_68xm0")
+time = 0.5
+hips = Vector2(-10, 18)
+torso = 4.0
+head = 6.0
+chest_turn = 0.4
+near_handhold = Vector2(37, -262)
+far_handhold = Vector2(38, -292)
+near_foot = Vector2(38, -152)
+near_foot_pitch = -56.0
+far_foot = Vector2(2, -190)
+far_foot_pitch = -64.0
+travel = Vector2(8, -126)
+
+[sub_resource type="Resource" id="Resource_w66rm"]
+script = ExtResource("1_68xm0")
+time = 1.3
+hips = Vector2(-10, 20)
+torso = 5.0
+head = 8.0
+chest_turn = 0.4
+near_handhold = Vector2(37, -166)
+far_handhold = Vector2(38, -194)
+near_foot = Vector2(38, -54)
+near_foot_pitch = -56.0
+far_foot = Vector2(2, -92)
+far_foot_pitch = -64.0
+travel = Vector2(8, -30)
+
+[sub_resource type="Resource" id="Resource_gsi2p"]
+script = ExtResource("1_68xm0")
+time = 1.4
+hips = Vector2(-12, 26)
+torso = 10.0
+head = 2.0
+chest_turn = 0.4
+near_handhold = Vector2(34, -146)
+far_handhold = Vector2(38, -166)
+near_foot = Vector2(38, -46)
+near_foot_pitch = -56.0
+far_foot = Vector2(2, -74)
+far_foot_pitch = -64.0
+travel = Vector2(6, -22)
+
+[sub_resource type="Resource" id="Resource_w6mlq"]
+script = ExtResource("1_68xm0")
+time = 1.5
+hips = Vector2(-14, 0)
+torso = -8.0
+chest_turn = -0.2
+near_handhold = Vector2(-10, -150)
+far_handhold = Vector2(24, -150)
+near_foot = Vector2(28, -50)
+near_foot_pitch = -20.0
+far_foot = Vector2(-2, -76)
+far_foot_pitch = -34.0
+travel = Vector2(-24, -40)
+
+[sub_resource type="Resource" id="Resource_flrix"]
+script = ExtResource("1_68xm0")
+time = 1.64
+hips = Vector2(-2, 4)
+torso = 10.0
+head = 2.0
+near_handhold = Vector2(-86, -140)
+far_handhold = Vector2(-26, -150)
+near_foot = Vector2(-72, -34)
+near_foot_pitch = 16.0
+far_foot = Vector2(-78, -34)
+far_foot_pitch = 10.0
+travel = Vector2(-78, -30)
+
+[sub_resource type="Resource" id="Resource_10oy6"]
+script = ExtResource("1_68xm0")
+time = 1.76
+hips = Vector2(-2, 22)
+torso = 22.0
+head = 4.0
+near_handhold = Vector2(-116, -98)
+far_handhold = Vector2(-62, -98)
+near_foot = Vector2(-106, 0)
+far_foot = Vector2(-106, 0)
+travel = Vector2(-104, 0)
+
+[sub_resource type="Resource" id="Resource_q6lde"]
+script = ExtResource("1_68xm0")
+time = 1.9
+hips = Vector2(0, 6)
+torso = 5.0
+near_handhold = Vector2(-122, -88)
+far_handhold = Vector2(-72, -88)
+near_foot = Vector2(-108, 0)
+far_foot = Vector2(-108, 0)
+travel = Vector2(-108, 0)
+
+[resource]
+script = ExtResource("2_7va3t")
+id = &"wall_slide"
+display_name = "Wall slide and kick off"
+kind = 3
+length = 2.0
+keys = Array[ExtResource("1_68xm0")]([SubResource("Resource_h6pwg"), SubResource("Resource_dq7dv"), SubResource("Resource_k3iq5"), SubResource("Resource_nuk20"), SubResource("Resource_w66rm"), SubResource("Resource_gsi2p"), SubResource("Resource_w6mlq"), SubResource("Resource_flrix"), SubResource("Resource_10oy6"), SubResource("Resource_q6lde")])
+legs = 0
+follow_through = 0.0
+handholds = true
+stows_weapon = true
+flies = true

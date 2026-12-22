@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_ahpq6"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_clfp2"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_4u6vp"]
+
+[sub_resource type="Resource" id="Resource_v3yoy"]
+resource_name = "Thigh back"
+script = ExtResource("2_clfp2")
+points = PackedVector2Array(0, -4.5, -5.5, 0, -4.5, 21, 0, 24.5, 4.5, 21, 5.5, 0)
+color_slot = &"pants_shade"
+bone_name = &"thigh_back"
+z_index = -3
+
+[sub_resource type="Resource" id="Resource_ghb0x"]
+resource_name = "Shin back"
+script = ExtResource("2_clfp2")
+points = PackedVector2Array(0, -3.5, -4.5, 0, -4, 19, 0, 22, 4, 19, 4.5, 0)
+color_slot = &"pants_shade"
+bone_name = &"shin_back"
+z_index = -3
+
+[sub_resource type="Resource" id="Resource_615os"]
+resource_name = "Thigh front"
+script = ExtResource("2_clfp2")
+points = PackedVector2Array(0, -4.5, -5.5, 0, -4.5, 21, 0, 24.5, 4.5, 21, 5.5, 0)
+color_slot = &"pants"
+shade_slot = &"pants_shade"
+bone_name = &"thigh_front"
+z_index = 1
+
+[sub_resource type="Resource" id="Resource_ufsr8"]
+resource_name = "Shin front"
+script = ExtResource("2_clfp2")
+points = PackedVector2Array(0, -3.5, -4.5, 0, -4, 19, 0, 22, 4, 19, 4.5, 0)
+color_slot = &"pants"
+shade_slot = &"pants_shade"
+bone_name = &"shin_front"
+z_index = 1
+
+[resource]
+script = ExtResource("3_4u6vp")
+display_name = "Plain legs"
+group = &"legs"
+parts = Array[ExtResource("1_ahpq6")]([SubResource("Resource_v3yoy"), SubResource("Resource_ghb0x"), SubResource("Resource_615os"), SubResource("Resource_ufsr8")])
+colors = Dictionary[StringName, Color]({
+&"pants": Color(0.23137255, 0.35686275, 0.54901963, 1),
+&"pants_shade": Color(0.17254902, 0.26666668, 0.4117647, 1)
+})

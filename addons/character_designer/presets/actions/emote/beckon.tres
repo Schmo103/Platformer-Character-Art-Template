@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_0yg3f"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_iatiy"]
+
+[sub_resource type="Resource" id="Resource_i2klk"]
+script = ExtResource("1_0yg3f")
+time = 0.2
+hips = Vector2(-6, 5)
+torso = -5.0
+head = -7.0
+chest_turn = -0.4
+far_arm = Vector2(84, 86)
+
+[sub_resource type="Resource" id="Resource_emjoc"]
+script = ExtResource("1_0yg3f")
+time = 0.42
+hips = Vector2(-6, 6)
+torso = -6.0
+head = -9.0
+chest_turn = -0.4
+far_arm = Vector2(92, 90)
+
+[sub_resource type="Resource" id="Resource_a8bke"]
+script = ExtResource("1_0yg3f")
+time = 0.56
+hips = Vector2(-6, 5)
+torso = -6.0
+head = -6.0
+chest_turn = -0.4
+far_arm = Vector2(74, 56)
+
+[sub_resource type="Resource" id="Resource_sua1v"]
+script = ExtResource("1_0yg3f")
+time = 0.72
+hips = Vector2(-6, 6)
+torso = -6.0
+head = -9.0
+chest_turn = -0.4
+far_arm = Vector2(90, 88)
+
+[sub_resource type="Resource" id="Resource_sr3uu"]
+script = ExtResource("1_0yg3f")
+time = 0.86
+hips = Vector2(-6, 5)
+torso = -6.0
+head = -6.0
+chest_turn = -0.4
+far_arm = Vector2(74, 56)
+
+[sub_resource type="Resource" id="Resource_888qk"]
+script = ExtResource("1_0yg3f")
+time = 1.06
+hips = Vector2(-5, 5)
+torso = -5.0
+head = -8.0
+chest_turn = -0.4
+far_arm = Vector2(84, 82)
+
+[sub_resource type="Resource" id="Resource_dsf5i"]
+script = ExtResource("1_0yg3f")
+time = 1.34
+hips = Vector2(-1, 3)
+torso = 1.0
+far_arm = Vector2(12, 88)
+
+[resource]
+script = ExtResource("2_iatiy")
+id = &"beckon"
+display_name = "Come on, then"
+kind = 5
+length = 1.5
+keys = Array[ExtResource("1_0yg3f")]([SubResource("Resource_i2klk"), SubResource("Resource_emjoc"), SubResource("Resource_a8bke"), SubResource("Resource_sua1v"), SubResource("Resource_sr3uu"), SubResource("Resource_888qk"), SubResource("Resource_dsf5i")])
+keeps_hold = true

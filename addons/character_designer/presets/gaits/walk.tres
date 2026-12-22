@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="GaitStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/gait_style.gd" id="1_gait"]
+
+[sub_resource type="Curve" id="Curve_thigh"]
+resource_name = "thigh"
+_limits = [-30.0, 40.0, 0.0, 1.0]
+_data = [Vector2(0.0, 25.0), -40.0, -40.0, 0, 0, Vector2(0.1, 21.0), -60.0, -60.0, 0, 0, Vector2(0.3, 1.0), -95.0, -95.0, 0, 0, Vector2(0.5, -17.0), 0.0, 0.0, 0, 0, Vector2(0.6, -11.0), 130.0, 130.0, 0, 0, Vector2(0.7, 9.0), 180.0, 180.0, 0, 0, Vector2(0.8, 25.0), 99.5, 99.5, 0, 0, Vector2(0.87, 29.0), 0.0, 0.0, 0, 0, Vector2(0.95, 27.0), -34.23, -34.23, 0, 0, Vector2(1.0, 25.0), -40.0, -40.0, 0, 0]
+point_count = 10
+
+[sub_resource type="Curve" id="Curve_knee"]
+resource_name = "knee"
+_limits = [-20.0, 80.0, 0.0, 1.0]
+_data = [Vector2(0.0, 4.0), 48.43, 48.43, 0, 0, Vector2(0.12, 18.0), 0.0, 0.0, 0, 0, Vector2(0.25, 11.0), -47.42, -47.42, 0, 0, Vector2(0.4, 5.0), 0.0, 0.0, 0, 0, Vector2(0.5, 13.0), 165.0, 165.0, 0, 0, Vector2(0.6, 38.0), 240.0, 240.0, 0, 0, Vector2(0.7, 61.0), 0.0, 0.0, 0, 0, Vector2(0.78, 50.0), -223.1, -223.1, 0, 0, Vector2(0.88, 17.0), -253.5, -253.5, 0, 0, Vector2(0.95, 3.0), 0.0, 0.0, 0, 0, Vector2(1.0, 4.0), 48.43, 48.43, 0, 0]
+point_count = 11
+
+[sub_resource type="Curve" id="Curve_foot"]
+resource_name = "foot"
+_limits = [-40.0, 70.0, 0.0, 1.0]
+_data = [Vector2(0.0, -20.0), 116.7, 116.7, 0, 0, Vector2(0.08, 0.0), 0.0, 0.0, 0, 0, Vector2(0.33, 0.0), 0.0, 0.0, 0, 0, Vector2(0.45, 14.0), 189.3, 189.3, 0, 0, Vector2(0.6, 56.0), 0.0, 0.0, 0, 0, Vector2(0.67, 54.0), -85.71, -85.71, 0, 0, Vector2(0.8, 8.0), -300.8, -300.8, 0, 0, Vector2(0.9, -18.0), -139.2, -139.2, 0, 0, Vector2(0.96, -22.0), 0.0, 0.0, 0, 0, Vector2(1.0, -20.0), 116.7, 116.7, 0, 0]
+point_count = 10
+
+[sub_resource type="Curve" id="Curve_shoulder"]
+resource_name = "shoulder"
+_limits = [-30.0, 30.0, 0.0, 1.0]
+_data = [Vector2(0.0, 17.72), 27.03, 27.03, 0, 0, Vector2(0.02, 18.0), 0.0, 0.0, 0, 0, Vector2(0.27, 1.0), -76.0, -76.0, 0, 0, Vector2(0.52, -20.0), 0.0, 0.0, 0, 0, Vector2(0.78, -2.0), 76.56, 76.56, 0, 0, Vector2(1.0, 17.72), 27.03, 27.03, 0, 0]
+point_count = 6
+
+[sub_resource type="Curve" id="Curve_elbow"]
+resource_name = "elbow"
+_limits = [-20.0, 50.0, 0.0, 1.0]
+_data = [Vector2(0.0, 32.28), 45.27, 45.27, 0, 0, Vector2(0.07, 34.0), 0.0, 0.0, 0, 0, Vector2(0.3, 18.0), -51.57, -51.57, 0, 0, Vector2(0.55, 10.0), 0.0, 0.0, 0, 0, Vector2(0.8, 20.0), 45.7, 45.7, 0, 0, Vector2(1.0, 32.28), 45.27, 45.27, 0, 0]
+point_count = 6
+
+[sub_resource type="Curve" id="Curve_hips_height"]
+resource_name = "hips_height"
+_limits = [-20.0, 20.0, 0.0, 1.0]
+_data = [Vector2(0.0, -5.704), -6.824, -6.824, 0, 0, Vector2(0.08, -6.0), 0.0, 0.0, 0, 0, Vector2(0.33, -3.2), 9.353, 9.353, 0, 0, Vector2(0.55, -1.5), 0.0, 0.0, 0, 0, Vector2(0.8, -3.8), -8.567, -8.567, 0, 0, Vector2(1.0, -5.704), -6.824, -6.824, 0, 0]
+point_count = 6
+
+[sub_resource type="Curve" id="Curve_torso"]
+resource_name = "torso"
+_limits = [-20.0, 20.0, 0.0, 1.0]
+_data = [Vector2(0.0, 1.992), 3.84, 3.84, 0, 0, Vector2(0.1, 2.2), 0.0, 0.0, 0, 0, Vector2(0.6, 0.2), 0.0, 0.0, 0, 0, Vector2(1.0, 1.992), 3.84, 3.84, 0, 0]
+point_count = 4
+
+[resource]
+resource_name = "Walk"
+script = ExtResource("1_gait")
+stride = 1.62
+ground_share = 0.6
+pelvis_twist = 3.5
+chest_twist = 3.5
+thigh = SubResource("Curve_thigh")
+knee = SubResource("Curve_knee")
+foot = SubResource("Curve_foot")
+shoulder = SubResource("Curve_shoulder")
+elbow = SubResource("Curve_elbow")
+hips_height = SubResource("Curve_hips_height")
+torso = SubResource("Curve_torso")

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_1cdiw"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_f7slp"]
+
+[sub_resource type="Resource" id="Resource_nwvm4"]
+script = ExtResource("1_1cdiw")
+time = 0.09
+hips = Vector2(-7, 10)
+torso = 4.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(70, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 162.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_68io2"]
+script = ExtResource("1_1cdiw")
+time = 0.5
+hips = Vector2(-8, 11.4)
+torso = 5.2
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(70, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 163.5
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_m8gw0"]
+script = ExtResource("1_1cdiw")
+time = 0.76
+hips = Vector2(-7, 10)
+torso = 4.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(70, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 162.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[resource]
+script = ExtResource("2_f7slp")
+id = &"sword_guard"
+display_name = "Guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_1cdiw")]([SubResource("Resource_nwvm4"), SubResource("Resource_68io2"), SubResource("Resource_m8gw0")])
+follow_through = 0.3

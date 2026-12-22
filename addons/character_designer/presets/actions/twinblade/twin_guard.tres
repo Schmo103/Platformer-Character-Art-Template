@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_knfhr"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_4hb7n"]
+
+[sub_resource type="Resource" id="Resource_a7ly8"]
+script = ExtResource("1_knfhr")
+time = 0.1
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(70, 66)
+far_arm = Vector2(40, 58)
+weapon_angle = 100.0
+weapon_roll = 180.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_ikr87"]
+script = ExtResource("1_knfhr")
+time = 0.17
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(80, 68)
+far_arm = Vector2(40, 58)
+weapon_angle = 190.0
+weapon_roll = 180.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_qtnoc"]
+script = ExtResource("1_knfhr")
+time = 0.23500000000000001
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(77, 71)
+far_arm = Vector2(40, 58)
+weapon_angle = 280.0
+weapon_roll = 180.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_lwrdu"]
+script = ExtResource("1_knfhr")
+time = 0.30000000000000004
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(74, 68)
+far_arm = Vector2(40, 58)
+weapon_angle = 370.0
+weapon_roll = 180.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_nwqbs"]
+script = ExtResource("1_knfhr")
+time = 0.365
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(77, 65)
+far_arm = Vector2(40, 58)
+weapon_angle = 460.0
+weapon_roll = 180.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_8moeu"]
+script = ExtResource("1_knfhr")
+time = 0.43000000000000005
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(80, 68)
+far_arm = Vector2(40, 58)
+weapon_angle = 550.0
+weapon_roll = 180.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_gjwvl"]
+script = ExtResource("1_knfhr")
+time = 0.495
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(77, 71)
+far_arm = Vector2(40, 58)
+weapon_angle = 640.0
+weapon_roll = 180.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_dnstf"]
+script = ExtResource("1_knfhr")
+time = 0.5800000000000001
+hips = Vector2(-1, 5)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(34, 74)
+far_arm = Vector2(34, 74)
+weapon_angle = 708.0
+weapon_roll = 180.0
+
+[sub_resource type="Resource" id="Resource_yj26k"]
+script = ExtResource("1_knfhr")
+time = 0.7200000000000001
+hips = Vector2(-1, 5)
+torso = 2.0
+head = 1.0
+chest_turn = 0.3
+near_arm = Vector2(22, 78)
+far_arm = Vector2(34, 74)
+weapon_angle = 786.0
+weapon_roll = 180.0
+far_hand_on_weapon = 0.9
+far_grip = 24.0
+
+[resource]
+script = ExtResource("2_4hb7n")
+id = &"twin_guard"
+display_name = "Spinning guard"
+kind = 1
+length = 0.84
+loops = true
+loop_from = 0.23500000000000001
+loop_to = 0.495
+next_from = 0.1
+keys = Array[ExtResource("1_knfhr")]([SubResource("Resource_a7ly8"), SubResource("Resource_ikr87"), SubResource("Resource_qtnoc"), SubResource("Resource_lwrdu"), SubResource("Resource_nwqbs"), SubResource("Resource_8moeu"), SubResource("Resource_gjwvl"), SubResource("Resource_dnstf"), SubResource("Resource_yj26k")])
+follow_through = 0.0

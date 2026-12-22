@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_rp1sm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_1asme"]
+
+[sub_resource type="Resource" id="Resource_k4i7s"]
+script = ExtResource("1_rp1sm")
+time = 0.18
+hips = Vector2(-10, 6)
+torso = -9.0
+chest_turn = 0.7
+hips_turn = 0.3
+far_arm = Vector2(172, 56)
+far_foot = Vector2(8, -9)
+far_foot_pitch = -12.0
+
+[sub_resource type="Resource" id="Resource_8fl66"]
+script = ExtResource("1_rp1sm")
+time = 0.26
+hips = Vector2(10, 6)
+torso = 8.0
+head = 3.0
+chest_turn = -0.6
+hips_turn = -0.3
+far_arm = Vector2(122, 92)
+near_foot_pitch = 20.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_ytjlt"]
+script = ExtResource("1_rp1sm")
+time = 0.33
+hips = Vector2(17, 9)
+torso = 19.0
+head = 7.0
+chest_turn = -1.0
+hips_turn = -0.5
+far_arm = Vector2(58, 96)
+near_foot_pitch = 32.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_q6aig"]
+script = ExtResource("1_rp1sm")
+time = 0.42
+hips = Vector2(17, 10)
+torso = 21.0
+head = 7.0
+chest_turn = -1.0
+hips_turn = -0.5
+far_arm = Vector2(30, 92)
+near_foot_pitch = 33.0
+far_foot = Vector2(24, 0)
+
+[sub_resource type="Resource" id="Resource_8310p"]
+script = ExtResource("1_rp1sm")
+time = 0.6
+hips = Vector2(4, 5)
+torso = 6.0
+head = 1.0
+far_arm = Vector2(10, 86)
+near_foot_pitch = 6.0
+far_foot = Vector2(8, -5)
+
+[sub_resource type="Resource" id="Resource_snrmf"]
+script = ExtResource("1_rp1sm")
+time = 0.66
+hips = Vector2(1, 3)
+torso = 3.0
+far_arm = Vector2(8, 88)
+
+[resource]
+script = ExtResource("2_1asme")
+id = &"throw"
+display_name = "Throw"
+length = 0.72
+keys = Array[ExtResource("1_rp1sm")]([SubResource("Resource_k4i7s"), SubResource("Resource_8fl66"), SubResource("Resource_ytjlt"), SubResource("Resource_q6aig"), SubResource("Resource_8310p"), SubResource("Resource_snrmf")])
+keeps_hold = true
+far_arm_in_front = true

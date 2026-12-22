@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_8bntx"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_12wp2"]
+
+[sub_resource type="Resource" id="Resource_m6tjf"]
+script = ExtResource("1_8bntx")
+time = 0.09
+hips = Vector2(-8, 12)
+torso = 8.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(34, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 150.0
+far_hand_on_weapon = 1.0
+far_grip = 38.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_mf7h2"]
+script = ExtResource("1_8bntx")
+time = 0.5
+hips = Vector2(-9, 13.4)
+torso = 9.2
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(34, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 151.5
+far_hand_on_weapon = 1.0
+far_grip = 38.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_751fq"]
+script = ExtResource("1_8bntx")
+time = 0.76
+hips = Vector2(-8, 12)
+torso = 8.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(34, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 150.0
+far_hand_on_weapon = 1.0
+far_grip = 38.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[resource]
+script = ExtResource("2_12wp2")
+id = &"scythe_guard"
+display_name = "Guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_8bntx")]([SubResource("Resource_m6tjf"), SubResource("Resource_mf7h2"), SubResource("Resource_751fq")])
+follow_through = 0.3

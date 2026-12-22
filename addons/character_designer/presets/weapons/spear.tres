@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_rvq08"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/spear/spear_thrust.tres" id="2_sl1ti"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/spear/spear_sweep.tres" id="3_yp1e2"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/spear/spear_lunge.tres" id="4_iqexk"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/spear/spear_guard.tres" id="5_mbv5w"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="6_i2wcl"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="7_lf2fo"]
+
+[sub_resource type="Resource" id="Resource_nyepp"]
+script = ExtResource("6_i2wcl")
+arm = Vector2(20, 78)
+arm_swing = 0.2
+weapon_angle = 112.0
+far_hand_on_weapon = 1.0
+far_grip = 42.0
+
+[sub_resource type="Resource" id="Resource_fcwd6"]
+script = ExtResource("6_i2wcl")
+arm = Vector2(4, 80)
+arm_swing = 0.12
+weapon_angle = 101.0
+weapon_slide = 8.0
+far_hand_on_weapon = 1.0
+far_grip = 44.0
+torso = 4.0
+chest_turn = -0.1
+stance = 16.0
+crouch = 7.0
+
+[sub_resource type="Resource" id="Resource_735c4"]
+script = ExtResource("6_i2wcl")
+arm = Vector2(10, 84)
+weapon_angle = 106.0
+
+[sub_resource type="Resource" id="Resource_awoke"]
+script = ExtResource("6_i2wcl")
+arm = Vector2(2, 93)
+arm_swing = 0.25
+weapon_angle = 112.0
+
+[resource]
+script = ExtResource("7_lf2fo")
+display_name = "Spear"
+idle = SubResource("Resource_fcwd6")
+walk = SubResource("Resource_awoke")
+run = SubResource("Resource_735c4")
+air = SubResource("Resource_nyepp")
+stowed_place = Vector2(-14, -20)
+stowed_angle = 204.0
+actions = Array[ExtResource("1_rvq08")]([ExtResource("2_sl1ti"), ExtResource("3_yp1e2"), ExtResource("4_iqexk"), ExtResource("5_mbv5w")])
+heft = 1.1

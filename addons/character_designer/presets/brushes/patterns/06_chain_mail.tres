@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PaintBrush" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/paint_brush.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/character_designer/presets/brushes/textures/chain_mail.png" id="2"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/brushes/chain_mail_glint.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+resource_name = "Chain mail"
+hint = "Rows of rings, with a glint on each."
+texture = ExtResource("2")
+is_pattern = true
+tone = 0
+pattern_size = 20.0
+companion = ExtResource("3")

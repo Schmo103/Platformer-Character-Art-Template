@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_1i4bw"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_tbbdm"]
+
+[sub_resource type="Resource" id="Resource_javw2"]
+script = ExtResource("1_1i4bw")
+time = 0.14
+hips = Vector2(-3, 20)
+torso = 16.0
+chest_turn = -0.5
+hips_turn = -0.4
+near_arm = Vector2(-24, 62)
+far_arm = Vector2(60, 50)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_x40dc"]
+script = ExtResource("1_1i4bw")
+time = 0.22
+hips = Vector2(12, 4)
+head = -4.0
+chest_turn = 0.7
+hips_turn = 0.8
+near_arm = Vector2(84, 70)
+far_arm = Vector2(24, 52)
+near_foot_pitch = 26.0
+far_foot = Vector2(10, 0)
+
+[sub_resource type="Resource" id="Resource_oijc6"]
+script = ExtResource("1_1i4bw")
+time = 0.27
+hips = Vector2(14, -7)
+torso = -9.0
+head = -8.0
+chest_turn = 0.9
+hips_turn = 1.0
+near_arm = Vector2(138, 82)
+far_arm = Vector2(-8, 60)
+near_foot_pitch = 44.0
+far_foot = Vector2(10, 0)
+far_foot_pitch = 10.0
+
+[sub_resource type="Resource" id="Resource_boir5"]
+script = ExtResource("1_1i4bw")
+time = 0.36
+hips = Vector2(13, -4)
+torso = -10.0
+head = -7.0
+chest_turn = 0.9
+hips_turn = 1.0
+near_arm = Vector2(146, 78)
+far_arm = Vector2(-14, 64)
+near_foot_pitch = 40.0
+far_foot = Vector2(10, 0)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_juu2q"]
+script = ExtResource("1_1i4bw")
+time = 0.51
+hips = Vector2(4, 6)
+torso = 2.0
+chest_turn = 0.2
+hips_turn = 0.1
+near_arm = Vector2(52, 58)
+far_arm = Vector2(40, 58)
+near_foot_pitch = 8.0
+far_foot = Vector2(5, -4)
+
+[sub_resource type="Resource" id="Resource_gefpa"]
+script = ExtResource("1_1i4bw")
+time = 0.59
+hips = Vector2(1, 3)
+torso = 2.0
+near_arm = Vector2(30, 72)
+far_arm = Vector2(32, 74)
+
+[resource]
+script = ExtResource("2_tbbdm")
+id = &"uppercut"
+display_name = "Uppercut"
+length = 0.66
+next_from = 0.38
+keys = Array[ExtResource("1_1i4bw")]([SubResource("Resource_javw2"), SubResource("Resource_x40dc"), SubResource("Resource_oijc6"), SubResource("Resource_boir5"), SubResource("Resource_juu2q"), SubResource("Resource_gefpa")])
+far_arm_in_front = true
+strikes_with = 1
+strike_from = 0.17
+strike_to = 0.34

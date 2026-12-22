@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_kc8x8"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_vlpgc"]
+
+[sub_resource type="Resource" id="Resource_5llfy"]
+script = ExtResource("1_kc8x8")
+time = 0.13
+hips = Vector2(-3, 6)
+chest_turn = -0.1
+near_arm = Vector2(96, 60)
+far_arm = Vector2(34, 72)
+weapon_angle = 140.0
+
+[sub_resource type="Resource" id="Resource_lfljh"]
+script = ExtResource("1_kc8x8")
+time = 0.24
+hips = Vector2(-5, 7)
+torso = 3.0
+chest_turn = 0.1
+near_arm = Vector2(78, 66)
+far_arm = Vector2(30, 70)
+weapon_angle = 20.0
+
+[sub_resource type="Resource" id="Resource_b544a"]
+script = ExtResource("1_kc8x8")
+time = 0.34
+hips = Vector2(-3, 7)
+torso = 1.0
+chest_turn = -0.1
+near_arm = Vector2(84, 54)
+far_arm = Vector2(30, 70)
+weapon_angle = -100.0
+
+[sub_resource type="Resource" id="Resource_igy3g"]
+script = ExtResource("1_kc8x8")
+time = 0.43
+hips = Vector2(-5, 6)
+torso = -2.0
+chest_turn = -0.2
+near_arm = Vector2(104, 60)
+far_arm = Vector2(30, 70)
+weapon_angle = -220.0
+
+[sub_resource type="Resource" id="Resource_78w8s"]
+script = ExtResource("1_kc8x8")
+time = 0.51
+hips = Vector2(-4, 7)
+torso = 3.0
+chest_turn = 0.1
+near_arm = Vector2(84, 70)
+far_arm = Vector2(40, 72)
+weapon_angle = -340.0
+
+[sub_resource type="Resource" id="Resource_lxymi"]
+script = ExtResource("1_kc8x8")
+time = 0.59
+hips = Vector2(-5, 6)
+chest_turn = -0.2
+near_arm = Vector2(92, 56)
+far_arm = Vector2(40, 72)
+weapon_angle = -460.0
+far_foot = Vector2(4, -3)
+
+[sub_resource type="Resource" id="Resource_nggt8"]
+script = ExtResource("1_kc8x8")
+time = 0.68
+hips = Vector2(-9, 3)
+torso = -10.0
+head = -3.0
+chest_turn = -0.8
+hips_turn = -0.5
+near_arm = Vector2(168, 78)
+far_arm = Vector2(72, 84)
+weapon_angle = -540.0
+far_foot = Vector2(18, -12)
+far_foot_pitch = -12.0
+
+[sub_resource type="Resource" id="Resource_q168m"]
+script = ExtResource("1_kc8x8")
+time = 0.77
+hips = Vector2(16, 10)
+torso = 12.0
+head = 4.0
+chest_turn = 0.6
+hips_turn = 0.7
+near_arm = Vector2(112, 98)
+far_arm = Vector2(4, 64)
+weapon_angle = -612.0
+near_foot_pitch = 22.0
+far_foot = Vector2(44, 0)
+
+[sub_resource type="Resource" id="Resource_rgkij"]
+script = ExtResource("1_kc8x8")
+time = 0.84
+hips = Vector2(28, 22)
+torso = 32.0
+head = 12.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(58, 98)
+far_arm = Vector2(-48, 80)
+weapon_angle = -662.0
+near_foot_pitch = 40.0
+far_foot = Vector2(44, 0)
+
+[sub_resource type="Resource" id="Resource_m4qoy"]
+script = ExtResource("1_kc8x8")
+time = 1.02
+hips = Vector2(29, 25)
+torso = 36.0
+head = 12.0
+chest_turn = 1.0
+hips_turn = 1.0
+near_arm = Vector2(44, 94)
+far_arm = Vector2(-54, 82)
+weapon_angle = -672.0
+near_foot_pitch = 42.0
+far_foot = Vector2(44, 0)
+
+[sub_resource type="Resource" id="Resource_4ifnb"]
+script = ExtResource("1_kc8x8")
+time = 1.26
+hips = Vector2(11, 10)
+torso = 12.0
+head = 2.0
+chest_turn = 0.3
+hips_turn = 0.2
+near_arm = Vector2(34, 82)
+far_arm = Vector2(-8, 86)
+weapon_angle = -618.0
+near_foot_pitch = 12.0
+far_foot = Vector2(18, -7)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_07lpx"]
+script = ExtResource("1_kc8x8")
+time = 1.4
+hips = Vector2(1, 5)
+torso = 2.0
+near_arm = Vector2(29, 77)
+far_arm = Vector2(-8, 86)
+weapon_angle = -594.0
+
+[resource]
+script = ExtResource("2_vlpgc")
+id = &"flail_whirl"
+display_name = "Whirl and crush"
+length = 1.5
+next_from = 1.04
+keys = Array[ExtResource("1_kc8x8")]([SubResource("Resource_5llfy"), SubResource("Resource_lfljh"), SubResource("Resource_b544a"), SubResource("Resource_igy3g"), SubResource("Resource_78w8s"), SubResource("Resource_lxymi"), SubResource("Resource_nggt8"), SubResource("Resource_q168m"), SubResource("Resource_rgkij"), SubResource("Resource_m4qoy"), SubResource("Resource_4ifnb"), SubResource("Resource_07lpx")])
+strike_from = 0.7
+strike_to = 0.95

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_444fb"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_mqtmm"]
+
+[sub_resource type="Resource" id="Resource_7ls87"]
+script = ExtResource("1_444fb")
+time = 0.09
+hips = Vector2(-7, 10)
+torso = 8.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(72, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 150.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_32duo"]
+script = ExtResource("1_444fb")
+time = 0.5
+hips = Vector2(-8, 11.4)
+torso = 9.2
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(72, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 151.5
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_6dyyu"]
+script = ExtResource("1_444fb")
+time = 0.76
+hips = Vector2(-7, 10)
+torso = 8.0
+head = 2.0
+chest_turn = 0.1
+near_arm = Vector2(72, 66)
+far_arm = Vector2(48, 60)
+weapon_angle = 150.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[resource]
+script = ExtResource("2_mqtmm")
+id = &"mace_guard"
+display_name = "Guard"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.09
+loop_to = 0.76
+next_from = 0.1
+keys = Array[ExtResource("1_444fb")]([SubResource("Resource_7ls87"), SubResource("Resource_32duo"), SubResource("Resource_6dyyu")])
+follow_through = 0.3

@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/sword.tres" id="weapon_style"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_cjjua"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_0vt0n"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_smn15"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_4dg81"]
+
+[sub_resource type="Resource" id="Resource_bmjj3"]
+resource_name = "Grip"
+script = ExtResource("3_smn15")
+points = PackedVector2Array(0.83, -6.14, 0.83, 3.54, -0.83, 3.54, -0.83, -6.14)
+smoothing = 0
+color_slot = &"leather"
+shade_slot = &"leather_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"leather_shade"
+shadow_size = 1.4
+light_slot = &"leather_light"
+light_size = 0.5
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"held_item"
+z_index = 24
+group = &"weapon"
+
+[sub_resource type="Resource" id="Resource_xlkx1"]
+resource_name = "Pommel"
+script = ExtResource("3_smn15")
+points = PackedVector2Array(1.18, -6.37, 1.3, -7.79, 0, -8.61, -1.3, -7.79, -1.18, -6.37)
+smoothing = 0
+color_slot = &"gold"
+shade_slot = &"gold_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"gold_shade"
+shadow_size = 1.4
+light_slot = &"gold_light"
+light_size = 0.5
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"held_item"
+z_index = 24
+group = &"weapon"
+
+[sub_resource type="Resource" id="Resource_ap2ay"]
+resource_name = "Shade"
+script = ExtResource("2_0vt0n")
+points = PackedVector2Array(0, 3.54, -0.12, 46.26, -1.65, 46.26, -1.65, 3.54)
+smoothing = 1
+color_slot = &"steel_shade"
+
+[sub_resource type="Resource" id="Resource_omutb"]
+resource_name = "Light"
+script = ExtResource("2_0vt0n")
+points = PackedVector2Array(1.42, 4.72, 1.06, 39.879997, 0.12, 44.84, 0.59, 38.94, 0.83, 4.72)
+smoothing = 1
+color_slot = &"steel_light"
+opacity = 0.9
+
+[sub_resource type="Resource" id="Resource_xxlwm"]
+resource_name = "Line"
+script = ExtResource("2_0vt0n")
+points = PackedVector2Array(-0.12, 4.0099998, -0.24, 15.339999, -0.12, 29.5)
+smoothing = 4
+color_slot = &"deep"
+line_width = 0.68
+taper_start = 0.3
+taper_end = 0.7
+
+[sub_resource type="Resource" id="Resource_xl77e"]
+resource_name = "Blade"
+script = ExtResource("3_smn15")
+points = PackedVector2Array(1.65, 4.0099998, 1.3, 39.879997, 0.59, 43.899998, -0.12, 46.489998, -1.06, 43.19, -1.42, 39.649998, -1.65, 4.0099998)
+smoothing = 0
+color_slot = &"steel"
+shade_slot = &"steel_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"steel_shade"
+shadow_size = 1.4
+light_slot = &"steel_light"
+light_size = 0.5
+details = Array[ExtResource("2_0vt0n")]([SubResource("Resource_ap2ay"), SubResource("Resource_omutb"), SubResource("Resource_xxlwm")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"held_item"
+z_index = 24
+group = &"weapon"
+
+[sub_resource type="Resource" id="Resource_2eosb"]
+resource_name = "Guard"
+script = ExtResource("3_smn15")
+points = PackedVector2Array(5.43, 3.07, 5.66, 4.25, 1.18, 4.6, -1.18, 4.6, -5.43, 4.25, -5.66, 3.07, -1.42, 2.6, 1.42, 2.6)
+smoothing = 0
+color_slot = &"gold"
+shade_slot = &"gold_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"gold_shade"
+shadow_size = 1.4
+light_slot = &"gold_light"
+light_size = 0.5
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"held_item"
+z_index = 24
+group = &"weapon"
+
+[resource]
+script = ExtResource("4_4dg81")
+display_name = "Longsword"
+group = &"weapon"
+body = &"hero"
+parts = Array[ExtResource("1_cjjua")]([SubResource("Resource_bmjj3"), SubResource("Resource_xlkx1"), SubResource("Resource_xl77e"), SubResource("Resource_2eosb")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"gold": Color(0.7254902, 0.5529412, 0.23529412, 1),
+&"gold_light": Color(0.8155294, 0.6765365, 0.41699764, 1),
+&"gold_shade": Color(0.3857412, 0.30084708, 0.18056472, 1),
+&"leather": Color(0.41960785, 0.29803923, 0.21176471, 1),
+&"leather_light": Color(0.6099765, 0.50524235, 0.4011859, 1),
+&"leather_shade": Color(0.23524706, 0.1754353, 0.16898824, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"steel": Color(0.59607846, 0.627451, 0.65882355, 1),
+&"steel_light": Color(0.72856474, 0.7266071, 0.70160943, 1),
+&"steel_shade": Color(0.3220706, 0.3375059, 0.3889412, 1)
+})
+weapon = ExtResource("weapon_style")

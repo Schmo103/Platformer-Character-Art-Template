@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_qcamm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_7b86p"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_m8104"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_n8m0y"]
+
+[resource]
+script = ExtResource("4_n8m0y")
+display_name = "No Tail"
+group = &"tail"
+body = &"hero"

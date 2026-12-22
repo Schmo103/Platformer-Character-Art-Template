@@ -1,0 +1,259 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Resource" path="res://addons/character_designer/presets/weapons/axe.tres" id="weapon_style"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_6041f"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_fqtlo"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_kfqfk"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_oiao6"]
+
+[sub_resource type="Resource" id="Resource_ldnmc"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, -2.954702, 0, -0.17444469)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_j036o"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, -4.78248, 0, -2.0022223, 0.846, -2.3523414)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_5mwh2"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 1.5011123, 0, 4.2122226)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_7j3cd"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, -0.32666534, 0, 2.3844442, 0.846, 2.0066662)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_0fg71"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 5.583304, 0, 8.598889)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_481w3"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, 3.7555256, 0, 6.771111, 0.846, 6.515123)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_jahne"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 9.666805, 0, 12.985556)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_mxl8f"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, 7.839027, 0, 11.157778, 0.846, 11.023056)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_6wc2c"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 14.338281, 0, 17.372221)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_41xek"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, 12.510503, 0, 15.544444, 0.846, 15.295799)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_cbsq4"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 19.346935, 0, 21.75889)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_6j21m"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, 17.51916, 0, 19.931112, 0.846, 19.43367)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_jkhk4"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 22.916786, 0, 26.145555)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_v073i"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, 21.089008, 0, 24.317778, 0.846, 24.147062)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_ygu07"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 27.223059, 0, 30.532223)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_ro5eq"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, 25.39528, 0, 28.704445, 0.846, 28.565887)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_xgtaa"]
+resource_name = "Wraps: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.648, 32.471638, 0, 34.918888)
+color_slot = &"leather_light"
+line_width = 0.35000000000000003
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_cue34"]
+resource_name = "Wraps: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.84599996, 30.64386, 0, 33.09111, 0.846, 32.60779)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_hdihr"]
+resource_name = "Haft"
+script = ExtResource("3_kfqfk")
+points = PackedVector2Array(0.9, -9, -0.9, -9, -0.9, 38, 0.9, 38)
+smoothing = 0
+color_slot = &"leather"
+shade_slot = &"leather_shade"
+details = Array[ExtResource("2_fqtlo")]([SubResource("Resource_ldnmc"), SubResource("Resource_j036o"), SubResource("Resource_5mwh2"), SubResource("Resource_7j3cd"), SubResource("Resource_0fg71"), SubResource("Resource_481w3"), SubResource("Resource_jahne"), SubResource("Resource_mxl8f"), SubResource("Resource_6wc2c"), SubResource("Resource_41xek"), SubResource("Resource_cbsq4"), SubResource("Resource_6j21m"), SubResource("Resource_jkhk4"), SubResource("Resource_v073i"), SubResource("Resource_ygu07"), SubResource("Resource_ro5eq"), SubResource("Resource_xgtaa"), SubResource("Resource_cue34")])
+outline_width = 1.0
+bone_name = &"held_item"
+z_index = 24
+group = &"weapon"
+
+[sub_resource type="Resource" id="Resource_siceb"]
+resource_name = "Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-8.6, 21.4, -9.4, 27, -8.6, 33)
+color_slot = &"deep"
+line_width = 0.9
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_nwepm"]
+resource_name = "Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-10.8, 20.8, -11.7, 27, -10.8, 33.8)
+color_slot = &"steel_light"
+line_width = 0.8500000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_n8xa0"]
+resource_name = "Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(4, 27.8, -3, 26.6)
+color_slot = &"steel_light"
+line_width = 0.55
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_ii8ki"]
+resource_name = "Wear: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-5.425442, 23.989075, 1.0264144, 26.92026)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_blkp6"]
+resource_name = "Wear: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-7.315722, 26.190872, -5.510015, 28.933313)
+color_slot = &"steel_light"
+line_width = 0.30000000000000004
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_yli0e"]
+resource_name = "Wear: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-7.2100005, 25.808437, -5.254628, 28.589478)
+color_slot = &"steel_light"
+line_width = 0.30000000000000004
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_mbse2"]
+resource_name = "Wear: Crease"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-0.21631251, 28.337465, -5.570003, 31.473759)
+color_slot = &"deep"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_pvbr4"]
+resource_name = "Wear: Glint"
+script = ExtResource("2_fqtlo")
+points = PackedVector2Array(-8.152407, 29.52389, -9.91357, 32.630764)
+color_slot = &"steel_light"
+line_width = 0.30000000000000004
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_t7lkq"]
+resource_name = "Axe head"
+script = ExtResource("3_kfqfk")
+points = PackedVector2Array(2, 24, -2, 24.6, -7, 20.5, -11, 19.5, -12.4, 27, -11.4, 35, -7, 33.4, -2, 31, 2, 31.4, 6, 28)
+smoothing = 0
+color_slot = &"steel"
+shade_slot = &"steel_shade"
+details = Array[ExtResource("2_fqtlo")]([SubResource("Resource_siceb"), SubResource("Resource_nwepm"), SubResource("Resource_n8xa0"), SubResource("Resource_ii8ki"), SubResource("Resource_blkp6"), SubResource("Resource_yli0e"), SubResource("Resource_mbse2"), SubResource("Resource_pvbr4")])
+outline_width = 1.0
+bone_name = &"held_item"
+z_index = 24
+group = &"weapon"
+
+[resource]
+script = ExtResource("4_oiao6")
+display_name = "Bearded axe"
+group = &"weapon"
+body = &"hero"
+parts = Array[ExtResource("1_6041f")]([SubResource("Resource_hdihr"), SubResource("Resource_t7lkq")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"leather": Color(0.41960785, 0.29803923, 0.21176471, 1),
+&"leather_light": Color(0.6099765, 0.50524235, 0.4011859, 1),
+&"leather_shade": Color(0.23524706, 0.1754353, 0.16898824, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"steel": Color(0.59607846, 0.627451, 0.65882355, 1),
+&"steel_light": Color(0.72856474, 0.7266071, 0.70160943, 1),
+&"steel_shade": Color(0.3220706, 0.3375059, 0.3889412, 1)
+})
+weapon = ExtResource("weapon_style")

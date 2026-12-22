@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_va73k"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_nm2x0"]
+
+[sub_resource type="Resource" id="Resource_51um1"]
+script = ExtResource("1_va73k")
+time = 0.1
+hips = Vector2(6, 20)
+torso = 18.0
+head = 4.0
+near_handhold = Vector2(20, -70)
+far_handhold = Vector2(40, -84)
+near_foot_pitch = 20.0
+far_foot = Vector2(30, -4)
+travel = Vector2(14, 0)
+
+[sub_resource type="Resource" id="Resource_lsgnl"]
+script = ExtResource("1_va73k")
+time = 0.21
+hips = Vector2(10, 4)
+torso = 40.0
+head = 6.0
+near_handhold = Vector2(94, -95)
+far_handhold = Vector2(96, -112)
+near_foot = Vector2(4, -6)
+near_foot_pitch = 60.0
+far_foot = Vector2(66, -16.5)
+far_foot_pitch = 46.0
+travel = Vector2(50, -12)
+
+[sub_resource type="Resource" id="Resource_03ob8"]
+script = ExtResource("1_va73k")
+time = 0.33
+hips = Vector2(2, 8)
+torso = 56.0
+head = 10.0
+near_handhold = Vector2(98, -95)
+far_handhold = Vector2(150, -150)
+near_foot = Vector2(116.5, -50)
+near_foot_pitch = 76.0
+far_foot = Vector2(131, -82)
+far_foot_pitch = 16.0
+travel = Vector2(92, -34)
+
+[sub_resource type="Resource" id="Resource_3aota"]
+script = ExtResource("1_va73k")
+time = 0.45
+hips = Vector2(-6, 8)
+torso = 40.0
+head = 8.0
+near_handhold = Vector2(98, -95)
+far_handhold = Vector2(186, -158)
+near_foot = Vector2(185.5, -93.5)
+near_foot_pitch = 20.0
+far_foot = Vector2(185.5, -97.5)
+far_foot_pitch = -14.0
+travel = Vector2(136, -40)
+
+[sub_resource type="Resource" id="Resource_54s73"]
+script = ExtResource("1_va73k")
+time = 0.58
+hips = Vector2(-6, 6)
+torso = 14.0
+head = 4.0
+near_handhold = Vector2(128, -104)
+far_handhold = Vector2(226, -146)
+near_foot = Vector2(256, -50)
+near_foot_pitch = -12.0
+far_foot = Vector2(231, -39)
+far_foot_pitch = -22.0
+travel = Vector2(186, -18)
+
+[sub_resource type="Resource" id="Resource_dlljc"]
+script = ExtResource("1_va73k")
+time = 0.69
+hips = Vector2(-2, 26)
+torso = 24.0
+head = 6.0
+near_handhold = Vector2(196, -94)
+far_handhold = Vector2(252, -104)
+near_foot = Vector2(232, 0)
+far_foot = Vector2(228, 0)
+travel = Vector2(220, 0)
+
+[sub_resource type="Resource" id="Resource_8lbob"]
+script = ExtResource("1_va73k")
+time = 0.84
+hips = Vector2(0, 8)
+torso = 6.0
+near_handhold = Vector2(204, -90)
+far_handhold = Vector2(258, -88)
+near_foot = Vector2(230, 0)
+far_foot = Vector2(230, 0)
+travel = Vector2(230, 0)
+
+[resource]
+script = ExtResource("2_nm2x0")
+id = &"vault"
+display_name = "Vault"
+kind = 2
+length = 0.92
+next_from = 0.74
+keys = Array[ExtResource("1_va73k")]([SubResource("Resource_51um1"), SubResource("Resource_lsgnl"), SubResource("Resource_03ob8"), SubResource("Resource_3aota"), SubResource("Resource_54s73"), SubResource("Resource_dlljc"), SubResource("Resource_8lbob")])
+legs = 0
+follow_through = 0.0
+handholds = true
+stows_weapon = true
+flies = true

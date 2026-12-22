@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_1wlu7"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_jmyeb"]
+
+[sub_resource type="Resource" id="Resource_li8mw"]
+script = ExtResource("1_1wlu7")
+time = 0.13
+hips = Vector2(-10, 10)
+torso = 2.0
+chest_turn = -0.1
+hips_turn = -0.4
+near_arm = Vector2(20, 62)
+weapon_angle = 124.0
+far_hand_on_weapon = 1.0
+far_grip = 32.0
+far_foot = Vector2(6, -6)
+far_foot_pitch = -10.0
+
+[sub_resource type="Resource" id="Resource_48wpv"]
+script = ExtResource("1_1wlu7")
+time = 0.2
+hips = Vector2(18, 12)
+torso = 14.0
+head = 2.0
+chest_turn = 0.3
+hips_turn = 0.5
+near_arm = Vector2(72, 92)
+weapon_angle = 160.0
+far_hand_on_weapon = 1.0
+far_grip = 30.0
+near_foot_pitch = 22.0
+far_foot = Vector2(30, 0)
+
+[sub_resource type="Resource" id="Resource_kc8rw"]
+script = ExtResource("1_1wlu7")
+time = 0.28
+hips = Vector2(21, 13)
+torso = 16.0
+head = 2.0
+chest_turn = 0.3
+hips_turn = 0.5
+near_arm = Vector2(74, 95)
+weapon_angle = 164.0
+far_hand_on_weapon = 1.0
+far_grip = 30.0
+near_foot_pitch = 26.0
+far_foot = Vector2(30, 0)
+
+[sub_resource type="Resource" id="Resource_qo6xg"]
+script = ExtResource("1_1wlu7")
+time = 0.46
+hips = Vector2(6, 8)
+torso = 6.0
+near_arm = Vector2(22, 82)
+weapon_angle = 122.0
+far_hand_on_weapon = 1.0
+far_grip = 35.0
+near_foot_pitch = 6.0
+far_foot = Vector2(12, -6)
+far_foot_pitch = 6.0
+
+[sub_resource type="Resource" id="Resource_y8daw"]
+script = ExtResource("1_1wlu7")
+time = 0.55
+hips = Vector2(1, 6)
+torso = 4.0
+near_arm = Vector2(9, 87)
+weapon_angle = 110.0
+far_hand_on_weapon = 1.0
+far_grip = 36.0
+
+[resource]
+script = ExtResource("2_jmyeb")
+id = &"hammer_shaft"
+display_name = "Shaft shove"
+length = 0.62
+next_from = 0.32
+keys = Array[ExtResource("1_1wlu7")]([SubResource("Resource_li8mw"), SubResource("Resource_48wpv"), SubResource("Resource_kc8rw"), SubResource("Resource_qo6xg"), SubResource("Resource_y8daw")])
+strikes_with = 1
+strike_from = 0.15
+strike_to = 0.28

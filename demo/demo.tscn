@@ -1,0 +1,103 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="style_heavy_ink"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/cel.tres" id="style_cel"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/painted.tres" id="style_painted"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/pixel.tres" id="style_pixel"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/styles/silhouette.tres" id="style_silhouette"]
+[ext_resource type="Script" path="res://demo/demo_level.gd" id="5_level"]
+[ext_resource type="Script" path="res://demo/animation_panel.gd" id="6_panel"]
+[ext_resource type="Script" path="res://addons/character_designer/runtime/controller/platformer_controller_2d.gd" id="1_player"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/movement/default_movement.tres" id="4_move"]
+[ext_resource type="Script" path="res://addons/character_designer/runtime/procedural_character_2d.gd" id="2_char"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid.tres" id="3_human"]
+[ext_resource type="Script" path="res://addons/character_designer/runtime/combat/combat_controls.gd" id="7_combat"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 22.0
+height = 180.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1280, 80)
+
+[node name="Demo" type="Node2D"]
+script = ExtResource("5_level")
+styles = Array[Resource]([ExtResource("style_heavy_ink"), ExtResource("style_cel"), ExtResource("style_painted"), ExtResource("style_pixel"), ExtResource("style_silhouette")])
+start_character = ExtResource("3_human")
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(640, 680)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Polygon2D" type="Polygon2D" parent="Floor"]
+color = Color(0.17, 0.23, 0.33, 1)
+polygon = PackedVector2Array(-640, -40, 640, -40, 640, 40, -640, 40)
+
+[node name="Hill" type="StaticBody2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Hill"]
+polygon = PackedVector2Array(780, 640, 1000, 540, 1280, 540, 1280, 640)
+
+[node name="Polygon2D" type="Polygon2D" parent="Hill"]
+color = Color(0.17, 0.23, 0.33, 1)
+polygon = PackedVector2Array(780, 640, 1000, 540, 1280, 540, 1280, 640)
+
+[node name="Ramp" type="StaticBody2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Ramp"]
+polygon = PackedVector2Array(0, 520, 260, 640, 0, 640)
+
+[node name="Polygon2D" type="Polygon2D" parent="Ramp"]
+color = Color(0.17, 0.23, 0.33, 1)
+polygon = PackedVector2Array(0, 520, 260, 640, 0, 640)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(500, 640)
+floor_max_angle = 0.872665
+floor_snap_length = 24.0
+script = ExtResource("1_player")
+movement = ExtResource("4_move")
+faces_pointer = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, -90)
+shape = SubResource("CapsuleShape2D_player")
+
+[node name="Character" type="Node2D" parent="Player"]
+scale = Vector2(2, 2)
+script = ExtResource("2_char")
+definition = ExtResource("3_human")
+
+[node name="CombatControls" type="Node" parent="Player"]
+script = ExtResource("7_combat")
+
+[node name="Help" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 600.0
+offset_bottom = 72.0
+text = "Mouse: face    Left click: attack    Middle click or R: heavy attack    Hold right click: guard    Q: roll    E: dash, or backstep while going backward
+A/D: move    Shift: run    Space: jump (hold for higher)    S: fall faster    Hold Ctrl or C: crouch, or slide while running    F: kick    G: throw"
+
+[node name="CharacterName" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 76.0
+offset_right = 800.0
+offset_bottom = 102.0
+text = "Character"
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="AnimationPanel" type="PanelContainer" parent="Interface"]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -228.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+script = ExtResource("6_panel")

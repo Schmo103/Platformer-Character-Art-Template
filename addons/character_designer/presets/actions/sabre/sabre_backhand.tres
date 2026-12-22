@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_4thj5"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_j2snt"]
+
+[sub_resource type="Resource" id="Resource_7q7qi"]
+script = ExtResource("1_4thj5")
+time = 0.11
+hips = Vector2(-4, 5)
+torso = 6.0
+chest_turn = 0.9
+hips_turn = 0.2
+near_arm = Vector2(68, 46)
+far_arm = Vector2(-20, 66)
+weapon_angle = 232.0
+far_foot = Vector2(6, -6)
+far_foot_pitch = -10.0
+
+[sub_resource type="Resource" id="Resource_2wrfu"]
+script = ExtResource("1_4thj5")
+time = 0.175
+hips = Vector2(10, 6)
+torso = 4.0
+chest_turn = 0.2
+hips_turn = 0.5
+near_arm = Vector2(88, 94)
+far_arm = Vector2(-30, 70)
+weapon_angle = 120.0
+near_foot_pitch = 16.0
+far_foot = Vector2(18, 0)
+
+[sub_resource type="Resource" id="Resource_mgffg"]
+script = ExtResource("1_4thj5")
+time = 0.225
+hips = Vector2(14, 8)
+torso = 6.0
+chest_turn = -0.4
+hips_turn = 0.6
+near_arm = Vector2(44, 99)
+far_arm = Vector2(-44, 80)
+weapon_angle = 34.0
+near_foot_pitch = 22.0
+far_foot = Vector2(18, 0)
+
+[sub_resource type="Resource" id="Resource_4fwjw"]
+script = ExtResource("1_4thj5")
+time = 0.31
+hips = Vector2(14, 8)
+torso = 6.0
+chest_turn = -0.6
+hips_turn = 0.6
+near_arm = Vector2(10, 96)
+far_arm = Vector2(-50, 84)
+weapon_angle = -22.0
+near_foot_pitch = 24.0
+far_foot = Vector2(18, 0)
+
+[sub_resource type="Resource" id="Resource_5hf32"]
+script = ExtResource("1_4thj5")
+time = 0.46
+hips = Vector2(5, 5)
+torso = 2.0
+chest_turn = 0.1
+hips_turn = 0.1
+near_arm = Vector2(22, 80)
+far_arm = Vector2(-10, 86)
+weapon_angle = 80.0
+near_foot_pitch = 6.0
+far_foot = Vector2(7, -5)
+far_foot_pitch = 5.0
+
+[sub_resource type="Resource" id="Resource_ykvth"]
+script = ExtResource("1_4thj5")
+time = 0.52
+hips = Vector2(1, 4)
+chest_turn = 0.3
+near_arm = Vector2(29, 73)
+far_arm = Vector2(-10, 86)
+weapon_angle = 112.0
+
+[resource]
+script = ExtResource("2_j2snt")
+id = &"sabre_backhand"
+display_name = "Backhand cut"
+length = 0.56
+next_from = 0.28
+keys = Array[ExtResource("1_4thj5")]([SubResource("Resource_7q7qi"), SubResource("Resource_2wrfu"), SubResource("Resource_mgffg"), SubResource("Resource_4fwjw"), SubResource("Resource_5hf32"), SubResource("Resource_ykvth")])
+strike_from = 0.12
+strike_to = 0.25

@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_vtc2j"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_dkb3y"]
+
+[sub_resource type="Resource" id="Resource_u784s"]
+script = ExtResource("1_vtc2j")
+time = 0.15
+hips = Vector2(2, 20)
+torso = 24.0
+head = 2.0
+chest_turn = 0.3
+hips_turn = 0.2
+near_arm = Vector2(-14, 82)
+far_arm = Vector2(8, 62)
+weapon_angle = 46.0
+shield_angle = 48.0
+shield_turn = 66.0
+near_foot_pitch = 8.0
+far_foot = Vector2(8, -3)
+
+[sub_resource type="Resource" id="Resource_fbief"]
+script = ExtResource("1_vtc2j")
+time = 0.225
+hips = Vector2(14, 9)
+torso = 6.0
+head = -1.0
+chest_turn = -0.6
+hips_turn = -0.3
+near_arm = Vector2(-30, 86)
+far_arm = Vector2(74, 88)
+weapon_angle = 26.0
+shield_angle = 2.0
+shield_turn = 44.0
+near_foot_pitch = 20.0
+far_foot = Vector2(20, 0)
+
+[sub_resource type="Resource" id="Resource_3ykhn"]
+script = ExtResource("1_vtc2j")
+time = 0.28
+hips = Vector2(18, -1)
+torso = -8.0
+head = -6.0
+chest_turn = -1.0
+hips_turn = -0.6
+near_arm = Vector2(-42, 88)
+far_arm = Vector2(122, 93)
+weapon_angle = 14.0
+shield_angle = -44.0
+shield_turn = 36.0
+near_foot_pitch = 34.0
+far_foot = Vector2(20, 0)
+
+[sub_resource type="Resource" id="Resource_e1iau"]
+script = ExtResource("1_vtc2j")
+time = 0.37
+hips = Vector2(17, 0)
+torso = -10.0
+head = -6.0
+chest_turn = -1.0
+hips_turn = -0.6
+near_arm = Vector2(-42, 88)
+far_arm = Vector2(130, 86)
+weapon_angle = 14.0
+shield_angle = -52.0
+shield_turn = 36.0
+near_foot_pitch = 33.0
+far_foot = Vector2(20, 0)
+
+[sub_resource type="Resource" id="Resource_1eexc"]
+script = ExtResource("1_vtc2j")
+time = 0.55
+hips = Vector2(6, 6)
+torso = 2.0
+chest_turn = -0.3
+near_arm = Vector2(0, 84)
+far_arm = Vector2(74, 60)
+weapon_angle = 52.0
+shield_angle = -14.0
+shield_turn = 50.0
+near_foot_pitch = 8.0
+far_foot = Vector2(10, -5)
+far_foot_pitch = 5.0
+
+[sub_resource type="Resource" id="Resource_w4qq1"]
+script = ExtResource("1_vtc2j")
+time = 0.65
+hips = Vector2(1, 4)
+torso = 1.0
+near_arm = Vector2(12, 86)
+far_arm = Vector2(42, 58)
+weapon_angle = 62.0
+shield_angle = -4.0
+shield_turn = 58.0
+
+[resource]
+script = ExtResource("2_dkb3y")
+id = &"shield_rim"
+display_name = "Rim uppercut"
+length = 0.74
+next_from = 0.42
+keys = Array[ExtResource("1_vtc2j")]([SubResource("Resource_u784s"), SubResource("Resource_fbief"), SubResource("Resource_3ykhn"), SubResource("Resource_e1iau"), SubResource("Resource_1eexc"), SubResource("Resource_w4qq1")])
+moves_shield = true
+strike_from = 0.18
+strike_to = 0.31

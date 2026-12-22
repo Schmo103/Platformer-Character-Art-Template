@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PaintBrush" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/paint_brush.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/character_designer/presets/brushes/textures/feathers.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+resource_name = "Feathers"
+hint = "A row of overlapping feathers."
+texture = ExtResource("2")
+tone = 2
+size = 7.0
+repeat = 4.5
+pressure_on_width = 0.3
+taper_start = 0.0
+taper_end = 0.2
+runs_dry = 0.0

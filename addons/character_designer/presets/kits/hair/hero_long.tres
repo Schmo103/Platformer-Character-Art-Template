@@ -1,0 +1,187 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_ksf68"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_g413k"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_nvo4p"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_xjrtm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="9_bend"]
+
+[sub_resource type="Resource" id="Resource_bjevb"]
+resource_name = "Hair behind"
+script = ExtResource("3_nvo4p")
+points = PackedVector2Array(2.1, -14.839999, 4.7599998, -12.88, 5.6, -9.5199995, 5.3199997, -5.74, 5.74, -2.8, 4.2, -3.22, 0, -12.04)
+smoothing = 1
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"hair_shade"
+shadow_size = 1.4
+light_slot = &"hair_light"
+light_size = 0.5
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 13
+group = &"hair"
+hidden_in_shadow = 0.6
+
+[sub_resource type="Resource" id="Resource_7jbbd"]
+resource_name = "Loose strand"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(0, -1, -1.6, 2.6, -3.6, 6.4)
+color_slot = &"hair_light"
+line_width = 0.8
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_lnovr"]
+resource_name = "Loose strand dark"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(1.4, 0, 0, 4, -2.6, 8)
+color_slot = &"hair_shade"
+line_width = 0.8
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_w77me"]
+resource_name = "Loose lock"
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"hair_tuft"])
+bend_softness = 2.0
+points = PackedVector2Array(2, -3.5, -1.6, -3, -3.4, 1, -4.4, 5, -6.6, 8.4, -3.2, 7.6, -3.4, 10, 0, 6.8, 1.6, 3, 3, 0)
+smoothing = 2
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"hair_shade"
+shadow_size = 1.4
+light_slot = &"hair_light"
+light_size = 0.5
+details = Array[ExtResource("2_g413k")]([SubResource("Resource_7jbbd"), SubResource("Resource_lnovr")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+offset = Vector2(-5.5, -6.5)
+z_index = 17
+group = &"hair"
+hidden_in_shadow = 0.2
+
+[sub_resource type="Resource" id="Resource_ex5r1"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(2.8, -14.139999, -0.7, -14.28, -3.36, -11.759999, -4.62, -7.8399997)
+smoothing = 4
+color_slot = &"deep"
+line_width = 0.56
+taper_start = 0.35
+taper_end = 0.65
+
+[sub_resource type="Resource" id="Resource_xbfcc"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(1.4, -13.44, -1.4, -12.88, -3.08, -10.36, -4.06, -5.74)
+smoothing = 4
+color_slot = &"deep"
+line_width = 0.48
+taper_start = 0.35
+taper_end = 0.65
+
+[sub_resource type="Resource" id="Resource_7c5up"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(0.7, -15.4, -2.8, -14.139999, -4.7599998, -11.059999)
+smoothing = 4
+color_slot = &"deep"
+line_width = 0.4
+taper_start = 0.35
+taper_end = 0.65
+
+[sub_resource type="Resource" id="Resource_8vnfk"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(-3.9199998, -7.14, -4.2, -5.04, -4.3399997, -1.9599999)
+smoothing = 4
+color_slot = &"deep"
+line_width = 0.48
+taper_start = 0.35
+taper_end = 0.65
+
+[sub_resource type="Resource" id="Resource_ej5po"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(-5.18, -8.54, -5.6, -5.74, -6.44, -3.6399999)
+smoothing = 4
+color_slot = &"deep"
+line_width = 0.4
+taper_start = 0.35
+taper_end = 0.65
+
+[sub_resource type="Resource" id="Resource_e6syh"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(3.22, -14.42, 0.28, -15.259999, -2.3799999, -14.139999)
+smoothing = 4
+color_slot = &"hair_light"
+line_width = 0.48
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_55q3x"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(2.1, -13.719999, -0.56, -13.58, -2.52, -11.9)
+smoothing = 4
+color_slot = &"hair_light"
+line_width = 0.36
+taper_start = 0.35
+taper_end = 0.65
+
+[sub_resource type="Resource" id="Resource_4pf67"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(-3.22, -12.32, -4.2, -10.219999, -4.48, -7.8399997)
+smoothing = 4
+color_slot = &"hair_light"
+opacity = 0.8
+line_width = 0.4
+taper_end = 0.6
+
+[sub_resource type="Resource" id="Resource_r7t75"]
+resource_name = "Line"
+script = ExtResource("2_g413k")
+points = PackedVector2Array(2.9399998, -13.0199995, 3.22, -12.04, 3.29, -10.92)
+smoothing = 4
+color_slot = &"hair_light"
+line_width = 0.28
+taper_start = 0.35
+taper_end = 0.65
+
+[sub_resource type="Resource" id="Resource_d7dgn"]
+resource_name = "Hair"
+script = ExtResource("3_nvo4p")
+points = PackedVector2Array(3.36, -13.44, 4.62, -13.16, 4.06, -14.42, 2.3799999, -15.679999, -0.14, -16.24, -2.9399998, -15.54, -5.04, -13.58, -6.02, -10.639999, -6.16, -7.56, -6.8599997, -4.7599998, -7.56, -2.9399998, -6.02, -3.36, -6.2999997, -1.4, -4.62, -2.52, -4.2, -1.26, -3.36, -3.36, -2.9399998, -4.7599998, -3.5, -6.44, -3.5, -7.98, -2.6599998, -8.96, -2.24, -10.219999, -1.8199999, -8.96, -1.26, -11.059999, 0, -12.46, 1.8199999, -13.0199995, 2.3799999, -11.9, 3.22, -10.36, 3.36, -11.9)
+smoothing = 0
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+shade_direction = Vector2(-0.7, 0.7)
+shadow_slot = &"hair_shade"
+shadow_size = 1.4
+light_slot = &"hair_light"
+light_size = 0.5
+details = Array[ExtResource("2_g413k")]([SubResource("Resource_ex5r1"), SubResource("Resource_xbfcc"), SubResource("Resource_7c5up"), SubResource("Resource_8vnfk"), SubResource("Resource_ej5po"), SubResource("Resource_e6syh"), SubResource("Resource_55q3x"), SubResource("Resource_4pf67"), SubResource("Resource_r7t75")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 21
+group = &"hair"
+
+[resource]
+script = ExtResource("4_xjrtm")
+display_name = "Long"
+group = &"hair"
+body = &"hero"
+parts = Array[ExtResource("1_ksf68")]([SubResource("Resource_bjevb"), SubResource("Resource_w77me"), SubResource("Resource_d7dgn")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"hair": Color(0.22745098, 0.16470589, 0.13333334, 1),
+&"hair_light": Color(0.48084706, 0.41564235, 0.34848002, 1),
+&"hair_shade": Color(0.1407059, 0.109835304, 0.1304, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

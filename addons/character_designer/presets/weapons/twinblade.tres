@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_tqpmu"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_cross.tres" id="2_1j7ot"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_rise.tres" id="3_msj5c"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_windmill.tres" id="4_jdx6f"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_star.tres" id="5_6edwa"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/twinblade/twin_guard.tres" id="6_8hkm3"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="7_l87w3"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="8_b6xn2"]
+
+[sub_resource type="Resource" id="Resource_1dp1s"]
+script = ExtResource("7_l87w3")
+arm = Vector2(40, 74)
+arm_swing = 0.25
+weapon_angle = 112.0
+
+[sub_resource type="Resource" id="Resource_pdw22"]
+script = ExtResource("7_l87w3")
+arm = Vector2(22, 78)
+arm_swing = 0.12
+weapon_angle = 66.0
+far_hand_on_weapon = 1.0
+far_grip = 26.0
+torso = 4.0
+chest_turn = 0.1
+stance = 18.0
+crouch = 8.0
+
+[sub_resource type="Resource" id="Resource_vj6c6"]
+script = ExtResource("7_l87w3")
+arm = Vector2(24, 74)
+arm_swing = 0.25
+weapon_angle = 118.0
+
+[sub_resource type="Resource" id="Resource_uko7g"]
+script = ExtResource("7_l87w3")
+arm = Vector2(10, 88)
+arm_swing = 0.25
+weapon_angle = 74.0
+
+[resource]
+script = ExtResource("8_b6xn2")
+display_name = "Twinblade"
+idle = SubResource("Resource_pdw22")
+walk = SubResource("Resource_uko7g")
+run = SubResource("Resource_vj6c6")
+air = SubResource("Resource_1dp1s")
+stowed_place = Vector2(-10, -30)
+stowed_angle = 205.0
+actions = Array[ExtResource("1_tqpmu")]([ExtResource("2_1j7ot"), ExtResource("3_msj5c"), ExtResource("4_jdx6f"), ExtResource("5_6edwa"), ExtResource("6_8hkm3")])
+double_ended = true
+heft = 1.1

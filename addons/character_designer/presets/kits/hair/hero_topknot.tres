@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_sow30"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="2_78t0v"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_c4hm2"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_cmd4u"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="9_bend"]
+
+[sub_resource type="Resource" id="Resource_a873p"]
+resource_name = "Glint"
+script = ExtResource("2_78t0v")
+points = PackedVector2Array(2.8, -14.8, 0, -15.4, -2.8, -14.4)
+color_slot = &"hair_light"
+line_width = 0.5
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_505tf"]
+resource_name = "Shaved sides"
+script = ExtResource("3_c4hm2")
+points = PackedVector2Array(4.2, -13, 3.6, -15.3, 0.6, -16.5, -2.6, -15.9, -4.6, -13.6, -3.6, -12.2, -1, -13.8, 2, -13.6)
+smoothing = 1
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+details = Array[ExtResource("2_78t0v")]([SubResource("Resource_a873p")])
+outline_width = 1.0
+bone_name = &"head"
+z_index = 21
+group = &"hair"
+
+[sub_resource type="Resource" id="Resource_62fmy"]
+resource_name = "Glint"
+script = ExtResource("2_78t0v")
+points = PackedVector2Array(-1.8, -8.6, -4.4, -4, -5.6, 1.4)
+color_slot = &"hair_light"
+line_width = 0.55
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_c3uji"]
+resource_name = "Crease"
+script = ExtResource("2_78t0v")
+points = PackedVector2Array(-0.8, -7, -3.4, -2.6, -4.6, 2.6)
+color_slot = &"deep"
+line_width = 0.7000000000000001
+taper_end = 0.5
+
+[sub_resource type="Resource" id="Resource_0mr6h"]
+resource_name = "Topknot"
+script = ExtResource("9_bend")
+bend_bones = Array[StringName]([&"hair_tuft"])
+bend_softness = 2.0
+points = PackedVector2Array(1.2, -7.6, -0.4, -10.4, -3.2, -10.2, -4, -7.4, -6.6, -4.2, -7, 0.6, -9, 5, -6, 3.4, -5.4, 6.4, -3.4, 1.8, -2.6, -3, -0.4, -5.2)
+smoothing = 1
+color_slot = &"hair"
+shade_slot = &"hair_shade"
+details = Array[ExtResource("2_78t0v")]([SubResource("Resource_62fmy"), SubResource("Resource_c3uji")])
+outline_width = 1.0
+bone_name = &"head"
+offset = Vector2(-3.7, -6)
+z_index = 22
+group = &"hair"
+
+[sub_resource type="Resource" id="Resource_so48w"]
+resource_name = "Tie"
+script = ExtResource("3_c4hm2")
+points = PackedVector2Array(1.4, -7.4, 0, -5, -1.8, -6, -0.4, -8.6)
+smoothing = 0
+color_slot = &"leather"
+shade_slot = &"leather_shade"
+outline_width = 1.0
+bone_name = &"head"
+offset = Vector2(-3.7, -6)
+z_index = 23
+group = &"hair"
+
+[resource]
+script = ExtResource("4_cmd4u")
+display_name = "Topknot"
+group = &"hair"
+body = &"hero"
+parts = Array[ExtResource("1_sow30")]([SubResource("Resource_505tf"), SubResource("Resource_0mr6h"), SubResource("Resource_so48w")])
+colors = Dictionary[StringName, Color]({
+&"deep": Color(0.07058824, 0.0627451, 0.101960786, 1),
+&"hair": Color(0.22745098, 0.16470589, 0.13333334, 1),
+&"hair_light": Color(0.48084706, 0.41564235, 0.34848002, 1),
+&"hair_shade": Color(0.1407059, 0.109835304, 0.1304, 1),
+&"leather": Color(0.41960785, 0.29803923, 0.21176471, 1),
+&"leather_shade": Color(0.23524706, 0.1754353, 0.16898824, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1)
+})

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_451bo"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_8t1nu"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/bend_part.gd" id="3_5bxcp"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_8ilex"]
+
+[sub_resource type="Resource" id="Resource_aaspc"]
+resource_name = "Hand back"
+script = ExtResource("2_8t1nu")
+points = PackedVector2Array(-2.6, 8, 2.6, 8, 3.2, 13, 0, 16, -3.2, 13)
+smoothing = 3
+color_slot = &"skin_shade"
+bone_name = &"forearm_back"
+z_index = -3
+
+[sub_resource type="Resource" id="Resource_4h8yf"]
+resource_name = "Sleeve back"
+script = ExtResource("3_5bxcp")
+bend_bones = Array[StringName]([&"forearm_back"])
+points = PackedVector2Array(0, -3, -4, 0, -3.8, 10, -3.5, 14, -3.2, 22, -3.6, 25, 0, 26.5, 3.6, 25, 3.2, 22, 3.5, 14, 3.8, 10, 4, 0)
+smoothing = 3
+color_slot = &"shirt_shade"
+bone_name = &"upper_arm_back"
+z_index = -2
+
+[sub_resource type="Resource" id="Resource_gqjlu"]
+resource_name = "Hand front"
+script = ExtResource("2_8t1nu")
+points = PackedVector2Array(-2.6, 8, 2.6, 8, 3.2, 13, 0, 16, -3.2, 13)
+smoothing = 3
+color_slot = &"skin"
+bone_name = &"forearm_front"
+z_index = 4
+
+[sub_resource type="Resource" id="Resource_biflc"]
+resource_name = "Sleeve front"
+script = ExtResource("3_5bxcp")
+bend_bones = Array[StringName]([&"forearm_front"])
+points = PackedVector2Array(0, -3, -4, 0, -3.8, 10, -3.5, 14, -3.2, 22, -3.6, 25, 0, 26.5, 3.6, 25, 3.2, 22, 3.5, 14, 3.8, 10, 4, 0)
+smoothing = 3
+color_slot = &"shirt"
+shade_slot = &"shirt_shade"
+bone_name = &"upper_arm_front"
+z_index = 4
+
+[resource]
+script = ExtResource("4_8ilex")
+display_name = "Long sleeves"
+group = &"arms"
+parts = Array[ExtResource("1_451bo")]([SubResource("Resource_aaspc"), SubResource("Resource_4h8yf"), SubResource("Resource_gqjlu"), SubResource("Resource_biflc")])
+colors = Dictionary[StringName, Color]({
+&"shirt": Color(0.8784314, 0.3372549, 0.2901961, 1),
+&"shirt_shade": Color(0.69803923, 0.23921569, 0.21568628, 1),
+&"skin": Color(0.9490196, 0.7607843, 0.60784316, 1),
+&"skin_shade": Color(0.8392157, 0.61960787, 0.47843137, 1)
+})

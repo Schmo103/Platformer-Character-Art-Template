@@ -1,0 +1,160 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_rpkx5"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_12ik2"]
+
+[sub_resource type="Resource" id="Resource_ajc0w"]
+script = ExtResource("1_rpkx5")
+time = 0.12
+hips = Vector2(-8, 18)
+torso = 14.0
+head = 2.0
+chest_turn = -0.4
+near_arm = Vector2(-14, 82)
+far_arm = Vector2(60, 54)
+weapon_angle = 44.0
+shield_angle = 6.0
+shield_turn = 42.0
+far_foot = Vector2(4, -4)
+far_foot_pitch = -8.0
+
+[sub_resource type="Resource" id="Resource_6gcsg"]
+script = ExtResource("1_rpkx5")
+time = 0.25
+hips = Vector2(12, 18)
+torso = 28.0
+head = 2.0
+chest_turn = -0.8
+hips_turn = -0.3
+near_arm = Vector2(-34, 86)
+far_arm = Vector2(78, 72)
+weapon_angle = 20.0
+shield_angle = 10.0
+shield_turn = 36.0
+near_foot = Vector2(6, -3)
+near_foot_pitch = 50.0
+far_foot = Vector2(66, -6)
+far_foot_pitch = -8.0
+travel = Vector2(44, 0)
+
+[sub_resource type="Resource" id="Resource_at5a4"]
+script = ExtResource("1_rpkx5")
+time = 0.38
+hips = Vector2(12, 16)
+torso = 29.0
+head = 2.0
+chest_turn = -0.8
+hips_turn = 0.3
+near_arm = Vector2(-26, 84)
+far_arm = Vector2(78, 72)
+weapon_angle = 26.0
+shield_angle = 10.0
+shield_turn = 36.0
+near_foot = Vector2(70, -26)
+near_foot_pitch = 44.0
+far_foot = Vector2(82, 0)
+far_foot_pitch = 10.0
+travel = Vector2(92, 0)
+
+[sub_resource type="Resource" id="Resource_sn0ql"]
+script = ExtResource("1_rpkx5")
+time = 0.51
+hips = Vector2(12, 18)
+torso = 28.0
+head = 2.0
+chest_turn = -0.8
+hips_turn = 0.4
+near_arm = Vector2(-32, 86)
+far_arm = Vector2(78, 72)
+weapon_angle = 20.0
+shield_angle = 10.0
+shield_turn = 36.0
+near_foot = Vector2(158, -4)
+near_foot_pitch = -8.0
+far_foot = Vector2(86, -8)
+far_foot_pitch = 48.0
+travel = Vector2(142, 0)
+
+[sub_resource type="Resource" id="Resource_3ba6o"]
+script = ExtResource("1_rpkx5")
+time = 0.63
+hips = Vector2(14, 16)
+torso = 28.0
+head = 2.0
+chest_turn = -0.8
+hips_turn = -0.2
+near_arm = Vector2(-32, 86)
+far_arm = Vector2(74, 58)
+weapon_angle = 20.0
+shield_angle = 10.0
+shield_turn = 36.0
+near_foot = Vector2(172, 0)
+near_foot_pitch = 14.0
+far_foot = Vector2(166, -24)
+far_foot_pitch = 36.0
+travel = Vector2(186, 0)
+
+[sub_resource type="Resource" id="Resource_adii3"]
+script = ExtResource("1_rpkx5")
+time = 0.73
+hips = Vector2(20, 18)
+torso = 24.0
+head = 5.0
+chest_turn = -1.0
+hips_turn = -0.6
+near_arm = Vector2(-42, 88)
+far_arm = Vector2(86, 99)
+weapon_angle = 14.0
+shield_angle = 8.0
+shield_turn = 32.0
+near_foot = Vector2(176, 0)
+near_foot_pitch = 36.0
+far_foot = Vector2(246, 0)
+travel = Vector2(212, 0)
+
+[sub_resource type="Resource" id="Resource_3oxs1"]
+script = ExtResource("1_rpkx5")
+time = 0.83
+hips = Vector2(20, 18)
+torso = 22.0
+head = 5.0
+chest_turn = -1.0
+hips_turn = -0.6
+near_arm = Vector2(-42, 88)
+far_arm = Vector2(83, 95)
+weapon_angle = 14.0
+shield_angle = 8.0
+shield_turn = 32.0
+near_foot = Vector2(176, 0)
+near_foot_pitch = 38.0
+far_foot = Vector2(246, 0)
+travel = Vector2(218, 0)
+
+[sub_resource type="Resource" id="Resource_cwr8v"]
+script = ExtResource("1_rpkx5")
+time = 0.98
+hips = Vector2(2, 6)
+torso = 4.0
+chest_turn = -0.1
+near_arm = Vector2(10, 86)
+far_arm = Vector2(44, 58)
+shield_angle = -3.0
+shield_turn = 56.0
+near_foot = Vector2(220, -2)
+near_foot_pitch = 6.0
+far_foot = Vector2(222, 0)
+travel = Vector2(220, 0)
+
+[resource]
+script = ExtResource("2_12ik2")
+id = &"shield_rush"
+display_name = "Shield rush"
+length = 1.06
+next_from = 0.84
+keys = Array[ExtResource("1_rpkx5")]([SubResource("Resource_ajc0w"), SubResource("Resource_6gcsg"), SubResource("Resource_at5a4"), SubResource("Resource_sn0ql"), SubResource("Resource_3ba6o"), SubResource("Resource_adii3"), SubResource("Resource_3oxs1"), SubResource("Resource_cwr8v")])
+legs = 0
+follow_through = 0.3
+moves_shield = true
+strike_from = 0.64
+strike_to = 0.78
+works_in_air = true

@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_lvb6c"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_jm04u"]
+
+[sub_resource type="Resource" id="Resource_laxr8"]
+script = ExtResource("1_lvb6c")
+time = 0.05
+hips = Vector2(4, 16)
+torso = 20.0
+head = 4.0
+near_arm = Vector2(-20, 80)
+far_arm = Vector2(46, 66)
+weapon_angle = 20.0
+near_foot_pitch = 20.0
+far_foot = Vector2(4, -2)
+travel = Vector2(4, 0)
+
+[sub_resource type="Resource" id="Resource_re5fg"]
+script = ExtResource("1_lvb6c")
+time = 0.13
+hips = Vector2(14, 14)
+torso = 34.0
+head = 8.0
+near_arm = Vector2(-52, 88)
+far_arm = Vector2(10, 70)
+weapon_angle = -46.0
+near_foot = Vector2(6, -4)
+near_foot_pitch = 62.0
+far_foot = Vector2(96, -10)
+far_foot_pitch = -6.0
+travel = Vector2(66, 0)
+
+[sub_resource type="Resource" id="Resource_bqagj"]
+script = ExtResource("1_lvb6c")
+time = 0.24
+hips = Vector2(12, 16)
+torso = 36.0
+head = 8.0
+near_arm = Vector2(-58, 90)
+far_arm = Vector2(-20, 80)
+weapon_angle = -54.0
+near_foot = Vector2(112, -4.5)
+near_foot_pitch = 108.0
+far_foot = Vector2(176, -6)
+far_foot_pitch = -6.0
+travel = Vector2(150, 0)
+
+[sub_resource type="Resource" id="Resource_lvb6c"]
+script = ExtResource("1_lvb6c")
+time = 0.3
+hips = Vector2(5, 17.5)
+torso = 24.95
+head = 4.88
+near_arm = Vector2(-27.5, 87)
+far_arm = Vector2(17, 75.5)
+weapon_angle = -11.21
+near_foot = Vector2(187.5, 16)
+near_foot_pitch = 58.0
+far_foot = Vector2(194, -3)
+far_foot_pitch = -6.0
+travel = Vector2(181, 0)
+
+[sub_resource type="Resource" id="Resource_jm04u"]
+script = ExtResource("1_lvb6c")
+time = 0.37
+hips = Vector2(2, 18)
+torso = 18.0
+head = 3.0
+near_arm = Vector2(-6, 86)
+far_arm = Vector2(28, 76)
+weapon_angle = 18.0
+near_foot = Vector2(190, -3)
+near_foot_pitch = 6.0
+far_foot = Vector2(196, 0)
+travel = Vector2(196, 0)
+
+[sub_resource type="Resource" id="Resource_n2i3w"]
+script = ExtResource("1_lvb6c")
+time = 0.46
+hips = Vector2(-1, 8)
+torso = 4.0
+near_arm = Vector2(12, 86)
+far_arm = Vector2(14, 86)
+weapon_angle = 50.0
+near_foot = Vector2(205, 0)
+far_foot = Vector2(205, 0)
+travel = Vector2(205, 0)
+
+[resource]
+script = ExtResource("2_jm04u")
+id = &"dash"
+display_name = "Dash"
+kind = 2
+length = 0.54
+next_from = 0.34
+keys = Array[ExtResource("1_lvb6c")]([SubResource("Resource_laxr8"), SubResource("Resource_re5fg"), SubResource("Resource_bqagj"), SubResource("Resource_lvb6c"), SubResource("Resource_jm04u"), SubResource("Resource_n2i3w")])
+legs = 0
+follow_through = 0.3
+works_in_air = true
+floats = true

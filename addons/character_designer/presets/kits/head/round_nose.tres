@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_2rvq1"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="2_36s3a"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="3_kt5y0"]
+
+[sub_resource type="Resource" id="Resource_e77hx"]
+resource_name = "Face"
+script = ExtResource("2_36s3a")
+points = PackedVector2Array(13, -13, 9, -4, 1, 0, -7, -4, -11, -13, -7, -22, 1, -26, 9, -22)
+color_slot = &"skin"
+shade_slot = &"skin_shade"
+bone_name = &"head"
+z_index = 4
+
+[sub_resource type="Resource" id="Resource_cs2ub"]
+resource_name = "Nose"
+script = ExtResource("2_36s3a")
+points = PackedVector2Array(11, -13, 17, -9, 13, -6, 10, -8)
+smoothing = 3
+color_slot = &"skin"
+shade_slot = &"skin_shade"
+bone_name = &"head"
+z_index = 6
+
+[resource]
+script = ExtResource("3_kt5y0")
+display_name = "Round with nose"
+group = &"head"
+parts = Array[ExtResource("1_2rvq1")]([SubResource("Resource_e77hx"), SubResource("Resource_cs2ub")])
+colors = Dictionary[StringName, Color]({
+&"skin": Color(0.9490196, 0.7607843, 0.60784316, 1),
+&"skin_shade": Color(0.8392157, 0.61960787, 0.47843137, 1)
+})

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaintBrush" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/paint_brush.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/character_designer/presets/brushes/textures/cross_hatch.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+resource_name = "Cross-hatching"
+hint = "Crossed ink lines, for a deep shadow."
+texture = ExtResource("2")
+is_pattern = true
+tone = 0
+pattern_size = 26.0

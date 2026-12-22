@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_u0aur"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_crush.tres" id="2_y802q"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_sweep.tres" id="3_po45b"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_whirl.tres" id="4_uxxyw"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/flail/flail_guard.tres" id="5_w7sgm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="6_2pm2b"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="7_wggco"]
+
+[sub_resource type="Resource" id="Resource_fxifd"]
+script = ExtResource("6_2pm2b")
+arm = Vector2(44, 74)
+arm_swing = 0.25
+weapon_angle = 142.0
+
+[sub_resource type="Resource" id="Resource_0po5g"]
+script = ExtResource("6_2pm2b")
+arm = Vector2(28, 76)
+arm_swing = 0.25
+weapon_angle = 128.0
+torso = 2.0
+stance = 12.0
+crouch = 5.0
+
+[sub_resource type="Resource" id="Resource_qvwxw"]
+script = ExtResource("6_2pm2b")
+arm = Vector2(42, 74)
+arm_swing = 0.2
+weapon_angle = 146.0
+
+[sub_resource type="Resource" id="Resource_3bwf1"]
+script = ExtResource("6_2pm2b")
+arm = Vector2(20, 80)
+weapon_angle = 118.0
+
+[resource]
+script = ExtResource("7_wggco")
+display_name = "Flail"
+idle = SubResource("Resource_0po5g")
+walk = SubResource("Resource_3bwf1")
+run = SubResource("Resource_qvwxw")
+air = SubResource("Resource_fxifd")
+actions = Array[ExtResource("1_u0aur")]([ExtResource("2_y802q"), ExtResource("3_po45b"), ExtResource("4_uxxyw"), ExtResource("5_w7sgm")])
+heft = 1.3

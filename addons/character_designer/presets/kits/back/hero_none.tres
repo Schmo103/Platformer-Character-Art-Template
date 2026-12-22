@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_dts1c"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="2_l3edx"]
+
+[resource]
+script = ExtResource("2_l3edx")
+display_name = "None"
+group = &"back"
+body = &"hero"

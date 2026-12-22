@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_b7xr4"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_0my1l"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_levfv"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_jehhp"]
+
+[resource]
+script = ExtResource("4_jehhp")
+display_name = "Bare Face"
+group = &"face"
+body = &"hero"

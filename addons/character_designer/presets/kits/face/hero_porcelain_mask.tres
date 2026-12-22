@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/rig/bone_definition.gd" id="1_uvemr"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/motion_layer.gd" id="2_wqp3n"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="3_tfclb"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_detail.gd" id="4_qel00"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="5_dp8ta"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="6_jfx7h"]
+
+[sub_resource type="Resource" id="Resource_mcbew"]
+resource_name = "Mark"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(-2.6599998, -12.04, -2.28, -12.37, -1.65, -12.58, -1.26, -12.46, -1.1899999, -11.03, -1.36, -9.29, -1.4, -7.8399997, -1.11, -6.5899997, -0.62, -5.12, -0.14, -3.9199998, 0.53999996, -3.08, 1.41, -2.11, 1.68, -1.26, 1.04, -1.2099999, 0.04, -1.8299999, -0.7, -2.52, -1.52, -3.8799999, -2.31, -5.6299996, -2.8, -7.14, -2.9399998, -8.67, -2.8899999, -10.5199995)
+smoothing = 0
+color_slot = &"cloth"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_v5ry6"]
+resource_name = "Shadow"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(-1.12, -8.96, -0.69, -9.17, -0.17, -9.42, 0.28, -9.5199995, 0.84, -9.349999, 1.4699999, -9.01, 1.9599999, -8.679999, 2.06, -8.42, 2.1, -8.12, 1.62, -8.0199995, 1.04, -7.8999996, 0.56, -7.8399997, -0.07, -7.95, -0.7, -8.12)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_87ycy"]
+resource_name = "Shadow"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(3.08, -8.54, 3.49, -8.84, 3.9199998, -9.099999, 4.3399997, -9.12, 4.7599998, -9.099999, 4.65, -8.66, 4.48, -8.26, 4.0099998, -8.08, 3.5, -7.98)
+smoothing = 0
+color_slot = &"deep"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_ky48l"]
+resource_name = "Line"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(2.52, -7.8399997, 2.6399999, -7.43, 2.79, -6.93, 2.9099998, -6.43, 2.9399998, -6.02, 2.6399999, -5.77, 2.24, -5.6)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.48
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_t37bq"]
+resource_name = "Line"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(1.4, -3.78, 2.03, -3.9399998, 2.6599998, -4.06, 3.29, -4.0099998, 3.9199998, -3.9199998)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.48
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_p1vln"]
+resource_name = "Mark"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(1.9599999, -4.3399997, 2.31, -4.5099998, 2.6599998, -4.62, 3.08, -4.5099998, 3.5, -4.3399997, 2.8, -3.36)
+smoothing = 0
+color_slot = &"paint"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_7u08a"]
+resource_name = "Mark"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(0.28, -7.7, 0.7, -7.7, 0.56, -4.3399997)
+smoothing = 0
+color_slot = &"paint"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_3ayjx"]
+resource_name = "Mark"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(0.14, -9.8, 0.56, -12.04, 0.84, -9.8)
+smoothing = 0
+color_slot = &"paint"
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_gmuf7"]
+resource_name = "Line"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(3.78, -13.299999, 3.6399999, -12.929999, 3.46, -12.469999, 3.3, -12, 3.22, -11.62, 3.28, -11.33, 3.4299998, -10.99, 3.58, -10.65, 3.6399999, -10.36, 3.3999999, -9.92, 3.08, -9.5199995)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.42
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_k8n3t"]
+resource_name = "Line"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(3.22, -11.62, 2.8, -11.41, 2.3799999, -11.2)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.42
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_ohhgb"]
+resource_name = "Line"
+script = ExtResource("4_qel00")
+points = PackedVector2Array(-1.68, -5.74, -1.42, -5.6, -1.09, -5.42, -0.78, -5.23, -0.56, -5.04, -0.38, -4.5, -0.28, -3.9199998)
+smoothing = 0
+color_slot = &"deep"
+line_width = 0.42
+taper_end = 0.6
+pressures = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_argmj"]
+resource_name = "Mask"
+script = ExtResource("5_dp8ta")
+points = PackedVector2Array(-2.6599998, -12.179999, -2.08, -12.759999, -1.2099999, -13.2699995, -0.42, -13.58, 0.63, -13.719999, 1.9, -13.73, 2.9399998, -13.58, 3.51, -13.219999, 4.0899997, -12.61, 4.48, -12.04, 4.68, -11.28, 4.81, -10.32, 4.9, -9.5199995, 4.62, -7, 4.47, -5.9, 4.29, -4.58, 4.06, -3.5, 3.6799998, -2.73, 3.1299999, -1.8499999, 2.6599998, -1.12, 1.26, -1.26, 0.53, -1.76, -0.32999998, -2.36, -0.97999996, -2.9399998, -1.5, -3.77, -2.02, -4.83, -2.3799999, -5.74, -2.6299999, -6.73, -2.83, -7.94, -2.9399998, -8.96, -2.96, -9.99, -2.9099998, -11.21)
+smoothing = 0
+color_slot = &"eye_white"
+shade_slot = &"cloth"
+shade_direction = Vector2(-0.7, 0.7)
+shade_amount = 0.5
+shadow_slot = &"cloth"
+shadow_size = 1.2
+light_size = 0.4
+details = Array[ExtResource("4_qel00")]([SubResource("Resource_mcbew"), SubResource("Resource_v5ry6"), SubResource("Resource_87ycy"), SubResource("Resource_ky48l"), SubResource("Resource_t37bq"), SubResource("Resource_p1vln"), SubResource("Resource_7u08a"), SubResource("Resource_3ayjx"), SubResource("Resource_gmuf7"), SubResource("Resource_k8n3t"), SubResource("Resource_ohhgb")])
+outline_width = 0.7
+outline_variation = 0.6
+bone_name = &"head"
+z_index = 21
+group = &"face"
+flush = true
+
+[resource]
+script = ExtResource("6_jfx7h")
+display_name = "Porcelain Mask"
+group = &"face"
+body = &"hero"
+clashes = Array[StringName]([&"beard"])
+parts = Array[ExtResource("3_tfclb")]([SubResource("Resource_argmj")])
+colors = Dictionary[StringName, Color]({
+&"cloth": Color(0.56078434, 0.5411765, 0.49411765, 1),
+&"deep": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"eye_white": Color(0.8392157, 0.8117647, 0.7529412, 1),
+&"outline": Color(0.050980393, 0.047058824, 0.0627451, 1),
+&"paint": Color(0.54901963, 0.18431373, 0.14901961, 1)
+})

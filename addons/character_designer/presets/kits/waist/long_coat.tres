@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_s13ny"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/cloth_part.gd" id="2_rfkiw"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/shape_part.gd" id="3_u2psi"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="4_iemxr"]
+
+[sub_resource type="Resource" id="Resource_v02de"]
+resource_name = "Coat tails"
+script = ExtResource("2_rfkiw")
+pin_start = Vector2(-5, -10)
+pin_end = Vector2(-11, -3)
+hang_direction = Vector2(-0.15, 1)
+length = 30.0
+hem_width = 1.7
+rows = 9
+inertia = 0.3
+stiffness = 0.04
+collide_with = Array[StringName]([&"thigh_back", &"thigh_front", &"shin_back", &"shin_front"])
+smoothing = 3
+color_slot = &"coat"
+shade_slot = &"coat_shade"
+bone_name = &"hips"
+z_index = -4
+
+[sub_resource type="Resource" id="Resource_wss0k"]
+resource_name = "Coat body"
+script = ExtResource("3_u2psi")
+points = PackedVector2Array(-10, 5, -3, 6, 4, 5, 10, -8, 8, -19, -8, -19, -11, -8)
+color_slot = &"coat"
+shade_slot = &"coat_shade"
+bone_name = &"spine"
+z_index = 1
+
+[resource]
+script = ExtResource("4_iemxr")
+display_name = "Long coat"
+group = &"waist"
+parts = Array[ExtResource("1_s13ny")]([SubResource("Resource_v02de"), SubResource("Resource_wss0k")])
+colors = Dictionary[StringName, Color]({
+&"coat": Color(0.45, 0.3, 0.2, 1),
+&"coat_shade": Color(0.32, 0.2, 0.14, 1)
+})

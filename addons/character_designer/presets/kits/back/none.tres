@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PartKit" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/body_part.gd" id="1_i1akl"]
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/part_kit.gd" id="2_rjo0j"]
+
+[resource]
+script = ExtResource("2_rjo0j")
+display_name = "Nothing"
+group = &"back"

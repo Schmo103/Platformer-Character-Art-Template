@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="WeaponStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="1_0idbs"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/war_hammer/hammer_slam.tres" id="2_c3vn5"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/war_hammer/hammer_upswing.tres" id="3_38yqy"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/war_hammer/hammer_shaft.tres" id="4_s8nh6"]
+[ext_resource type="Resource" path="res://addons/character_designer/presets/actions/war_hammer/hammer_guard.tres" id="5_csk4i"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_hold.gd" id="6_x1nv5"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/weapon_style.gd" id="7_76qng"]
+
+[sub_resource type="Resource" id="Resource_pckxd"]
+script = ExtResource("6_x1nv5")
+arm = Vector2(30, 66)
+arm_swing = 0.2
+weapon_angle = 150.0
+far_hand_on_weapon = 1.0
+far_grip = 32.0
+
+[sub_resource type="Resource" id="Resource_v63n4"]
+script = ExtResource("6_x1nv5")
+arm = Vector2(8, 88)
+arm_swing = 0.12
+weapon_angle = 108.0
+far_hand_on_weapon = 1.0
+far_grip = 36.0
+torso = 4.0
+stance = 16.0
+crouch = 6.0
+
+[sub_resource type="Resource" id="Resource_jd8gg"]
+script = ExtResource("6_x1nv5")
+arm = Vector2(32, 52)
+arm_swing = 0.14
+weapon_angle = 210.0
+
+[sub_resource type="Resource" id="Resource_72da3"]
+script = ExtResource("6_x1nv5")
+arm = Vector2(24, 52)
+arm_swing = 0.12
+weapon_angle = 216.0
+
+[resource]
+script = ExtResource("7_76qng")
+display_name = "War hammer"
+idle = SubResource("Resource_v63n4")
+walk = SubResource("Resource_72da3")
+run = SubResource("Resource_jd8gg")
+air = SubResource("Resource_pckxd")
+stowed_place = Vector2(-12, -24)
+stowed_angle = 204.0
+actions = Array[ExtResource("1_0idbs")]([ExtResource("2_c3vn5"), ExtResource("3_38yqy"), ExtResource("4_s8nh6"), ExtResource("5_csk4i")])
+heft = 2.0

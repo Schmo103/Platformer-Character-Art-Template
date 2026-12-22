@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PaintBrush" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/paint_brush.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/character_designer/presets/brushes/textures/dry_brush.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+resource_name = "Dry brush"
+hint = "Streaks from separate bristles. For hair, worn cloth, wood and brushed metal."
+texture = ExtResource("2")
+tone = 2
+size = 7.0
+repeat = 5.0
+pressure_on_width = 0.2
+taper_start = 0.0
+taper_end = 0.0
+runs_dry = 0.55
