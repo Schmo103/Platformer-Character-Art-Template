@@ -282,7 +282,7 @@ details = Array[ExtResource("2_myow5")]([SubResource("Resource_01knc"), SubResou
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"forearm_front"
-z_index = 10
+z_index = 25
 group = &"arms"
 hidden_in_shadow = 0.35
 
@@ -359,7 +359,7 @@ details = Array[ExtResource("2_myow5")]([SubResource("Resource_kxgp4"), SubResou
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"forearm_front"
-z_index = 11
+z_index = 26
 group = &"arms"
 
 [resource]

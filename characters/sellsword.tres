@@ -667,7 +667,7 @@ details = Array[ExtResource("17_cge5p")]([SubResource("Resource_1nkpg"), SubReso
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"forearm_front"
-z_index = 10
+z_index = 25
 group = &"arms"
 hidden_in_shadow = 0.35
 
@@ -745,7 +745,7 @@ shade_slot = &"wrap_shade"
 details = Array[ExtResource("17_cge5p")]([SubResource("Resource_d1mrk"), SubResource("Resource_h7kw2"), SubResource("Resource_1c1e8"), SubResource("Resource_bdd5k"), SubResource("Resource_nhbej"), SubResource("Resource_cuucn"), SubResource("Resource_xvqxj"), SubResource("Resource_6afoj")])
 outline_width = 1.0
 bone_name = &"forearm_front"
-z_index = 11
+z_index = 26
 group = &"arms"
 
 [sub_resource type="Resource" id="Resource_7yuk3"]
@@ -2145,7 +2145,7 @@ shade_slot = &"leather_shade"
 details = Array[ExtResource("17_cge5p")]([SubResource("Resource_xaoce"), SubResource("Resource_ne8ad"), SubResource("Resource_dl4c5"), SubResource("Resource_pt240"), SubResource("Resource_endv1"), SubResource("Resource_ldnyc"), SubResource("Resource_vbmmt"), SubResource("Resource_fj7oq"), SubResource("Resource_xtnv6"), SubResource("Resource_qg0hm"), SubResource("Resource_g8kup"), SubResource("Resource_u42ok"), SubResource("Resource_tvvit"), SubResource("Resource_oawmh"), SubResource("Resource_b14a2"), SubResource("Resource_r4e67"), SubResource("Resource_0kpas"), SubResource("Resource_paqkq")])
 outline_width = 1.0
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [sub_resource type="Resource" id="Resource_rsieu"]
@@ -2222,7 +2222,7 @@ shade_slot = &"steel_shade"
 details = Array[ExtResource("17_cge5p")]([SubResource("Resource_rsieu"), SubResource("Resource_h8dru"), SubResource("Resource_2frk5"), SubResource("Resource_3x4ys"), SubResource("Resource_kau7v"), SubResource("Resource_uds2h"), SubResource("Resource_1s8s2"), SubResource("Resource_8p7up")])
 outline_width = 1.0
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [sub_resource type="Resource" id="Resource_ow504"]

@@ -93,3 +93,21 @@ func test_the_item_points_forward_whatever_the_body_does() -> void:
 		if _item_angle(context, pose) <= 0.0:
 			backward += 1
 	assert_eq(backward, 0, "the tip never points behind")
+
+
+func test_a_held_weapon_is_drawn_in_front_of_the_clothes() -> void:
+	for path: String in ["res://characters/wanderer.tres", "res://characters/sellsword.tres"]:
+		var definition: CharacterDefinition = load(path)
+		var weapon: int = 100
+		var clothes: int = -100
+		var hand: int = 100
+		for part: BodyPart in definition.parts:
+			match part.bone_name:
+				&"held_item":
+					weapon = mini(weapon, part.z_index)
+				&"forearm_front":
+					hand = mini(hand, part.z_index)
+				&"spine", &"head":
+					clothes = maxi(clothes, part.z_index)
+		assert_gt(weapon, clothes, "the weapon is in front of the clothes: " + path)
+		assert_gt(hand, weapon, "the hand closes over the grip: " + path)

@@ -90,7 +90,7 @@ details = Array[ExtResource("2_yxddl")]([SubResource("Resource_4jhmk"), SubResou
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"forearm_front"
-z_index = 10
+z_index = 25
 group = &"arms"
 hidden_in_shadow = 0.35
 
@@ -168,7 +168,7 @@ shade_slot = &"wrap_shade"
 details = Array[ExtResource("2_yxddl")]([SubResource("Resource_04dsx"), SubResource("Resource_3d64r"), SubResource("Resource_vio5o"), SubResource("Resource_1rnwy"), SubResource("Resource_dboms"), SubResource("Resource_6kty8"), SubResource("Resource_kexos"), SubResource("Resource_qguo3")])
 outline_width = 1.0
 bone_name = &"forearm_front"
-z_index = 11
+z_index = 26
 group = &"arms"
 
 [sub_resource type="Resource" id="Resource_180nw"]

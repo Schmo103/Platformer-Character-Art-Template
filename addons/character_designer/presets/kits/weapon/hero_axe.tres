@@ -159,7 +159,7 @@ shade_slot = &"leather_shade"
 details = Array[ExtResource("2_fqtlo")]([SubResource("Resource_ldnmc"), SubResource("Resource_j036o"), SubResource("Resource_5mwh2"), SubResource("Resource_7j3cd"), SubResource("Resource_0fg71"), SubResource("Resource_481w3"), SubResource("Resource_jahne"), SubResource("Resource_mxl8f"), SubResource("Resource_6wc2c"), SubResource("Resource_41xek"), SubResource("Resource_cbsq4"), SubResource("Resource_6j21m"), SubResource("Resource_jkhk4"), SubResource("Resource_v073i"), SubResource("Resource_ygu07"), SubResource("Resource_ro5eq"), SubResource("Resource_xgtaa"), SubResource("Resource_cue34")])
 outline_width = 1.0
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [sub_resource type="Resource" id="Resource_siceb"]
@@ -236,7 +236,7 @@ shade_slot = &"steel_shade"
 details = Array[ExtResource("2_fqtlo")]([SubResource("Resource_siceb"), SubResource("Resource_nwepm"), SubResource("Resource_n8xa0"), SubResource("Resource_ii8ki"), SubResource("Resource_blkp6"), SubResource("Resource_yli0e"), SubResource("Resource_mbse2"), SubResource("Resource_pvbr4")])
 outline_width = 1.0
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [resource]

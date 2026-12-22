@@ -20,7 +20,7 @@ light_size = 0.5
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [sub_resource type="Resource" id="Resource_xlkx1"]
@@ -38,7 +38,7 @@ light_size = 0.5
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [sub_resource type="Resource" id="Resource_ap2ay"]
@@ -82,7 +82,7 @@ details = Array[ExtResource("2_0vt0n")]([SubResource("Resource_ap2ay"), SubResou
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [sub_resource type="Resource" id="Resource_2eosb"]
@@ -100,7 +100,7 @@ light_size = 0.5
 outline_width = 0.7
 outline_variation = 0.6
 bone_name = &"held_item"
-z_index = 9
+z_index = 24
 group = &"weapon"
 
 [resource]
