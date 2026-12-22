@@ -53,6 +53,9 @@ var ground_probe: Callable
 ## The ground around the character as it was last seen, or null if it is never looked at.
 var ground: GroundProfile
 
+## Side to turn to while standing still, 1 for right and -1 for left. 0 once turned.
+var turn_target: float = 0.0
+
 var _rig_scale: float = 1.0
 ## Goes from -1 (facing left) to 1 (facing right) during a turn.
 var _turn: float = 1.0
@@ -91,12 +94,17 @@ func _update_facing(motion_set: MotionSet, rig_scale: float) -> void:
 	)
 	if not led and absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
 		wanted = signf(input.velocity.x)
+		turn_target = 0.0
+	elif turn_target != 0.0:
+		wanted = turn_target
 	if motion_set.turn_time > 0.0:
 		_turn = move_toward(_turn, wanted, 2.0 * delta / motion_set.turn_time)
 		_head_turn = move_toward(_head_turn, wanted, 2.0 * HEAD_LEAD * delta / motion_set.turn_time)
 	else:
 		_turn = wanted
 		_head_turn = wanted
+	if _turn == turn_target:
+		turn_target = 0.0
 	var new_facing: int = facing if is_zero_approx(_turn) else int(signf(_turn))
 	just_turned = new_facing != facing
 	facing = new_facing
