@@ -11,6 +11,9 @@ extends MotionLayer
 const FULL_EFFORT_SPEED: float = 160.0
 ## Share of the strength that is left while gliding down.
 const GLIDE_EFFORT: float = 0.18
+## Strength of the calm beat while the character holds its fall back, see
+## [member MotionInput.is_gliding].
+const HOVER_EFFORT: float = 0.5
 ## Breaths per second and how far they open the folded wing.
 const BREATH_PACE: float = 0.3
 const BREATH_OPENING: float = 0.035
@@ -22,6 +25,7 @@ class State:
 	extends RefCounted
 	var open: SecondOrderFloat = SecondOrderFloat.new(1.0, 0.7, 0.0)
 	var effort: SecondOrderFloat = SecondOrderFloat.new(1.0, 1.0, 0.0)
+	var glide: SecondOrderFloat = SecondOrderFloat.new(1.5, 1.0, 0.0)
 	var phase: float = 0.0
 
 
@@ -55,6 +59,12 @@ class State:
 		beats = value
 		emit_changed()
 
+## Beats per second while the character holds its fall back.
+@export_range(0.0, 8.0, 0.05) var glide_beats: float = 1.0:
+	set(value):
+		glide_beats = value
+		emit_changed()
+
 ## How quickly the wing opens and folds. Higher is snappier.
 @export_range(0.2, 8.0, 0.05) var opening_speed: float = 2.2:
 	set(value):
@@ -85,9 +95,16 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var wanted: float = maxf(context.air_amount, context.run_amount * open_running)
 	var open: float = clampf(memory.open.update(context.delta, wanted), 0.0, 1.15)
 	var rising: float = clampf(-context.rig_velocity.y / FULL_EFFORT_SPEED, GLIDE_EFFORT, 1.0)
+	var is_gliding: bool = context.input.is_gliding
+	var glide: float = clampf(
+		memory.glide.update(context.delta, 1.0 if is_gliding else 0.0), 0.0, 1.0
+	)
+	if is_gliding:
+		rising = HOVER_EFFORT
 	var effort: float = clampf(memory.effort.update(context.delta, rising), 0.0, 1.0)
 	var in_air: float = clampf(context.air_amount, 0.0, 1.0)
-	var pace: float = lerpf(BREATH_PACE, lerpf(beats * 0.5, beats, effort), in_air)
+	var flying: float = lerpf(lerpf(beats * 0.5, beats, effort), glide_beats, glide)
+	var pace: float = lerpf(BREATH_PACE, flying, in_air)
 	memory.phase = fposmod(memory.phase + pace * context.delta, 1.0)
 	for index: int in chain.size():
 		var beat: float = sin((memory.phase + offset - BONE_DELAY * index) * TAU)

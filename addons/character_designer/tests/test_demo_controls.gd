@@ -47,10 +47,11 @@ func _press_mouse(button: MouseButton, pressed: bool, side: float = 100.0) -> vo
 	Input.parse_input_event(event)
 
 
-## Moves the pointer to [param side] world pixels beside the character.
-func _point(side: float) -> void:
+## Moves the pointer to [param side] world pixels beside the character, and [param height]
+## above its feet.
+func _point(side: float, height: float = 90.0) -> void:
 	var event: InputEventMouseMotion = InputEventMouseMotion.new()
-	var place: Vector2 = _player.global_position + Vector2(side, -90.0)
+	var place: Vector2 = _player.global_position + Vector2(side, -height)
 	event.position = get_viewport().get_screen_transform() * _player.get_canvas_transform() * place
 	Input.parse_input_event(event)
 
@@ -250,3 +251,94 @@ func test_feet_stay_under_a_guard_that_walked() -> void:
 		var spot: Vector2 = _character.get_bone(foot).global_position - _player.global_position
 		assert_lt(absf(spot.x), 60.0, "%s is under the body" % foot)
 		assert_gt(spot.y, -30.0, "%s is on the ground" % foot)
+
+
+func _show(path: String) -> void:
+	_character.definition = load(path)
+	_level.get_node("Interface/AnimationPanel").call("show_character", _character)
+	await wait_physics_frames(3)
+
+
+func _turn_of(bone: StringName) -> float:
+	return rad_to_deg(_character.get_bone(bone).global_rotation)
+
+
+func test_head_and_torso_follow_the_pointer_a_little() -> void:
+	_point(200.0, 170.0)
+	await wait_physics_frames(60)
+	var head: float = _turn_of(&"head")
+	var torso: float = _turn_of(&"spine")
+	_point(150.0, 500.0)
+	await wait_physics_frames(60)
+	assert_between(head - _turn_of(&"head"), 5.0, 20.0, "looks up")
+	assert_between(torso - _turn_of(&"spine"), 1.0, 8.0, "torso helps")
+	_point(150.0, -300.0)
+	await wait_physics_frames(60)
+	assert_between(_turn_of(&"head") - head, 6.0, 20.0, "looks down")
+
+
+func test_attacks_go_toward_the_pointer() -> void:
+	var tips: Array[float] = []
+	for height: float in [400.0, 100.0, -150.0]:
+		_point(150.0, height)
+		_character.play_action_by_id(&"sword_thrust")
+		var clip: ActionClip = _character.get_action()
+		while _character.get_action_time() < clip.strike_to:
+			await wait_physics_frames(1)
+		tips.append(_character.get_bone(&"held_item").global_position.y - _player.position.y)
+		await wait_physics_frames(60)
+	assert_lt(tips[0], tips[1] - 8.0, "higher")
+	assert_gt(tips[2], tips[1] + 5.0, "lower")
+
+
+func test_shield_is_raised_toward_the_pointer() -> void:
+	await _show("res://characters/oathkeeper.tres")
+	_press_mouse(MOUSE_BUTTON_RIGHT, true)
+	_point(150.0, 90.0)
+	await wait_physics_frames(50)
+	var level: float = _character.get_bone(&"shield").global_position.y
+	_point(100.0, 400.0)
+	await wait_physics_frames(50)
+	assert_lt(_character.get_bone(&"shield").global_position.y, level - 8.0)
+
+
+func test_shield_rushes_only_while_running_forward() -> void:
+	await _show("res://characters/oathkeeper.tres")
+	_point(300.0)
+	_press_mouse(MOUSE_BUTTON_RIGHT, true)
+	_press_key(KEY_D, true)
+	await wait_physics_frames(10)
+	var blows: Array[StringName] = []
+	for click: int in 4:
+		_player.position.x = 300.0
+		_press_mouse(MOUSE_BUTTON_LEFT, true)
+		_press_mouse(MOUSE_BUTTON_LEFT, false)
+		await wait_physics_frames(30)
+		blows.append(_playing())
+	assert_has(blows, &"shield_bash")
+	assert_does_not_have(blows, &"shield_rush")
+	_player.position.x = 270.0
+	_point(300.0)
+	_press_key(KEY_SHIFT, true)
+	await wait_physics_frames(25)
+	assert_eq(_playing(), &"shield_guard", "Running alone does not rush.")
+	_press_mouse(MOUSE_BUTTON_LEFT, true, 60.0)
+	await wait_physics_frames(5)
+	assert_eq(_playing(), &"shield_rush")
+
+
+func test_wings_slow_the_fall_while_space_is_held() -> void:
+	var speeds: Array[float] = []
+	for path: String in [WANDERER, "res://characters/ash_drake.tres"]:
+		await _show(path)
+		_player.position = Vector2(450.0, 100.0)
+		_player.velocity = Vector2.ZERO
+		await wait_physics_frames(10)
+		_press_key(KEY_SPACE, true)
+		await wait_physics_frames(20)
+		speeds.append(_player.velocity.y)
+	assert_gt(speeds[0], 500.0, "no wings, no glide")
+	assert_almost_eq(speeds[1], _player.movement.glide_fall_speed, 1.0)
+	_press_key(KEY_SPACE, false)
+	await wait_physics_frames(10)
+	assert_gt(_player.velocity.y, 300.0, "falls again once let go")

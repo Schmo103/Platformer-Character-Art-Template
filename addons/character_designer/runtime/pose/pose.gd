@@ -73,6 +73,8 @@ var rest_feet: Dictionary[StringName, Vector2] = {}
 var held: HeldPose
 ## How the shield is held, or null without a shield.
 var shield: ShieldPose
+## How far the arms are turned to aim a blow or a guard, in radians. Positive is down.
+var aim_turn: float = 0.0
 ## Draw the far arm in front of the body and the weapon.
 var far_arm_in_front: bool = false
 ## Bones on a root bone that float beside the body. They stay where they are when it turns over
@@ -100,6 +102,7 @@ func reset() -> void:
 	held = null
 	shield = null
 	afloat.clear()
+	aim_turn = 0.0
 	far_arm_in_front = false
 	spin = 0.0
 	ground_tilt = 0.0

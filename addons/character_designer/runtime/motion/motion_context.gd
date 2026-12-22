@@ -143,6 +143,15 @@ func is_turning() -> bool:
 	return absf(_turn) < 1.0 or absf(_head_turn) < 1.0
 
 
+## Returns how far below straight ahead the look target is, seen from [param eye] in rig space,
+## in radians. Above is negative. It fades to 0 for a target right on top of the character.
+func angle_to_target(eye: Vector2) -> float:
+	if not input.has_look_target:
+		return 0.0
+	var way: Vector2 = rig_to_world.affine_inverse() * input.look_target - eye
+	return atan2(way.y, absf(way.x)) * smoothstep(0.0, leg_length * 0.5, way.length())
+
+
 ## Moves [param follower] toward [param target], starting and stopping gently.
 func _ease(follower: SecondOrderFloat, target: float, smoothing: float) -> float:
 	# A critically damped spring that settles about as fast as a plain blend of this speed.

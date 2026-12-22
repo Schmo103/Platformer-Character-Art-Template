@@ -21,6 +21,8 @@ var just_left_floor: bool = false
 var look_target: Vector2 = Vector2.ZERO
 ## Set to true to make the character look at [member look_target].
 var has_look_target: bool = false
+## True while the character holds its fall back with its wings.
+var is_gliding: bool = false
 ## Downward speed, in world pixels per second, just before the last landing.
 var impact_speed: float = 0.0
 

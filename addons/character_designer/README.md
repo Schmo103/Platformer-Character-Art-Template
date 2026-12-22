@@ -158,7 +158,7 @@ Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `M
 | `SquashStretchLayer` | On landing the knees give and the torso folds, then springs back. Slight stretch in the air. |
 | `LegIKLayer` | Two-bone IK so feet reach their targets, with ground rays and slope alignment. Put it after the layers that set foot targets. |
 | `ShoulderLayer` | Slides the shoulders along with the arms so they do not turn on a fixed pin. Put it after the layers that turn the arms. |
-| `LookAtLayer` | Head tilts toward `MotionInput.look_target`, or along the path of travel. |
+| `LookAtLayer` | Head and torso turn a little toward `MotionInput.look_target` (`max_follow`, `follow_share`), or along the path of travel. |
 | `SpringBonesLayer` | Follow-through on chosen bones (hair, ears, antennae). |
 | `ChainPhysicsLayer` | Rope physics for a chain of bones (scarves, capes, tails). |
 | `HeldItemLayer` | Points a held item (sword, axe, staff) from its own bone, a child of the hand at the grip: a carry angle each for idle, walk, run and air, the weight of its tip on starts, stops, jumps and landings, and its tip kept off the ground. Draw blades and axe heads with the cutting edge toward -x. The humanoid preset drives a bone named `held_item`. |
@@ -228,6 +228,10 @@ if Input.is_action_just_released("block"):
 ```
 
 `play_action(clip, direction)` plays a clip toward a side. Set `aim` to 1 or -1 to keep the character facing that side while it walks the other way, or turn on `faces_pointer` in `PlatformerController2D` to face the mouse.
+
+Attacks and guards are aimed at `motion.look_target` while `motion.has_look_target` is true; `faces_pointer` sets both to the mouse. How far they turn is set in `ActionLayer` (Aim), and `aiming` on a clip makes it follow less, or not at all with 0. A clip with `aims_leg`, such as the kick, turns its lifted leg instead of the arms.
+
+Characters with a `WingLayer` hold their fall back while jump is held: see Glide in `PlatformerMovement`, and `glide_beats` in the layer. With your own controller, set `motion.is_gliding`.
 
 `action_started`, `action_struck` and `action_finished` tell your game when to open a hitbox or give control back. `pause_action(seconds)` holds the pose for a moment when a blow lands. Clips such as rolls move the character: `PlatformerController2D` does this through its `character` property, and your own controller can ask `is_action_moving_body()` and use `plan_action_velocity(delta)` as the body's velocity. For jumps, throw the body when `is_action_jumping()` turns true, let your gravity pull it, and tell `guide_action_flight(seconds)` every frame how long it still has until it lands.
 

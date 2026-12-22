@@ -152,6 +152,7 @@ next_from = 0.96
 keys = Array[ExtResource("1_t5qnb")]([SubResource("Resource_s6gx4"), SubResource("Resource_d08jp"), SubResource("Resource_0ubkd"), SubResource("Resource_ijemh"), SubResource("Resource_y0167"), SubResource("Resource_tmjou"), SubResource("Resource_jkw5f"), SubResource("Resource_1153x"), SubResource("Resource_5u3n1")])
 legs = 0
 follow_through = 0.6
+aiming = 0.4
 takes_off_at = 0.27
 lands_at = 0.655
 strike_from = 0.3

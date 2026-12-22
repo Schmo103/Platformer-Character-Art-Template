@@ -87,7 +87,7 @@ func _follow_clip(
 		return
 	if clip.moves_shield:
 		var frame: ActionFrame = context.action.frame
-		var angle: float = deg_to_rad(frame.at(ActionFrame.SHIELD_ANGLE))
+		var angle: float = deg_to_rad(frame.at(ActionFrame.SHIELD_ANGLE)) + pose.aim_turn
 		var turn: float = deg_to_rad(frame.at(ActionFrame.SHIELD_TURN))
 		shield.angle = lerpf(shield.angle, angle, freedom)
 		shield.turn = lerpf(shield.turn, turn, freedom)

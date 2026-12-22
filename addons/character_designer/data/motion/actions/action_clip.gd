@@ -177,6 +177,19 @@ enum Legs {
 		then = value
 		emit_changed()
 
+## How much an attack or a guard is turned up or down toward the look target, such as the
+## mouse. 0 always plays it straight ahead. Other kinds of clips are never aimed.
+@export_range(0.0, 1.0, 0.01) var aiming: float = 1.0:
+	set(value):
+		aiming = value
+		emit_changed()
+
+## The clip is aimed with the lifted leg, as in a kick, instead of with the arms.
+@export var aims_leg: bool = false:
+	set(value):
+		aims_leg = value
+		emit_changed()
+
 ## Draw the far arm in front of the body.
 @export var far_arm_in_front: bool = false:
 	set(value):
@@ -225,6 +238,20 @@ func uses_legs() -> bool:
 ## Returns whether the clip can only start on the ground.
 func needs_ground() -> bool:
 	return uses_legs() and not works_in_air
+
+
+## Returns how much the clip is aimed at the look target, from 0 to 1.
+func aim_share() -> float:
+	var is_fight: bool = kind in [Kind.ATTACK, Kind.DEFENSE] or moves_shield
+	return aiming if is_fight else 0.0
+
+
+## Returns whether the head is free to follow the look target meanwhile. A body that rolls,
+## climbs or falls over looks where it has to.
+func lets_look() -> bool:
+	if kind == Kind.MOVEMENT:
+		return loops
+	return kind != Kind.CLIMBING and (kind != Kind.REACTION or moves_shield)
 
 
 ## Returns whether the clip moves the character along by itself.

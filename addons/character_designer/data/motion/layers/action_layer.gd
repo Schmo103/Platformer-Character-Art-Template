@@ -17,12 +17,22 @@ const LIFTED: Vector2 = Vector2(8.0, 36.0)
 const LEANS_ON_SLOPE: Vector2 = Vector2(6.0, 45.0)
 ## How quickly the body takes on a new slope.
 const SLOPE_SPEED: float = 16.0
+## Height of the shoulders, from which a blow is aimed, in leg lengths.
+const AIM_HEIGHT: float = 1.45
+## Height of a foot, in hundredths of a leg length, at which a kick is fully aimed.
+const KICK_HEIGHT: float = 90.0
+## Share of the aim that is in a blow while it is still being wound up, and how long before the
+## strike the rest comes in, in seconds.
+const WOUND_UP_AIM: float = 0.25
+const AIM_LEAD: float = 0.14
 
 
 class State:
 	extends RefCounted
 	## The slope the body is on, a little behind the real one so that it never jolts.
 	var slope: float = 0.0
+	## Follows the aim, so that a jerk of the mouse does not jerk the arms.
+	var aim: SecondOrderFloat = SecondOrderFloat.new(4.0, 1.0, 0.0)
 
 
 ## Bone that carries the body.
@@ -67,6 +77,24 @@ class State:
 		emit_changed()
 
 
+@export_group("Aim")
+## Furthest a blow or a guard is turned up toward the look target.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var max_aim_up: float = deg_to_rad(38.0):
+	set(value):
+		max_aim_up = value
+		emit_changed()
+## Furthest a blow or a guard is turned down.
+@export_range(0.0, 90.0, 0.5, "radians_as_degrees") var max_aim_down: float = deg_to_rad(28.0):
+	set(value):
+		max_aim_down = value
+		emit_changed()
+## Share of the aim the torso bends along with.
+@export_range(0.0, 1.0, 0.01) var aim_torso: float = 0.2:
+	set(value):
+		aim_torso = value
+		emit_changed()
+
+
 func create_state() -> RefCounted:
 	return State.new()
 
@@ -76,16 +104,21 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var memory: State = state as State
 	var slope: float = context.ground.slope_underfoot() if context.ground != null else 0.0
 	memory.slope = lerp_angle(memory.slope, slope, 1.0 - exp(-SLOPE_SPEED * context.delta))
+	var aim: float = _find_aim(context)
+	aim = memory.aim.update(context.delta, aim)
 	if player.clip == null:
 		return
+	pose.aim_turn = aim if player.clip.aim_share() > 0.0 else 0.0
+	var leg_aim: float = pose.aim_turn if player.clip.aims_leg else 0.0
+	pose.aim_turn -= leg_aim
 	var amount: float = player.weight * weight
 	if amount <= 0.0:
 		return
 	var legs: float = _legs_amount(player.clip, context) * amount
 	_move_body(pose, context, amount, legs)
 	if legs > 0.0:
-		_move_foot(pose, context, near_foot, ActionFrame.NEAR_FOOT_X, legs)
-		_move_foot(pose, context, far_foot, ActionFrame.FAR_FOOT_X, legs)
+		_move_foot(pose, context, near_foot, ActionFrame.NEAR_FOOT_X, legs, leg_aim)
+		_move_foot(pose, context, far_foot, ActionFrame.FAR_FOOT_X, legs, leg_aim)
 	_move_arm(pose, context, far_forearm, ActionFrame.FAR_ARM_ANGLE, amount)
 	if player.clip.keeps_hold:
 		if pose.held != null:
@@ -104,6 +137,20 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	if amount < 1.0:
 		# Fading out of a full roll must not unwind it.
 		pose.spin = wrapf(pose.spin, -PI, PI) * amount
+
+
+## Returns how far the clip that is playing should be turned up or down right now. With no
+## clip, it is the aim of a blow that would start now.
+func _find_aim(context: MotionContext) -> float:
+	var eye: Vector2 = Vector2(0.0, -AIM_HEIGHT * context.leg_length)
+	var aim: float = clampf(context.angle_to_target(eye), -max_aim_up, max_aim_down)
+	var clip: ActionClip = context.action.clip
+	if clip == null:
+		return aim * WOUND_UP_AIM
+	if clip.strikes():
+		var from: float = clip.strike_from
+		aim *= lerpf(WOUND_UP_AIM, 1.0, smoothstep(from - AIM_LEAD, from, context.action.time))
+	return aim * clip.aim_share()
 
 
 func _legs_amount(clip: ActionClip, context: MotionContext) -> float:
@@ -125,7 +172,8 @@ func _move_body(pose: Pose, context: MotionContext, amount: float, legs: float) 
 
 	# Keep the torso level in its own right, whatever the layers before did.
 	var torso: float = deg_to_rad(frame.at(ActionFrame.TORSO))
-	pose.rotations[spine_bone] = lerpf(pose.get_rotation(spine_bone), torso, amount)
+	var bent: float = torso + pose.aim_turn * aim_torso
+	pose.rotations[spine_bone] = lerpf(pose.get_rotation(spine_bone), bent, amount)
 	var head: float = deg_to_rad(frame.at(ActionFrame.HEAD)) - torso
 	pose.rotations[head_bone] = lerpf(pose.get_rotation(head_bone), head, amount)
 
@@ -164,14 +212,26 @@ func _parent_of(context: MotionContext, bone_name: StringName) -> StringName:
 
 
 func _move_foot(
-	pose: Pose, context: MotionContext, foot: StringName, channel: int, amount: float
+	pose: Pose,
+	context: MotionContext,
+	foot: StringName,
+	channel: int,
+	amount: float,
+	aim: float
 ) -> void:
 	if not pose.foot_targets.has(foot) or not pose.standing_feet.has(foot):
 		return
 	var place: Vector2 = context.action.frame.pair(channel) - context.action.moved
 	var lifted: float = smoothstep(LIFTED.x, LIFTED.y, -place.y)
-	place *= context.leg_length / 100.0
 	var pitch: float = deg_to_rad(context.action.frame.at(channel + 2))
+	if aim != 0.0:
+		# A kick is aimed around the hip, a leg length above the ground, the more the higher the
+		# foot is.
+		var hip: Vector2 = Vector2(0.0, -100.0)
+		var turn: float = aim * smoothstep(0.0, KICK_HEIGHT, -place.y)
+		place = hip + (place - hip).rotated(turn)
+		pitch += turn
+	place *= context.leg_length / 100.0
 	var target: Pose.FootTarget = pose.foot_targets[foot]
 	var stance: Vector2 = pose.standing_feet[foot]
 	stance = stance.lerp(pose.rest_feet.get(foot, stance), lifted)
@@ -207,7 +267,8 @@ func _move_arm(
 		target = arm.polar()
 	else:
 		target = frame.pair(channel)
-		target = Vector2(deg_to_rad(target.x), clampf(target.y / 100.0, 0.25, 1.0))
+		var angle: float = deg_to_rad(target.x) - pose.aim_turn
+		target = Vector2(angle, clampf(target.y / 100.0, 0.25, 1.0))
 	now = now.lerp(target, amount)
 	ArmSolver.reach(context, pose, arm, arm.point_at(now.x, now.y))
 
@@ -220,7 +281,7 @@ func _move_weapon(pose: Pose, context: MotionContext, amount: float) -> void:
 	if pose.held == null:
 		pose.held = Pose.HeldPose.new()
 	var held: Pose.HeldPose = pose.held
-	var angle: float = deg_to_rad(frame.at(ActionFrame.WEAPON_ANGLE))
+	var angle: float = deg_to_rad(frame.at(ActionFrame.WEAPON_ANGLE)) - pose.aim_turn
 	if context.action.is_leaving():
 		# Going back to the stance must not unwind the turns the weapon has made.
 		held.angle += roundf((angle - held.angle) / TAU) * TAU

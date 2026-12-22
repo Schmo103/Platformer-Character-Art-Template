@@ -35,7 +35,7 @@ const STICK_IN_USE: float = 0.3
 ## empty, a child is used.
 @export var character: ProceduralCharacter2D
 
-## Face the mouse pointer and walk backward away from it. While a gamepad is used, the
+## Face the mouse pointer, aim blows and guards at it and walk backward away from it. While a gamepad is used, the
 ## character faces the way it goes.
 @export var faces_pointer: bool = false
 
@@ -117,6 +117,7 @@ func _physics_process(delta: float) -> void:
 	var is_floating: bool = false
 	if is_led:
 		if character.get_action().flies:
+			character.motion.is_gliding = false
 			_climb(delta)
 			return
 		if character.is_action_jumping() and not _is_thrown:
@@ -124,6 +125,9 @@ func _physics_process(delta: float) -> void:
 		is_floating = character.get_action().floats and not on_floor
 		_move_with_clip(delta, on_floor)
 	_is_thrown = _is_thrown and character.is_action_jumping()
+	var is_gliding: bool = _can_glide(on_floor, is_floating, jump_down, down_held)
+	if character != null:
+		character.motion.is_gliding = is_gliding
 	# Gravity is applied in two halves around the move so the arc is exact at any frame
 	# rate and a full jump reaches exactly the jump height.
 	if is_floating:
@@ -160,6 +164,11 @@ func is_backing_away() -> bool:
 	return character != null and _axis() * character.aim < 0.0
 
 
+## Returns whether the player holds run and steers the way the character faces.
+func is_running_forward() -> bool:
+	return is_on_floor() and _pressed(run_action) and _axis() != 0.0 and not is_backing_away()
+
+
 ## Returns whether [param clip] can start now. Some need the ground, and those that float in
 ## the air can only be used [member PlatformerMovement.air_dashes] times before landing.
 func can_start(clip: ActionClip) -> bool:
@@ -178,8 +187,11 @@ func _aim_at_pointer() -> void:
 		return
 	if not _has_pointer:
 		character.aim = 0.0
+		character.motion.has_look_target = false
 		return
 	var place: Vector2 = get_canvas_transform().affine_inverse() * _pointer
+	character.motion.look_target = place
+	character.motion.has_look_target = true
 	var side: float = place.x - global_position.x
 	if absf(side) > POINTER_MARGIN:
 		character.aim = side
@@ -248,7 +260,17 @@ func _time_to_landing() -> float:
 	return LANDING_LOOKAHEAD
 
 
+## Returns whether wings hold the body back now: it falls by itself with the jump button held.
+func _can_glide(on_floor: bool, is_floating: bool, jump_down: bool, down_held: bool) -> bool:
+	if on_floor or is_floating or _is_thrown or not jump_down or down_held:
+		return false
+	return velocity.y >= 0.0 and character != null and character.has_wings()
+
+
 func _fall(time: float, down_held: bool) -> void:
+	if character != null and character.motion.is_gliding:
+		velocity.y = movement.glide_speed(velocity.y, time)
+		return
 	var gravity: float = movement.gravity_for(velocity.y, _jump_held, down_held)
 	velocity.y += (_thrown_gravity(velocity.y) if _is_thrown else gravity) * time
 	velocity.y = minf(velocity.y, movement.fall_speed_limit(down_held))
@@ -260,6 +282,8 @@ func jump() -> void:
 	_buffer_left = 0.0
 	_coyote_left = 0.0
 	_jump_held = true
+	if character != null:
+		character.motion.is_gliding = false
 	jumped.emit()
 
 

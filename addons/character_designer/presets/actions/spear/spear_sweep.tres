@@ -98,6 +98,7 @@ far_grip = 44.0
 script = ExtResource("2_glhtj")
 id = &"spear_sweep"
 display_name = "Sweep"
+aiming = 0.6
 length = 0.86
 next_from = 0.48
 keys = Array[ExtResource("1_wt328")]([SubResource("Resource_vbiqi"), SubResource("Resource_o3gl8"), SubResource("Resource_5g36x"), SubResource("Resource_y7p15"), SubResource("Resource_5o6wc"), SubResource("Resource_dbtyu")])

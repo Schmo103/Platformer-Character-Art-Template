@@ -212,7 +212,7 @@ func _clip_for_action(action: StringName) -> ActionClip:
 		return _guard_clip(with_shield + with_weapon)
 	# From behind a raised shield, the shield is what hits.
 	if Input.is_action_pressed(GUARD) and not with_shield.is_empty():
-		return _attack_clip(action, with_shield)
+		return _attack_clip(action, _shield_attacks(with_shield))
 	return _attack_clip(action, with_weapon)
 
 
@@ -222,6 +222,18 @@ func _guard_clip(usable: Array[ActionClip]) -> ActionClip:
 		if clip.kind == ActionClip.Kind.DEFENSE:
 			return clip
 	return null
+
+
+## Returns what a raised shield can hit with now: the rush while running forward behind it, and
+## otherwise the blows that stay in place.
+func _shield_attacks(usable: Array[ActionClip]) -> Array[ActionClip]:
+	var player: PlatformerController2D = _get_player()
+	var is_running: bool = player != null and player.is_running_forward()
+	var fitting: Array[ActionClip] = usable.filter(
+		func(clip: ActionClip) -> bool:
+			return clip.kind == ActionClip.Kind.ATTACK and clip.travels() == is_running
+	)
+	return fitting if not fitting.is_empty() else usable
 
 
 ## Returns the attack to play for [param action] among [param usable], or null.

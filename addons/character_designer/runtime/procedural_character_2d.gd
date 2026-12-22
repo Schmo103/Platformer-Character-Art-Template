@@ -312,6 +312,13 @@ func face(direction: float) -> void:
 	_context.turn_target = signf(direction)
 
 
+## Returns whether the character has wings to hold its fall back with.
+func has_wings() -> bool:
+	return _own_and_shared_layers.any(
+		func(layer: MotionLayer) -> bool: return layer is WingLayer and layer.enabled
+	)
+
+
 ## Returns 1 when facing right and -1 when facing left.
 func get_facing() -> int:
 	return _context.facing

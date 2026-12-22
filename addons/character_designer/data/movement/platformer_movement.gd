@@ -58,6 +58,13 @@ extends Resource
 ## Fastest fall while down is held.
 @export_range(1.0, 5000.0, 1.0, "suffix:px/s") var fast_fall_max_speed: float = 1400.0
 
+@export_group("Glide")
+## Fastest fall of a character with wings while jump is held.
+@export_range(1.0, 2000.0, 1.0, "suffix:px/s") var glide_fall_speed: float = 120.0
+## How strongly the wings bring a fall to that speed, compared to gravity. Higher catches a
+## fast fall sooner.
+@export_range(0.05, 5.0, 0.05) var glide_strength: float = 0.7
+
 @export_group("Assists")
 ## Time after walking off a ledge during which a jump still works ("coyote time").
 @export_range(0.0, 0.5, 0.005, "suffix:s") var coyote_time: float = 0.1
@@ -88,6 +95,12 @@ func gravity_for(velocity_y: float, jump_held: bool, down_held: bool) -> float:
 	if velocity_y < 0.0:
 		return gravity if jump_held else gravity * release_gravity_scale
 	return gravity * fall_gravity_scale
+
+
+## Returns the vertical speed of a character that falls at [param velocity_y] on spread wings
+## for [param delta] seconds.
+func glide_speed(velocity_y: float, delta: float) -> float:
+	return move_toward(velocity_y, glide_fall_speed, base_gravity() * glide_strength * delta)
 
 
 ## Fastest fall allowed, depending on whether down is held.
