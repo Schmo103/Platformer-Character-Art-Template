@@ -189,3 +189,14 @@ func _sleeve_is_over_mantle(character: ProceduralCharacter2D) -> bool:
 				if layer.z_index == part.z_index and layer.bone_name == part.bone_name:
 					order[part.resource_name] = layer.item.get_index()
 	return order["Sleeve front"] > order["Mantle"]
+
+
+func test_switching_to_a_character_without_a_weapon_is_safe() -> void:
+	var character: ProceduralCharacter2D = _create(KNIGHT)
+	character.definition = load("res://addons/character_designer/presets/critter/critter.tres")
+	# The game can move on a frame before the deferred rebuild has run.
+	character.animate(STEP)
+	assert_null(character.get_bone(&"held_item"))
+	character.definition = load(HUNTRESS)
+	character.animate(STEP)
+	assert_not_null(character.get_bone(&"held_item"))

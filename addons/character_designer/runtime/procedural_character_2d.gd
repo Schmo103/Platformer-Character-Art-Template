@@ -117,6 +117,9 @@ func _physics_process(delta: float) -> void:
 ## Runs every motion layer for [param delta] seconds and moves the bones.
 ## Called automatically each physics frame.
 func animate(delta: float) -> void:
+	if _rebuild_queued:
+		# The definition was swapped or edited since the bones were built.
+		_rebuild()
 	if _rig_root == null or definition.motion_set == null:
 		return
 	var rig_scale: float = absf(global_scale.x)
@@ -351,7 +354,12 @@ func _queue_rebuild() -> void:
 	if _rebuild_queued or not is_inside_tree():
 		return
 	_rebuild_queued = true
-	_rebuild.call_deferred()
+	_rebuild_if_queued.call_deferred()
+
+
+func _rebuild_if_queued() -> void:
+	if _rebuild_queued:
+		_rebuild()
 
 
 func _rebuild() -> void:
