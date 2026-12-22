@@ -1257,7 +1257,6 @@ inertia = 0.5
 drag = 0.16
 stiffness = 0.3
 max_bend = 0.12
-collide_with_ground = false
 smoothing = 1
 color_slot = &"mantle"
 shade_slot = &"mantle_shade"

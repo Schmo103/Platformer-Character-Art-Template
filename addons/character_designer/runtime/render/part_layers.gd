@@ -10,6 +10,8 @@ const SURFACE_SHADER: Shader = preload(
 const MARGIN: float = 48.0
 ## Most depths a style's shader can tell apart. Same as in packing.gdshaderinc.
 const MAX_DEPTH: int = 63
+## Returned by [method get_raised] for what is at its own depth.
+const NOT_RAISED: int = -1000
 ## How far parts reach from their middles, about, in character pixels.
 const PART_REACH: float = 24.0
 
@@ -20,7 +22,7 @@ class Layer:
 	var z_index: int = 0
 	## Has the depth of the item below it. See [member BodyPart.flush].
 	var flush: bool = false
-	## The bone it was drawn for, whichever way it is placed.
+	## What it is stacked with: the bone it was drawn for, or a name of its own.
 	var bone_name: StringName
 	## The bone the item is fixed to, or null for items that are placed in rig space.
 	var bone: Node2D
@@ -60,7 +62,8 @@ func _init(style: ArtStyle) -> void:
 
 ## Adds [param item], drawn over everything added before it with the same or a lower
 ## [param z_index]. It is carried by [param bone] if there is one.
-## [param bone_name] is the bone the item was made for.
+## Everything with the same [param bone_name] can be moved to another depth together. It is
+## the bone the item was made for, or another name for a group of its own.
 func add(
 	item: Node2D,
 	z_index: int,
@@ -112,6 +115,11 @@ func raise(bone_name: StringName, z_index: int) -> void:
 	if _raised.get(bone_name) != z_index:
 		_raised[bone_name] = z_index
 		_restack()
+
+
+## Returns the depth [param bone_name] was moved to, or [constant NOT_RAISED].
+func get_raised(bone_name: StringName) -> int:
+	return _raised.get(bone_name, NOT_RAISED)
 
 
 ## Puts what is on [param bone_name] back at its own depth.

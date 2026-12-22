@@ -50,6 +50,8 @@ var elbows: Dictionary[StringName, Vector2] = {}
 ## [code]position[/code] and [code]normal[/code], or an empty one if nothing was hit.
 ## Not valid when ground cannot be checked, for example while editing a scene.
 var ground_probe: Callable
+## The ground around the character as it was last seen, or null if it is never looked at.
+var ground: GroundProfile
 
 var _rig_scale: float = 1.0
 ## Goes from -1 (facing left) to 1 (facing right) during a turn.
@@ -84,7 +86,7 @@ func update(
 func _update_facing(motion_set: MotionSet, rig_scale: float) -> void:
 	var wanted: float = signf(_turn)
 	# A body that is rolled or stepping back by a clip keeps facing the same way.
-	var led: bool = action.is_moving_character() or (action.clip != null and action.clip.flies)
+	var led: bool = action.is_moving_character() or (action.clip != null and action.clip.leaves_ground())
 	if not led and absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
 		wanted = signf(input.velocity.x)
 	if motion_set.turn_time > 0.0:

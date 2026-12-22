@@ -14,6 +14,10 @@ signal finished(clip: ActionClip)
 const SHORTEST_BLEND: float = 0.05
 ## Time to leave a clip that is stopped halfway.
 const STOP_TIME: float = 0.16
+## How much faster the rest of a jump's poses are played once it has landed early.
+const LANDING_RUSH: float = 3.0
+## Part of a jump that is kept for the moment of landing, in seconds.
+const LANDING_MARGIN: float = 0.02
 
 ## The clip that is playing, or null.
 var clip: ActionClip
@@ -37,6 +41,10 @@ var _weight_at_start: float = 0.0
 ## What is left of the difference to the previous clip's pose.
 var _leftover: PackedFloat32Array = []
 var _pause: float = 0.0
+## Seconds until a jump lands, as told by [method guide_flight]. Negative when nobody tells,
+## and the clip then flies the path it was drawn with.
+var _until_landing: float = -1.0
+var _has_landed: bool = false
 
 
 ## Starts [param new_clip], from the pose of the clip that is playing if there is one.
@@ -53,6 +61,8 @@ func play(new_clip: ActionClip) -> void:
 	_released = false
 	_stopping = -1.0
 	_pause = 0.0
+	_until_landing = -1.0
+	_has_landed = false
 	_weight_at_start = weight if previous != null else 0.0
 	frame.values = _curve.sample(0.0)
 	_leftover.clear()
@@ -89,13 +99,38 @@ func is_moving_character() -> bool:
 	return clip != null and _stopping < 0.0 and clip.travels() and time < clip.lead_out()
 
 
+## Returns true while the clip has the character off the ground: climbing, or between the
+## take-off and the landing of a jump.
+func is_airborne() -> bool:
+	if clip == null or _stopping >= 0.0:
+		return false
+	return (clip.flies and clip.travels()) or (is_jumping() and not _has_landed)
+
+
+## Returns true between the take-off and the landing pose of a jump.
+func is_jumping() -> bool:
+	return clip != null and clip.jumps() and time >= clip.takes_off_at and time < clip.lands_at
+
+
+## Returns true while the clip has the body turned over, as in a roll.
+func is_spinning() -> bool:
+	return clip != null and not is_zero_approx(frame.at(ActionFrame.SPIN))
+
+
+## Tells how many seconds the jump still has to go until it lands. Call it every frame of a
+## jump that is moved by gravity, with 0 once the character is on the ground.
+func guide_flight(seconds: float) -> void:
+	_until_landing = maxf(seconds, 0.0)
+	_has_landed = _has_landed or seconds <= 0.0
+
+
 ## Works out [member velocity] for the coming frame of [param delta] seconds.
 ## [param leg_length] is in character pixels.
 func plan(delta: float, leg_length: float) -> void:
 	velocity = Vector2.ZERO
 	if not is_moving_character() or delta <= 0.0 or _pause > 0.0:
 		return
-	var next: float = time + delta * clip.speed
+	var next: float = _next_time(delta)
 	var step: Vector2 = Vector2.ZERO
 	if clip.loops and not _released and next > clip.loop_to:
 		step = _travel_at(clip.loop_to) - _travel_at(time)
@@ -103,6 +138,28 @@ func plan(delta: float, leg_length: float) -> void:
 	else:
 		step = _travel_at(next) - _travel_at(time)
 	velocity = step * leg_length / 100.0 / delta
+	if is_jumping() and _until_landing >= 0.0:
+		# A thrown body keeps its speed over the ground.
+		var distance: Vector2 = _travel_at(clip.lands_at) - _travel_at(clip.takes_off_at)
+		var speed: float = distance.x * leg_length / 100.0 / get_flight_time()
+		velocity = Vector2(speed, 0.0)
+
+
+## Returns how many seconds the jump of the clip lasts over level ground.
+func get_flight_time() -> float:
+	return maxf((clip.lands_at - clip.takes_off_at) / clip.speed, 0.01)
+
+
+## Returns the moment of the clip that comes [param delta] seconds from now.
+func _next_time(delta: float) -> float:
+	var next: float = time + delta * clip.speed
+	if not is_jumping() or _until_landing < 0.0:
+		return next
+	if _has_landed:
+		return minf(time + delta * clip.speed * LANDING_RUSH, clip.lands_at)
+	# Spread what is left of the jump over the time it still takes.
+	var last: float = clip.lands_at - LANDING_MARGIN
+	return move_toward(time, last, (last - time) * delta / maxf(_until_landing, delta))
 
 
 ## Moves on by [param delta] seconds. [param step] is how far the character really moved
@@ -113,9 +170,14 @@ func advance(delta: float, step: Vector2, leg_length: float) -> void:
 	if _pause > 0.0:
 		_pause -= delta
 		return
-	moved += step * 100.0 / leg_length
 	var before: float = time
-	time += delta * clip.speed
+	var was_jumping: bool = is_jumping() and _until_landing >= 0.0
+	time = _next_time(delta)
+	if was_jumping:
+		# The body flies as gravity has it. The feet stay with it as they were drawn.
+		moved = _travel_at(time)
+	else:
+		moved += step * 100.0 / leg_length
 	if clip.loops and not _released and time >= clip.loop_to and clip.loop_to > clip.loop_from:
 		time -= clip.loop_to - clip.loop_from
 		moved -= _travel_at(clip.loop_to) - _travel_at(clip.loop_from)

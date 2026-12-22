@@ -71,7 +71,7 @@ func update(delta: float) -> void:
 		var velocity: Vector2 = character.plan_action_velocity(delta)
 		offset += velocity * delta
 		_fall_speed = 0.0
-		character.motion.set_state(velocity, not character.get_action().flies, Vector2.UP)
+		character.motion.set_state(velocity, not character.is_action_airborne(), Vector2.UP)
 	elif character.get_action() == null:
 		_fall(delta)
 

@@ -10,8 +10,11 @@ extends MotionLayer
 const SHORTEST_REACH: float = 0.3
 ## Share of the walk or run speed from which its hold is fully on.
 const FULL_HOLD: float = 0.55
-## How far a full turn of the chest carries each shoulder, in leg lengths.
+## How far a full turn of the chest carries a shoulder over the chest, in leg lengths.
 const CHEST_SHIFT: float = 0.2
+## Share of that for the other shoulder, which goes back. The chest is already seen almost
+## as wide as it is, so a shoulder that goes further out comes off the body.
+const CHEST_WIDENING: float = 0.2
 
 ## Forearm of the hand that holds the weapon.
 @export var near_forearm: StringName = &"forearm_front":
@@ -98,12 +101,23 @@ func _stand(
 	var lean: float = deg_to_rad(_mix(holds, shares, &"torso")) * weight
 	pose.add_rotation(spine_bone, lean)
 	pose.add_rotation(head_bone, -lean)
-	var shift: float = _mix(holds, shares, &"chest_turn") * CHEST_SHIFT * context.leg_length
+	var turn: float = _mix(holds, shares, &"chest_turn")
 	for forearm: StringName in [near_forearm, far_forearm]:
 		var bone: BoneDefinition = context.rig.find_bone(forearm)
 		if bone != null:
+			var shift: float = shoulder_shift(context, bone.parent_name, turn)
 			pose.add_offset(bone.parent_name, Vector2(shift * weight, 0.0))
-			shift = -shift
+			turn = -turn
+
+
+## Returns how far the shoulder of [param upper_arm] moves toward the front when the chest
+## turns it that way by [param turn], from -1 to 1. In character pixels.
+static func shoulder_shift(context: MotionContext, upper_arm: StringName, turn: float) -> float:
+	var shift: float = turn * CHEST_SHIFT * context.leg_length
+	var bone: BoneDefinition = context.rig.find_bone(upper_arm)
+	if bone != null and signf(bone.rest_position.x) == signf(turn):
+		shift *= CHEST_WIDENING
+	return shift
 
 
 func _hold(

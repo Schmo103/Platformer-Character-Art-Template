@@ -191,7 +191,8 @@ func mirror(axis_x: float, axis_speed: float = 0.0) -> void:
 
 ## Advances the cloth by [param delta] seconds.
 ## [param target] is where every point would be with no physics; its first row is where
-## the cloth is pinned. Points are kept above [param floor_y] unless it is NAN.
+## the cloth is pinned. [param floors] is the height of the ground under each
+## point, or empty for no ground.
 ## [param air_velocity] is how fast the cloth's surroundings move past it on top of real
 ## movement, for a character that runs in place, like in the designer's preview.
 func step(
@@ -199,7 +200,7 @@ func step(
 	target: PackedVector2Array,
 	gravity: Vector2,
 	capsules: Array[Capsule],
-	floor_y: float,
+	floors: PackedFloat32Array,
 	air_velocity: Vector2 = Vector2.ZERO
 ) -> void:
 	if points.size() != target.size() or columns == 0 or delta <= 0.0:
@@ -215,7 +216,7 @@ func step(
 			limbs = []
 			for limb: int in capsules.size():
 				limbs.append(capsules[limb].blended_from(_last_capsules[limb], share))
-		_substep(frame / count, target, share, gravity, limbs, floor_y, air_velocity)
+		_substep(frame / count, target, share, gravity, limbs, floors, air_velocity)
 	_last_target = target.duplicate()
 	_last_capsules = capsules.duplicate()
 
@@ -226,7 +227,7 @@ func _substep(
 	share: float,
 	gravity: Vector2,
 	capsules: Array[Capsule],
-	floor_y: float,
+	floors: PackedFloat32Array,
 	air_velocity: Vector2
 ) -> void:
 	var keep: float = pow(1.0 - clampf(drag, 0.0, 1.0), delta * 60.0)
@@ -247,7 +248,7 @@ func _substep(
 	for _pass: int in PASSES:
 		_hold_rows_together(pinned)
 		_hold_columns(pinned, goals)
-		_keep_clear(pinned, capsules, floor_y)
+		_keep_clear(pinned, capsules, floors)
 	for index: int in range(pinned, points.size()):
 		_velocities[index] = (points[index] - _pushes[index] - before[index]) / delta
 
@@ -316,7 +317,7 @@ func _hold_apart(upper: int, lower: int, nearest: float, furthest: float, fixed:
 
 ## Pushes points to their column's side of every limb, and above the floor. Fitted rows
 ## below the pinned edge give way too, as a coat's waist does to a raised thigh.
-func _keep_clear(pinned: int, capsules: Array[Capsule], floor_y: float) -> void:
+func _keep_clear(pinned: int, capsules: Array[Capsule], floors: PackedFloat32Array) -> void:
 	for index: int in range(columns, points.size()):
 		var column: int = index % columns
 		var start: Vector2 = points[index]
@@ -324,6 +325,6 @@ func _keep_clear(pinned: int, capsules: Array[Capsule], floor_y: float) -> void:
 			var side: int = capsule.sides[column] if column < capsule.sides.size() else 0
 			if side != 0:
 				points[index].x += capsule.push_for(points[index], side) * side
-		if index >= pinned and not is_nan(floor_y):
-			points[index].y = minf(points[index].y, floor_y)
+		if index >= pinned and not floors.is_empty():
+			points[index].y = minf(points[index].y, floors[index])
 		_pushes[index] += points[index] - start

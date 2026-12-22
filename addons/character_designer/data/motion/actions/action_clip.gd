@@ -123,6 +123,20 @@ enum Legs {
 		flies = value
 		emit_changed()
 
+## The clip is a jump that takes off at this moment. From here to [member lands_at] the
+## character is thrown and gravity decides how it flies: the poses in between are played
+## faster or slower, so that the landing pose comes when the feet meet the ground.
+@export_range(0.0, 20.0, 0.001, "suffix:s") var takes_off_at: float = 0.0:
+	set(value):
+		takes_off_at = value
+		emit_changed()
+
+## The jump lands at this moment. No later than [member takes_off_at] means no jump.
+@export_range(0.0, 20.0, 0.001, "suffix:s") var lands_at: float = 0.0:
+	set(value):
+		lands_at = value
+		emit_changed()
+
 ## Clip to go on with when this one ends.
 @export var then: ActionClip:
 	set(value):
@@ -152,6 +166,21 @@ enum Legs {
 ## Returns whether the clip hits something at some point.
 func strikes() -> bool:
 	return strike_to > strike_from
+
+
+## Returns whether the clip is a jump.
+func jumps() -> bool:
+	return lands_at > takes_off_at
+
+
+## Returns whether the clip takes the character off the ground.
+func leaves_ground() -> bool:
+	return flies or jumps()
+
+
+## Returns whether the clip only makes sense for a character that stands on the ground.
+func needs_ground() -> bool:
+	return legs == Legs.ALWAYS
 
 
 ## Returns whether the clip moves the character along by itself.

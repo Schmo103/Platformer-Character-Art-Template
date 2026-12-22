@@ -380,7 +380,7 @@ func _update_playground(delta: float, motion_set: MotionSet) -> void:
 	_clips.update_time(delta)
 	if _character.is_action_moving_body():
 		var speed: Vector2 = _character.plan_action_velocity(delta)
-		var flies: bool = _character.get_action().flies
+		var flies: bool = _character.is_action_airborne()
 		_playground.carry(delta, _terrain, speed, flies, _character.motion)
 		_show_playground(delta)
 		return

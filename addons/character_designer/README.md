@@ -165,6 +165,9 @@ A clip is a list of `ActionKey`s, and the body flows through them without stoppi
 - An arm is an angle and a reach, where 100 is a straight arm. The near hand holds the weapon.
 - `follow_through` makes the hips lead and the weapon trail, so a blow travels up through the body.
 - `travel` moves the whole character. Feet stay where they are on the ground while the body passes over them.
+- `takes_off_at` and `lands_at` make the clip a jump. Between them gravity moves the body, so it falls off ledges and lands on slopes, and the poses are timed to the real landing. `flies` is only for climbing, where the character holds on to something.
+- A clip with `keeps_hold` lets the far hand go of a two-handed weapon. Set `far_hand_on_weapon` to 1 in its keys to keep it there.
+- You don't need to pose anything exactly on the ground. Bodies that go down rest on it as they are drawn, and limbs and weapons that would go into the floor, a slope or a wall give way (`BodyGround`).
 - `next_from` is when a combo may go on. `strike_from` and `strike_to` are when the weapon can hit.
 - `loops` repeats the part from `loop_from` to `loop_to` until it is released, like a held guard.
 
@@ -179,7 +182,7 @@ if Input.is_action_just_released("block"):
 	character.release_action()
 ```
 
-`action_started`, `action_struck` and `action_finished` tell your game when to open a hitbox or give control back. `pause_action(seconds)` holds the pose for a moment when a blow lands. Clips such as rolls move the character: `PlatformerController2D` does this through its `character` property, and your own controller can ask `is_action_moving_body()` and use `plan_action_velocity(delta)` as the body's velocity.
+`action_started`, `action_struck` and `action_finished` tell your game when to open a hitbox or give control back. `pause_action(seconds)` holds the pose for a moment when a blow lands. Clips such as rolls move the character: `PlatformerController2D` does this through its `character` property, and your own controller can ask `is_action_moving_body()` and use `plan_action_velocity(delta)` as the body's velocity. For jumps, throw the body when `is_action_jumping()` turns true, let your gravity pull it, and tell `guide_action_flight(seconds)` every frame how long it still has until it lands.
 
 ## Use a character in a game
 

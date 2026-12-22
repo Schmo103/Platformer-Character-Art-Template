@@ -44,9 +44,6 @@ class HeldPose:
 	var firmness: float = 0.0
 
 
-## A body turned this far lies on the ground instead of standing on it.
-const TIPPED_OVER: float = deg_to_rad(50.0)
-
 var rotations: Dictionary[StringName, float] = {}
 var offsets: Dictionary[StringName, Vector2] = {}
 var scales: Dictionary[StringName, Vector2] = {}
@@ -61,12 +58,6 @@ var far_arm_in_front: bool = false
 var spin: float = 0.0
 ## Point the body spins around, in rig space.
 var spin_center: Vector2 = Vector2.ZERO
-## Points of the body that may touch the ground while it rolls or lies down, as bone names
-## and how thick the body is there, in character pixels. Empty for a body in the air.
-var ground_contacts: Dictionary[StringName, float] = {}
-## The same for bones of which only the joint counts, such as the shoulder of an arm that may
-## hang below the body.
-var ground_joints: Dictionary[StringName, float] = {}
 ## Scale of the whole body around the feet, for squash and stretch. Layers multiply into it.
 var body_scale: Vector2 = Vector2.ONE
 
@@ -81,8 +72,6 @@ func reset() -> void:
 	held = null
 	far_arm_in_front = false
 	spin = 0.0
-	ground_contacts.clear()
-	ground_joints.clear()
 	body_scale = Vector2.ONE
 
 
@@ -113,38 +102,25 @@ func get_offset(bone: StringName) -> Vector2:
 
 ## Turns the whole pose by [member spin]. Call it after every layer has run.
 func apply_spin(bones: Array[BoneDefinition]) -> void:
-	if is_zero_approx(spin):
+	turn_around(bones, spin_center, spin)
+
+
+## Turns the whole pose around [param center] by [param angle].
+func turn_around(bones: Array[BoneDefinition], center: Vector2, angle: float) -> void:
+	if is_zero_approx(angle):
 		return
 	for bone: BoneDefinition in bones:
 		if bone.is_root():
 			var origin: Vector2 = bone.rest_position + get_offset(bone.name)
-			var turned: Vector2 = (origin - spin_center).rotated(spin) + spin_center
-			add_offset(bone.name, turned - origin)
-			add_rotation(bone.name, spin)
-	_rest_on_ground(bones)
+			add_offset(bone.name, (origin - center).rotated(angle) + center - origin)
+			add_rotation(bone.name, angle)
 
 
-## Moves a turned body up or down so that its lowest point touches the ground, at rig y 0,
-## whatever its size and pose.
-func _rest_on_ground(bones: Array[BoneDefinition]) -> void:
-	if ground_contacts.is_empty():
-		return
-	var lowest: float = -INF
-	var transforms: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
-		bones, self
-	)
-	for bone: BoneDefinition in bones:
-		if ground_contacts.has(bone.name):
-			var place: Transform2D = transforms[bone.name]
-			var deepest: float = maxf(place.origin.y, (place * bone.tip).y)
-			lowest = maxf(lowest, deepest + ground_contacts[bone.name])
-		if ground_joints.has(bone.name):
-			lowest = maxf(lowest, transforms[bone.name].origin.y + ground_joints[bone.name])
-	# An upright body stands on its feet, so this comes in as the body tips over.
-	var tipped: float = smoothstep(0.0, TIPPED_OVER, absf(wrapf(spin, -PI, PI)))
+## Moves the whole pose by [param amount], in rig space.
+func move(bones: Array[BoneDefinition], amount: Vector2) -> void:
 	for bone: BoneDefinition in bones:
 		if bone.is_root():
-			add_offset(bone.name, Vector2(0.0, -lowest * tipped))
+			add_offset(bone.name, amount)
 
 
 func set_foot_target(

@@ -200,6 +200,9 @@ func _follow_hold(pose: Pose, context: MotionContext, memory: State, item: BoneD
 		)
 		angle = lerpf(angle, on_back, held.stowed)
 	var clearance: float = lerpf(ground_clearance, 0.0, held.firmness)
+	if context.ground != null:
+		# The weapon of a clip is kept out of the real ground later on, by [BodyGround].
+		clearance = lerpf(ground_clearance, -length, held.firmness)
 	var direction: Vector2 = direction_at(angle)
 	if context.air_amount < 0.5 and is_zero_approx(pose.spin):
 		direction = keep_off_ground(direction, grip, length + held.slide, clearance)

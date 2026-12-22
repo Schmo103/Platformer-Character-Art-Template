@@ -1,0 +1,128 @@
+class_name GroundProfile
+extends RefCounted
+## The shape of the ground around a character: how high it is at every spot near the feet.
+##
+## Heights are in rig space, where y points down and the feet stand on y 0. Where there is
+## no ground, such as past a ledge, the height is [constant NONE].
+
+## Height where there is nothing to stand on.
+const NONE: float = INF
+## Spots looked at, spread evenly over the width.
+const SPOTS: int = 13
+## How far to each side of the character the ground is looked at, in leg lengths.
+const REACH: float = 2.2
+## How far above and below the feet ground is looked for, in leg lengths.
+const ABOVE: float = 0.9
+const BELOW: float = 1.6
+## Two spots next to each other with ground this much steeper than wide between them are the
+## top and bottom of a step.
+const STEP_STEEPNESS: float = 1.5
+## Extra looks taken to find where a ledge ends.
+const EDGE_LOOKS: int = 4
+
+var _heights: PackedFloat32Array = []
+## Between each spot and the next, where the ground of the first gives way to that of the
+## second, from 0 to 1. Only used at ledges and steps.
+var _edges: PackedFloat32Array = []
+var _reach: float = 1.0
+var _rig_to_world: Transform2D = Transform2D.IDENTITY
+var _world_to_rig: Transform2D = Transform2D.IDENTITY
+
+
+## Looks at the ground around the character. [param mask] are the physics layers of ground.
+func look(context: MotionContext, mask: int) -> void:
+	_reach = REACH * context.leg_length
+	_rig_to_world = context.rig_to_world
+	_world_to_rig = context.rig_to_world.affine_inverse()
+	_heights.resize(SPOTS)
+	_heights.fill(NONE)
+	_edges.resize(SPOTS)
+	_edges.fill(0.5)
+	if context.ground_probe.is_valid():
+		for spot: int in SPOTS:
+			_heights[spot] = _look_at(_spot_x(spot), context, mask)
+		for spot: int in SPOTS - 1:
+			if _is_edge(spot):
+				_edges[spot] = _find_edge(spot, context, mask)
+	if context.input.on_floor and not has_ground():
+		_heights.fill(0.0)
+
+
+func _spot_x(spot: float) -> float:
+	return lerpf(-_reach, _reach, spot / (SPOTS - 1))
+
+
+func _look_at(x: float, context: MotionContext, mask: int) -> float:
+	var hit: Dictionary = context.ground_probe.call(
+		_rig_to_world * Vector2(x, -ABOVE * context.leg_length),
+		_rig_to_world * Vector2(x, BELOW * context.leg_length),
+		mask
+	)
+	return NONE if hit.is_empty() else (_world_to_rig * (hit["position"] as Vector2)).y
+
+
+## Returns whether the ground breaks off between [param spot] and the next.
+func _is_edge(spot: int) -> bool:
+	var from: float = _heights[spot]
+	var to: float = _heights[spot + 1]
+	if from == NONE or to == NONE:
+		return from != to
+	return absf(to - from) > STEP_STEEPNESS * 2.0 * _reach / (SPOTS - 1)
+
+
+func _find_edge(spot: int, context: MotionContext, mask: int) -> float:
+	var least: float = 0.0
+	var most: float = 1.0
+	for look: int in EDGE_LOOKS:
+		var middle: float = (least + most) / 2.0
+		var height: float = _look_at(_spot_x(spot + middle), context, mask)
+		if _is_like(height, _heights[spot], _heights[spot + 1]):
+			least = middle
+		else:
+			most = middle
+	return (least + most) / 2.0
+
+
+## Returns whether [param height] is nearer to [param one] than to [param other].
+func _is_like(height: float, one: float, other: float) -> bool:
+	if height == NONE or one == NONE or other == NONE:
+		return (height == NONE) == (one == NONE)
+	return absf(height - one) <= absf(height - other)
+
+
+## Returns whether there is any ground near.
+func has_ground() -> bool:
+	for height: float in _heights:
+		if height != NONE:
+			return true
+	return false
+
+
+## Returns the height of the ground at [param x], in rig space.
+func height_at(x: float) -> float:
+	if _heights.is_empty():
+		return NONE
+	var place: float = clampf((x + _reach) / (2.0 * _reach), 0.0, 1.0) * (SPOTS - 1)
+	var left: int = mini(int(place), SPOTS - 2)
+	var part: float = place - left
+	if _is_edge(left):
+		return _heights[left] if part < _edges[left] else _heights[left + 1]
+	if _heights[left] == NONE:
+		return NONE
+	return lerpf(_heights[left], _heights[left + 1], part)
+
+
+## Returns the same for a spot in the world, as a world height.
+func world_height_at(spot: Vector2) -> float:
+	var x: float = (_world_to_rig * spot).x
+	var height: float = height_at(x)
+	return NONE if height == NONE else (_rig_to_world * Vector2(x, height)).y
+
+
+## Returns the angle of the ground between two spots, positive downhill toward the front.
+func slope_between(back: float, front: float) -> float:
+	var from: float = height_at(back)
+	var to: float = height_at(front)
+	if from == NONE or to == NONE or front - back < 1.0:
+		return 0.0
+	return atan2(to - from, front - back)

@@ -183,7 +183,7 @@ const RESHAPE_GRID: Vector2i = Vector2i(5, 8)
 		lets_out = value
 		emit_changed()
 
-## Keeps the cloth above the ground under the feet while standing.
+## Keeps the cloth above the ground around the character.
 @export var collide_with_ground: bool = true:
 	set(value):
 		collide_with_ground = value

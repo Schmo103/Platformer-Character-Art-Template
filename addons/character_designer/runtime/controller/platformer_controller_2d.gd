@@ -17,6 +17,10 @@ signal jumped
 ## speed just before landing.
 signal landed(impact_speed: float)
 
+## Steps in which the way down is looked along, and how far ahead, in seconds.
+const LANDING_STEPS: int = 12
+const LANDING_LOOKAHEAD: float = 1.2
+
 ## How this body moves.
 @export var movement: PlatformerMovement = PlatformerMovement.new()
 
@@ -39,6 +43,8 @@ var _buffer_left: float = 0.0
 ## True from a jump until the jump button is let go or the jump ends.
 var _jump_held: bool = false
 var _was_on_floor: bool = true
+## True while a clip that jumps has thrown the body.
+var _is_thrown: bool = false
 
 
 func _ready() -> void:
@@ -56,6 +62,9 @@ func _physics_process(delta: float) -> void:
 	var direction: float = _axis()
 	var down_held: bool = _pressed(move_down_action)
 	var jump_down: bool = _pressed(jump_action)
+	if character != null and character.is_action_using_legs():
+		direction = 0.0
+		_buffer_left = 0.0
 	var on_floor: bool = is_on_floor()
 
 	_update_timers(delta, on_floor)
@@ -66,16 +75,16 @@ func _physics_process(delta: float) -> void:
 		velocity.x, direction, _pressed(run_action), on_floor, at_apex, delta
 	)
 	if character != null and character.is_action_moving_body():
-		var led: Vector2 = character.plan_action_velocity(delta)
-		velocity.x = led.x
 		if character.get_action().flies:
-			velocity.y = led.y
-			move_and_slide()
-			_was_on_floor = is_on_floor()
+			_climb(delta)
 			return
+		if character.is_action_jumping() and not _is_thrown:
+			_take_off()
+		velocity.x = character.plan_action_velocity(delta).x
+	_is_thrown = _is_thrown and character.is_action_jumping()
 	# Gravity is applied in two halves around the move so the arc is exact at any frame
 	# rate and a full jump reaches exactly the jump height.
-	if not on_floor:
+	if not on_floor or _is_thrown:
 		_fall(delta * 0.5, down_held)
 	if _buffer_left > 0.0 and _coyote_left > 0.0:
 		jump()
@@ -93,10 +102,64 @@ func _physics_process(delta: float) -> void:
 		_jump_held = false
 		landed.emit(falling_speed)
 	_was_on_floor = now_on_floor
+	if _is_thrown:
+		character.guide_action_flight(0.0 if now_on_floor else _time_to_landing())
+
+
+## Moves the body the way a climbing clip goes, holding on instead of falling.
+func _climb(delta: float) -> void:
+	velocity = character.plan_action_velocity(delta)
+	var going_down: bool = velocity.y > 0.0
+	move_and_slide()
+	_was_on_floor = is_on_floor()
+	if (going_down and is_on_floor()) or is_on_ceiling():
+		# Nowhere further to climb.
+		character.release_action()
+
+
+## Throws the body up just hard enough for the jump of the clip to last as long as it was
+## drawn, when it lands as high as it started.
+func _take_off() -> void:
+	_is_thrown = true
+	_jump_held = false
+	var rise: float = _thrown_gravity(-1.0)
+	var fall: float = _thrown_gravity(1.0)
+	velocity.y = -character.get_action_flight_time() / (1.0 / rise + 1.0 / sqrt(rise * fall))
+	character.guide_action_flight(character.get_action_flight_time())
+
+
+## Returns the gravity on a body thrown by a clip. It is that of a full jump.
+func _thrown_gravity(velocity_y: float) -> float:
+	var gravity: float = movement.base_gravity()
+	return gravity * movement.fall_gravity_scale if velocity_y > 0.0 else gravity
+
+
+## Returns in how many seconds a thrown body will meet the ground, by looking along its way.
+func _time_to_landing() -> float:
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var time: float = LANDING_LOOKAHEAD / LANDING_STEPS
+	var spot: Vector2 = global_position
+	var speed: Vector2 = velocity
+	for step: int in LANDING_STEPS:
+		var gravity: float = _thrown_gravity(speed.y)
+		var next: Vector2 = spot + speed * time + Vector2(0.0, gravity * time * time * 0.5)
+		if next.y > spot.y:
+			var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
+				spot, next, collision_mask, [get_rid()]
+			)
+			var hit: Dictionary = space.intersect_ray(query)
+			if not hit.is_empty():
+				var share: float = (hit["position"] as Vector2).distance_to(spot)
+				share /= maxf(next.distance_to(spot), 0.001)
+				return maxf((step + share) * time, 0.001)
+		spot = next
+		speed.y = minf(speed.y + gravity * time, movement.max_fall_speed)
+	return LANDING_LOOKAHEAD
 
 
 func _fall(time: float, down_held: bool) -> void:
-	velocity.y += movement.gravity_for(velocity.y, _jump_held, down_held) * time
+	var gravity: float = movement.gravity_for(velocity.y, _jump_held, down_held)
+	velocity.y += (_thrown_gravity(velocity.y) if _is_thrown else gravity) * time
 	velocity.y = minf(velocity.y, movement.fall_speed_limit(down_held))
 
 

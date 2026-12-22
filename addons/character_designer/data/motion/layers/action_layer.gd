@@ -8,8 +8,6 @@ extends MotionLayer
 
 ## How far a full turn of the pelvis carries each hip joint, in leg lengths.
 const HIPS_SHIFT: float = 0.12
-## Half the thickness of the body where it touches the ground, in leg lengths.
-const BODY_THICKNESS: float = 0.13
 
 ## Bone that carries the body.
 @export var hips_bone: StringName = &"hips":
@@ -66,7 +64,12 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 		_move_foot(pose, context, near_foot, ActionFrame.NEAR_FOOT_X, legs)
 		_move_foot(pose, context, far_foot, ActionFrame.FAR_FOOT_X, legs)
 	_move_arm(pose, context, far_forearm, ActionFrame.FAR_ARM_ANGLE, amount)
-	if not player.clip.keeps_hold:
+	if player.clip.keeps_hold:
+		if pose.held != null:
+			# The far hand lets go of a long weapon if the clip needs it.
+			var grip: float = player.frame.at(ActionFrame.FAR_HAND_ON_WEAPON)
+			pose.held.far_hand *= lerpf(1.0, grip, amount)
+	else:
 		_move_arm(pose, context, near_forearm, ActionFrame.NEAR_ARM_ANGLE, amount)
 		_move_weapon(pose, context, amount)
 	pose.far_arm_in_front = player.clip.far_arm_in_front and amount > 0.5
@@ -75,21 +78,13 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 		# Fading out of a full roll must not unwind it.
 		pose.spin = wrapf(pose.spin, -PI, PI) * amount
 
-	if not player.clip.flies and not is_zero_approx(pose.spin):
-		var thickness: float = BODY_THICKNESS * context.leg_length
-		for bone: StringName in [spine_bone, head_bone, hips_bone]:
-			pose.ground_contacts[bone] = thickness
-		for foot: StringName in [near_foot, far_foot]:
-			pose.ground_contacts[foot] = 0.0
-			pose.ground_contacts[_parent_of(context, foot)] = thickness * 0.5
-		for forearm: StringName in [near_forearm, far_forearm]:
-			pose.ground_joints[_parent_of(context, forearm)] = thickness
-
 
 func _legs_amount(clip: ActionClip, context: MotionContext) -> float:
 	match clip.legs:
 		ActionClip.Legs.ALWAYS:
-			return 1.0
+			# Legs let go of a floor that is no longer there, as when sliding off a ledge.
+			var is_led: bool = clip.leaves_ground() or context.action.is_spinning()
+			return 1.0 if is_led else 1.0 - context.air_amount
 		ActionClip.Legs.STANDING:
 			return (1.0 - context.move_amount) * (1.0 - context.air_amount)
 	return 0.0
@@ -108,10 +103,12 @@ func _move_body(pose: Pose, context: MotionContext, amount: float, legs: float) 
 	pose.rotations[head_bone] = lerpf(pose.get_rotation(head_bone), head, amount)
 
 	var chest: float = frame.at(ActionFrame.CHEST_TURN)
-	chest *= WeaponHoldLayer.CHEST_SHIFT * context.leg_length
 	var pelvis: float = frame.at(ActionFrame.HIPS_TURN) * HIPS_SHIFT * context.leg_length
-	_shift(pose, context, near_forearm, chest, amount)
-	_shift(pose, context, far_forearm, -chest, amount)
+	for forearm: StringName in [near_forearm, far_forearm]:
+		var joint: StringName = _parent_of(context, forearm)
+		var shift: float = WeaponHoldLayer.shoulder_shift(context, joint, chest)
+		_shift(pose, context, forearm, shift, amount)
+		chest = -chest
 	var near_shin: BoneDefinition = context.rig.find_bone(_parent_of(context, near_foot))
 	var far_shin: BoneDefinition = context.rig.find_bone(_parent_of(context, far_foot))
 	if near_shin != null and far_shin != null:

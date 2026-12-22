@@ -21,7 +21,7 @@ func _simulate(
 	air: Vector2 = Vector2.ZERO
 ) -> void:
 	for _frame: int in frames:
-		cloth.step(1.0 / 60.0, target, Vector2(0, 900), capsules, NAN, air)
+		cloth.step(1.0 / 60.0, target, Vector2(0, 900), capsules, [], air)
 
 
 func test_rest_grid_hangs_and_flares() -> void:
@@ -191,7 +191,7 @@ func test_a_long_hitch_is_split_into_steady_steps() -> void:
 	var grid: PackedVector2Array = _hanging_cloth().get_rest_grid()
 	var cloth: VerletCloth = VerletCloth.new()
 	cloth.reset(grid, 3)
-	cloth.step(0.5, grid, Vector2(0, 900), [], NAN)
+	cloth.step(0.5, grid, Vector2(0, 900), [], [])
 	for index: int in cloth.points.size():
 		assert_almost_eq(cloth.points[index], grid[index], Vector2.ONE * 2.0)
 
@@ -220,14 +220,14 @@ func test_mirror_keeps_speed_relative_to_the_character() -> void:
 	# Let the cloth settle into moving along with a character at 120 px/s.
 	for frame: int in 240:
 		grid = Transform2D(0.0, Vector2(2, 0)) * grid
-		cloth.step(1.0 / 60.0, grid, Vector2(0, 900), [], NAN, Vector2(120, 0))
+		cloth.step(1.0 / 60.0, grid, Vector2(0, 900), [], [], Vector2(120, 0))
 	cloth.mirror(grid[1].x, 120.0)
 	var flipped: PackedVector2Array = (
 		Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2(2.0 * grid[1].x, 0.0)) * grid
 	)
 	for frame: int in 5:
 		flipped = Transform2D(0.0, Vector2(2, 0)) * flipped
-		cloth.step(1.0 / 60.0, flipped, Vector2(0, 900), [], NAN, Vector2(120, 0))
+		cloth.step(1.0 / 60.0, flipped, Vector2(0, 900), [], [], Vector2(120, 0))
 	assert_almost_eq(cloth.points[10].x, flipped[10].x, 1.0, "turning around doesn't swing it")
 
 

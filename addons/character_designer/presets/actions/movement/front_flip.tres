@@ -147,4 +147,5 @@ next_from = 0.8
 keys = Array[ExtResource("1_m2vu1")]([SubResource("Resource_p3quy"), SubResource("Resource_j8kal"), SubResource("Resource_v5adk"), SubResource("Resource_oov7d"), SubResource("Resource_l8lvj"), SubResource("Resource_fknis"), SubResource("Resource_jo8eh"), SubResource("Resource_4v413"), SubResource("Resource_efjrj")])
 legs = 0
 follow_through = 0.0
-flies = true
+takes_off_at = 0.12
+lands_at = 0.73

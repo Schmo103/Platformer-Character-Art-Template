@@ -19,8 +19,18 @@ signal action_struck(clip: ActionClip)
 ## Emitted when a clip has ended or another took over.
 signal action_finished(clip: ActionClip)
 
-## Depth just above the weapon and below the hand that holds it.
-const FAR_ARM_DEPTH: int = 24
+## Depth of the far arm while it reaches across the body: over the clothes of the chest, under
+## the near arm, the head and whatever lies on the shoulders.
+const FAR_ARM_DEPTH: int = 7
+## Depth of the far hand while it holds the weapon: just above the weapon.
+const FAR_HAND_DEPTH: int = 24
+## Depth of a near arm that is raised past the head: over the head, under the weapon.
+const RAISED_ARM_DEPTH: int = 23
+## Where the hand starts on a forearm, as a share of its length.
+const HAND_START: float = 0.8
+## The near arm goes over the head when raised further than this, and back below the other.
+const OVERHEAD_ANGLE: float = deg_to_rad(105.0)
+const BESIDE_HEAD_ANGLE: float = deg_to_rad(90.0)
 
 ## Depth of a weapon that is put away on the back.
 const BACK_DEPTH: int = -8
@@ -91,7 +101,10 @@ var _pose: Pose = Pose.new()
 var _turn_view: TurnView = TurnView.new()
 var _rebuild_queued: bool = false
 var _trail: SwingTrail
-var _far_forearm: StringName = &""
+## The layer that plays clips, if the character has one. It knows which bones are which.
+var _action_layer: ActionLayer
+## Keeps the body out of the ground, or null for a character without an [ActionLayer].
+var _ground: BodyGround
 
 
 func _init() -> void:
@@ -124,7 +137,6 @@ func animate(delta: float) -> void:
 		return
 	var rig_scale: float = absf(global_scale.x)
 	_context.ground_probe = _pick_ground_probe()
-	var previous_facing: int = _context.facing
 	_context.update(definition.motion_set, delta, rig_scale, _rig_root.global_transform)
 	_rig_root.scale = Vector2(_context.facing, 1.0)
 	_context.rig_to_world = _rig_root.global_transform
@@ -136,13 +148,10 @@ func animate(delta: float) -> void:
 		if layer != null and layer.enabled:
 			layer.apply(_pose, _context, _get_layer_state(layer))
 	_pose.apply_spin(_context.bones_parent_first)
-	_stack_far_arm()
-	_let_out_limbs()
+	if _ground != null:
+		_ground.apply(_pose, _context)
+	_stack_arms()
 	_apply_pose()
-	if _context.facing != previous_facing:
-		# Turn around in one frame; with physics interpolation on, the flip would
-		# otherwise be drawn squashed flat in between.
-		_rig_root.reset_physics_interpolation()
 	for part: PosedPartRenderer in _posed_parts:
 		part.update_pose(_bones, _context)
 	if _context.is_turning():
@@ -201,6 +210,34 @@ func get_action_time() -> float:
 ## [method plan_action_velocity] then.
 func is_action_moving_body() -> bool:
 	return _context.action.is_moving_character()
+
+
+## Returns true while a clip has the character off the ground, climbing or jumping.
+func is_action_airborne() -> bool:
+	return _context.action.is_airborne()
+
+
+## Returns true between the take-off and the landing pose of a clip that jumps.
+func is_action_jumping() -> bool:
+	return _context.action.is_jumping()
+
+
+## Returns how many seconds the jump of the clip lasts over level ground.
+func get_action_flight_time() -> float:
+	return _context.action.get_flight_time()
+
+
+## Tells how many seconds a jump still has to go until it lands, 0 once it has. The poses of
+## the clip are timed to it. [PlatformerController2D] does this for you.
+func guide_action_flight(seconds: float) -> void:
+	_context.action.guide_flight(seconds)
+
+
+## Returns true while a clip needs both feet for itself, so that the character should not
+## walk or jump meanwhile.
+func is_action_using_legs() -> bool:
+	var player: ActionPlayer = _context.action
+	return player.clip != null and player.clip.needs_ground() and player.time < player.clip.lead_out()
 
 
 ## Returns the speed, in world pixels per second, at which the clip moves the body during the
@@ -277,30 +314,65 @@ func _physics_ground_probe(from: Vector2, to: Vector2, mask: int) -> Dictionary:
 	return get_world_2d().direct_space_state.intersect_ray(query)
 
 
-## Draws the far forearm over the weapon while it holds it.
-func _stack_far_arm() -> void:
-	if _far_forearm.is_empty():
+## Puts the arms and the weapon in front of or behind the body, by where they are now.
+func _stack_arms() -> void:
+	if _action_layer == null:
 		return
-	if _pose.far_arm_in_front:
-		_layers.raise(_far_forearm, FAR_ARM_DEPTH)
-	else:
-		_layers.lower(_far_forearm)
-	if _trail != null:
-		if _pose.held != null and _pose.held.stowed > 0.5:
-			_layers.raise(_trail.bone, BACK_DEPTH)
+	var far_fore: StringName = _action_layer.far_forearm
+	var far_upper: StringName = definition.rig.find_bone(far_fore).parent_name
+	var holds: bool = _pose.held != null and _pose.held.far_hand > 0.5
+	for bone_name: StringName in [far_upper, far_fore]:
+		if _pose.far_arm_in_front:
+			_layers.raise(bone_name, FAR_ARM_DEPTH)
 		else:
-			_layers.lower(_trail.bone)
+			_layers.lower(bone_name)
+	if holds:
+		_layers.raise(_hand_of(far_fore), FAR_HAND_DEPTH)
+	elif _pose.far_arm_in_front:
+		_layers.raise(_hand_of(far_fore), FAR_ARM_DEPTH)
+	else:
+		_layers.lower(_hand_of(far_fore))
+	if _pose.held != null and _pose.held.stowed > 0.5:
+		_layers.raise(_action_layer.item_bone, BACK_DEPTH)
+	else:
+		_layers.lower(_action_layer.item_bone)
+	_stack_near_arm()
 
 
-## Draws raised arms in front of the cloth that covers them while they hang down.
-func _let_out_limbs() -> void:
-	for limb: StringName in _covered_limbs:
-		var bone: BoneDefinition = definition.rig.find_bone(limb)
-		var raised: float = absf(wrapf(bone.rest_rotation + _pose.get_rotation(limb), -PI, PI))
-		if raised > LIMB_OUT_ANGLE:
-			_layers.raise(limb, _covered_limbs[limb])
-		elif raised < LIMB_UNDER_ANGLE:
-			_layers.lower(limb)
+## Draws the near arm in front of the cloth that covers it while it hangs down, once it is
+## raised, and in front of the head when it is up there.
+func _stack_near_arm() -> void:
+	var limb: StringName = definition.rig.find_bone(_action_layer.near_forearm).parent_name
+	var bone: BoneDefinition = definition.rig.find_bone(limb)
+	var angle: float = bone.rest_rotation + _pose.get_rotation(limb)
+	var raised: float = absf(wrapf(angle, -PI, PI))
+	var depth: int = _layers.get_raised(limb)
+	if raised > OVERHEAD_ANGLE or (raised > BESIDE_HEAD_ANGLE and depth == RAISED_ARM_DEPTH):
+		_layers.raise(limb, RAISED_ARM_DEPTH)
+	elif _covered_limbs.has(limb) and (
+		raised > LIMB_OUT_ANGLE or (raised > LIMB_UNDER_ANGLE and depth != PartLayers.NOT_RAISED)
+	):
+		_layers.raise(limb, _covered_limbs[limb])
+	else:
+		_layers.lower(limb)
+
+
+## Returns the name under which the hand of [param forearm] is stacked, apart from the rest
+## of the arm.
+func _hand_of(forearm: StringName) -> StringName:
+	return StringName(forearm + "/hand")
+
+
+## Returns whether [param part] is the hand on the end of the far forearm.
+func _is_far_hand(part: BodyPart) -> bool:
+	if _action_layer == null or part.bone_name != _action_layer.far_forearm:
+		return false
+	var shape: ShapePart = part as ShapePart
+	if shape == null or shape is BendPart:
+		return false
+	var tip: Vector2 = definition.rig.find_bone(part.bone_name).tip
+	var middle: Vector2 = Transform2D(part.rotation, part.offset) * TurnView.center_of(shape.points)
+	return middle.dot(tip) / tip.length_squared() > HAND_START
 
 
 func _draw_trail(delta: float) -> void:
@@ -374,10 +446,15 @@ func _rebuild() -> void:
 		return
 	_rig_root = Node2D.new()
 	_rig_root.name = "Rig"
+	# The character as a whole glides between physics frames, but its parts have to move
+	# together: sleeves and cloth are redrawn once per physics frame, so a hand that was
+	# interpolated by itself would trail behind its arm.
+	_rig_root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_rig_root, false, Node.INTERNAL_MODE_BACK)
 	_context.rig = definition.rig
 	_context.bones_parent_first = definition.rig.bones_parent_first()
 	_context.leg_length = _measure_leg()
+	_find_ground_layers()
 	_build_bones()
 	_build_parts(definition)
 	_build_trail()
@@ -399,7 +476,9 @@ func _clear() -> void:
 	if is_instance_valid(_trail):
 		_trail.queue_free()
 	_trail = null
-	_far_forearm = &""
+	_action_layer = null
+	_ground = null
+	_context.ground = null
 	_context.action.stop()
 
 
@@ -417,16 +496,39 @@ func _measure_leg() -> float:
 	return 48.0
 
 
+## Finds the layer that plays clips and measures the body for lying on the ground.
+func _find_ground_layers() -> void:
+	if definition.motion_set == null:
+		return
+	var legs: LegIKLayer = null
+	for layer: MotionLayer in definition.motion_set.layers:
+		if layer is ActionLayer:
+			_action_layer = layer as ActionLayer
+		elif layer is LegIKLayer:
+			legs = layer as LegIKLayer
+	if _action_layer == null:
+		return
+	for forearm: StringName in [_action_layer.near_forearm, _action_layer.far_forearm]:
+		var bone: BoneDefinition = definition.rig.find_bone(forearm)
+		if bone == null or bone.is_root():
+			_action_layer = null
+			return
+	if legs != null and legs.use_ground_rays:
+		_ground = BodyGround.new()
+		_ground.setup(definition, _action_layer, legs.ground_mask)
+		_context.ground = _ground.profile
+
+
 func _build_trail() -> void:
 	if definition.motion_set == null:
 		return
 	for layer: MotionLayer in definition.motion_set.layers:
 		if layer is ActionLayer:
-			_far_forearm = (layer as ActionLayer).far_forearm
 			var item: StringName = (layer as ActionLayer).item_bone
 			if _bones.has(item) and definition.weapon != null:
 				_trail = SwingTrail.new()
 				_trail.bone = item
+				_trail.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 				add_child(_trail, false, Node.INTERNAL_MODE_BACK)
 
 
@@ -468,7 +570,10 @@ func _build_parts(built: CharacterDefinition) -> void:
 			continue
 		var renderer: Node2D = _create_renderer(part, built.palette, style)
 		if renderer != null:
-			_layers.add(renderer, part.z_index, part.flush, bone, part.bone_name)
+			var stack: StringName = part.bone_name
+			if _is_far_hand(part):
+				stack = _hand_of(stack)
+			_layers.add(renderer, part.z_index, part.flush, bone, stack)
 	_layers.finish()
 	_rig_root.add_child(_layers.node)
 

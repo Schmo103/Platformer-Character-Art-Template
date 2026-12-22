@@ -8,6 +8,9 @@ extends PosedPartRenderer
 
 ## Share of a bone's drawn thickness used as its collision radius.
 const THICKNESS_SHARE: float = 0.85
+## How long, and how strongly, cloth is pulled back into shape after a roll.
+const UNTANGLE_TIME: float = 0.4
+const UNTANGLE_STIFFNESS: float = 0.5
 
 var _part: ClothPart
 var _rest_grid: PackedVector2Array = []
@@ -15,6 +18,8 @@ var _cloth: VerletCloth = VerletCloth.new()
 ## Collision bones: name, tip, radius in character pixels, and the side of the bone each
 ## column stays on, worked out from the rest pose.
 var _colliders: Array[Dictionary] = []
+## 1 while the body is turned over, going to 0 afterwards.
+var _tangled: float = 0.0
 var _facing: int = 1
 var _last_root_position: Vector2 = Vector2.INF
 ## Column ranges drawn by this node and by [member _front], as [first, last].
@@ -158,12 +163,13 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 		or _cloth.points[0].distance_to(target[0]) > _part.snap_distance
 	):
 		_cloth.reset(target, _part.columns)
-	var floor_y: float = NAN
 	var air_velocity: Vector2 = _follow_character(context)
-	if _part.collide_with_ground and context.input.on_floor:
-		floor_y = get_parent().global_position.y
+	var floors: PackedFloat32Array = []
+	if _part.collide_with_ground and context.ground != null and context.ground.has_ground():
+		for point: Vector2 in _cloth.points:
+			floors.append(context.ground.world_height_at(point))
 	_cloth.drag = _part.drag
-	_cloth.stiffness = _part.stiffness
+	_cloth.stiffness = _part.stiffness + _untangle(context)
 	_cloth.max_bend = _part.max_bend
 	_cloth.pinned_rows = _part.fitted_rows
 	_cloth.step(
@@ -171,7 +177,7 @@ func update_pose(bones: Dictionary[StringName, Node2D], context: MotionContext) 
 		target,
 		Vector2.DOWN * context.to_world_length(_part.gravity),
 		_capsules(bones, context),
-		floor_y,
+		floors,
 		air_velocity
 	)
 	_redraw_from_world(anchor)
@@ -189,6 +195,16 @@ func _follow_character(context: MotionContext) -> Vector2:
 		_cloth.carry((root_position - _last_root_position) * (1.0 - _part.inertia))
 	_last_root_position = root_position
 	return -(context.input.velocity - moved) * _part.inertia
+
+
+## Returns the extra stiffness that shakes the cloth back into shape after the body has been
+## turned over, as after a roll, which leaves it wrapped around the limbs.
+func _untangle(context: MotionContext) -> float:
+	if context.action.is_spinning():
+		_tangled = 1.0
+		return 0.0
+	_tangled = move_toward(_tangled, 0.0, context.delta / UNTANGLE_TIME)
+	return _tangled * UNTANGLE_STIFFNESS
 
 
 ## Returns how fast the character has moved sideways since the last frame.

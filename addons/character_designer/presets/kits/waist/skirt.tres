@@ -16,7 +16,6 @@ columns = 5
 rows = 6
 stiffness = 0.06
 collide_with = Array[StringName]([&"thigh_back", &"thigh_front"])
-collide_with_ground = false
 smoothing = 3
 color_slot = &"skirt"
 shade_slot = &"skirt_shade"

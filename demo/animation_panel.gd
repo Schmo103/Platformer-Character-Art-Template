@@ -34,6 +34,8 @@ const HEAVY_KEY: Key = KEY_K
 const GUARD_KEY: Key = KEY_L
 ## How long a pressed attack is remembered while another one is still going, in seconds.
 const REMEMBER_TIME: float = 0.35
+## How long a clicked animation waits for the character to land, in seconds.
+const LANDING_WAIT: float = 3.0
 ## Pause between two animations of Play all, in seconds.
 const SHOW_PAUSE: float = 0.45
 ## How long Play all keeps up a repeating animation, in seconds.
@@ -46,6 +48,8 @@ var _buttons: Dictionary[ActionClip, Button] = {}
 var _next_attack: int = 0
 var _waiting: ActionClip
 var _waiting_time: float = 0.0
+## True if the waiting animation was clicked, which breaks off the one that is playing.
+var _is_clicked: bool = false
 ## Animations left to show, while Play all is on.
 var _show_queue: Array[ActionClip] = []
 var _show_wait: float = 0.0
@@ -107,9 +111,10 @@ func _physics_process(delta: float) -> void:
 		var playing: bool = character.get_action() == clip
 		_buttons[clip].modulate = Color(1.0, 0.82, 0.4) if playing else Color.WHITE
 	_waiting_time -= delta
-	if _waiting != null and character.can_act():
-		if _waiting_time > 0.0:
-			_play(_waiting)
+	if _waiting_time <= 0.0:
+		_waiting = null
+	if _waiting != null and (character.can_act() or _is_clicked) and _has_footing(_waiting):
+		_play(_waiting)
 		_waiting = null
 	_continue_show(delta)
 
@@ -128,6 +133,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_show_queue.clear()
 		_waiting = clip
 		_waiting_time = REMEMBER_TIME
+		_is_clicked = false
 	elif clip.loops and character.get_action() == clip:
 		character.release_action()
 
@@ -163,7 +169,15 @@ func _click(clip: ActionClip) -> void:
 	if clip.loops and character.get_action() == clip:
 		character.release_action()
 	else:
-		_play(clip)
+		# Starts right away, or as soon as the character has landed.
+		_waiting = clip
+		_waiting_time = LANDING_WAIT
+		_is_clicked = true
+
+
+## Returns whether [param clip] can start here: rolls, jumps and the like need a floor.
+func _has_footing(clip: ActionClip) -> bool:
+	return not clip.needs_ground() or character.body == null or character.body.is_on_floor()
 
 
 func _play(clip: ActionClip) -> void:

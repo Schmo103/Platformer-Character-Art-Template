@@ -122,7 +122,10 @@ func _find_grounds(
 		var ground: Vector3 = Vector3(point.x, point.y, 0.0)
 		if use_ground_rays and context.ground_probe.is_valid():
 			if context.input.on_floor:
-				var found: Vector3 = _raycast_ground(point, context, ground) - ground
+				# Foot bones are a little above the sole, so the ground under them is compared
+				# to the level the character stands on, at rig y 0, not to the bone.
+				var level: Vector3 = Vector3(point.x, 0.0, 0.0)
+				var found: Vector3 = _raycast_ground(point, context, level) - level
 				_remember_contact(memory, foot, found, context.delta)
 			# Fade with the air blend so feet do not snap when leaving the ground or landing.
 			var contact: Vector3 = memory.contacts.get(foot, Vector3.ZERO)

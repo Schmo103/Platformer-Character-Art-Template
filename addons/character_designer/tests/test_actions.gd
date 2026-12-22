@@ -25,7 +25,7 @@ func _advance(character: ProceduralCharacter2D, frames: int, speed: float = 0.0)
 		var flying: bool = false
 		if character.is_action_moving_body():
 			velocity = character.plan_action_velocity(STEP)
-			flying = character.get_action().flies
+			flying = character.is_action_airborne()
 		character.position += velocity * STEP
 		character.motion.set_state(velocity, not flying, Vector2.UP)
 		character.animate(STEP)
