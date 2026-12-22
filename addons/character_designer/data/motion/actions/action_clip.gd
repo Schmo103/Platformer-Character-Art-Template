@@ -111,6 +111,13 @@ enum Legs {
 		keeps_hold = value
 		emit_changed()
 
+## The clip is made for a shield and says how it is held. Otherwise the shield keeps up its
+## guard during attacks and goes along with the arm in anything else.
+@export var moves_shield: bool = false:
+	set(value):
+		moves_shield = value
+		emit_changed()
+
 ## Lean the whole body along with a slope while it is close to the ground, as in a slide or a
 ## roll. Otherwise only the feet follow the slope and the body stays upright.
 @export var follows_slope: bool = false:
@@ -173,6 +180,11 @@ enum Legs {
 ## Returns whether the clip hits something at some point.
 func strikes() -> bool:
 	return strike_to > strike_from
+
+
+## Returns whether the clip needs the hands for something else than a weapon or a shield.
+func frees_hands() -> bool:
+	return handholds or stows_weapon
 
 
 ## Returns whether the clip is a jump.

@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_xdrrk"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_81qp5"]
+
+[sub_resource type="Resource" id="Resource_v6rce"]
+script = ExtResource("1_xdrrk")
+time = 0.05
+hips = Vector2(-14, 12)
+torso = -4.0
+head = -4.0
+chest_turn = -0.1
+hips_turn = 0.1
+near_arm = Vector2(-20, 80)
+far_arm = Vector2(92, 28)
+weapon_angle = 44.0
+shield_angle = -14.0
+shield_turn = 58.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_u325w"]
+script = ExtResource("1_xdrrk")
+time = 0.13
+hips = Vector2(-18, 17)
+torso = 4.0
+head = 6.0
+chest_turn = -0.3
+hips_turn = 0.1
+near_arm = Vector2(-26, 80)
+far_arm = Vector2(94, 30)
+weapon_angle = 40.0
+shield_angle = -3.0
+shield_turn = 58.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_14i0o"]
+script = ExtResource("1_xdrrk")
+time = 0.34
+hips = Vector2(-8, 14)
+torso = 9.0
+head = 3.0
+chest_turn = -0.5
+hips_turn = 0.1
+near_arm = Vector2(-12, 78)
+far_arm = Vector2(92, 42)
+weapon_angle = 56.0
+shield_angle = 5.0
+shield_turn = 54.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_uy3k3"]
+script = ExtResource("1_xdrrk")
+time = 0.52
+hips = Vector2(-1, 5)
+torso = 3.0
+chest_turn = -0.1
+near_arm = Vector2(10, 85)
+far_arm = Vector2(46, 58)
+weapon_angle = 62.0
+shield_angle = -2.0
+shield_turn = 56.0
+near_foot = Vector2(-1, 0)
+far_foot = Vector2(2, -1)
+
+[resource]
+script = ExtResource("2_81qp5")
+id = &"shield_blocked"
+display_name = "Blocked hit"
+kind = 4
+length = 0.6
+next_from = 0.3
+keys = Array[ExtResource("1_xdrrk")]([SubResource("Resource_v6rce"), SubResource("Resource_u325w"), SubResource("Resource_14i0o"), SubResource("Resource_uy3k3")])
+follow_through = 0.0
+keeps_hold = true
+moves_shield = true

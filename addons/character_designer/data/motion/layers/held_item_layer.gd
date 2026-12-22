@@ -175,6 +175,9 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 ## hand on it.
 func _follow_hold(pose: Pose, context: MotionContext, memory: State, item: BoneDefinition) -> void:
 	var held: Pose.HeldPose = pose.held
+	var carries_shield: bool = context.shield != null
+	if carries_shield:
+		held.far_hand = 0.0
 	var heft: float = context.weapon.heft if context.weapon != null else 1.0
 	if memory.swing == null:
 		memory.swing = SecondOrderFloat.new(frequency, damping, 0.0, held.angle)
@@ -222,7 +225,8 @@ func _follow_hold(pose: Pose, context: MotionContext, memory: State, item: BoneD
 			from = from.lerp(arm.polar(), held.far_hand)
 			ArmSolver.reach(context, pose, arm, arm.point_at(from.x, from.y))
 		pose.far_arm_in_front = pose.far_arm_in_front or held.far_hand > 0.5
-	ArmSolver.settle_elbow(context, pose, far_forearm, held.far_hand > 0.5)
+	if not carries_shield:
+		ArmSolver.settle_elbow(context, pose, far_forearm, held.far_hand > 0.5)
 
 
 ## Returns the scale that shows the item rolled around its length and pointing partly at

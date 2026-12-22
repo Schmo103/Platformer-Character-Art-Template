@@ -24,6 +24,7 @@ const GROUP_ORDER: Array[StringName] = [
 	&"tail",
 	&"companion",
 	&"weapon",
+	&"shield",
 ]
 
 

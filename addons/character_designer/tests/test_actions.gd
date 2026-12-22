@@ -42,7 +42,7 @@ func _all_characters() -> Array[String]:
 func test_every_character_has_attacks_and_a_guard_for_its_weapon() -> void:
 	for path: String in _all_characters():
 		var definition: CharacterDefinition = load(path)
-		var kinds: Array = definition.get_weapon_actions(false).map(
+		var kinds: Array = definition.get_weapon_style().actions.map(
 			func(clip: ActionClip) -> ActionClip.Kind: return clip.kind
 		)
 		assert_gt(kinds.count(ActionClip.Kind.ATTACK), 1, "attacks of " + path)

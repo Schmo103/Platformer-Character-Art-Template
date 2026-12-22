@@ -30,6 +30,7 @@ const CHANCES: Dictionary[StringName, float] = {
 	&"wings": 0.1,
 	&"tail": 0.08,
 	&"companion": 0.2,
+	&"shield": 0.25,
 }
 ## The same for groups in which the character's family has kits.
 const FAMILY_CHANCE: float = 0.75

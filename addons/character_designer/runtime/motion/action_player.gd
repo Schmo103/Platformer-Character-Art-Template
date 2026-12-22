@@ -94,6 +94,11 @@ func can_follow() -> bool:
 	return clip == null or (clip.next_from > 0.0 and time >= clip.next_from)
 
 
+## Returns true while the body goes back to its stance after the last pose of the clip.
+func is_leaving() -> bool:
+	return clip != null and (time >= clip.lead_out() or _stopping >= 0.0)
+
+
 ## Returns true while the clip, and not gravity or the player, moves the character.
 func is_moving_character() -> bool:
 	return clip != null and _stopping < 0.0 and clip.travels() and time < clip.lead_out()

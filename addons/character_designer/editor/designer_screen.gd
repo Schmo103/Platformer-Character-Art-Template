@@ -174,6 +174,7 @@ func _open_copy_of(path: String) -> void:
 	copy.style = preset.style
 	# So are weapon styles and animations.
 	copy.weapon = preset.weapon
+	copy.shield = preset.shield
 	if copy.motion_set != null:
 		copy.motion_set.actions = preset.motion_set.actions.duplicate()
 		copy.motion_set.bare_hands = preset.motion_set.bare_hands

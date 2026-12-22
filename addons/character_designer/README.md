@@ -20,6 +20,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `PartDetail` | Something painted on a shape, bend or cloth part: a fold, seam, patch, strand of hair or highlight. It moves with the part. |
 | `Palette` | Named colors. Parts use color names, so a recolor is just a new palette file. |
 | `MotionSet` | Walk and run speeds, an ordered list of motion layers, and the clips every weapon shares (`actions`). |
+| `ShieldStyle` / `ShieldHold` | How a shield is carried next to any weapon, and its guard and attacks. |
 | `WeaponStyle` / `WeaponHold` | How a kind of weapon is held standing, walking, running and in the air, and the attacks and guard made for it. |
 | `ActionClip` / `ActionKey` | A movement with a start and an end: an attack, a roll, a pull-up. |
 | `TurnView` | Draws a turn as a body rotating in depth. `MotionSet.turn_time` sets how long it takes. |
@@ -159,6 +160,8 @@ Each frame, `ProceduralCharacter2D` reads its parent `CharacterBody2D` into a `M
 | `SpringBonesLayer` | Follow-through on chosen bones (hair, ears, antennae). |
 | `ChainPhysicsLayer` | Rope physics for a chain of bones (scarves, capes, tails). |
 | `HeldItemLayer` | Points a held item (sword, axe, staff) from its own bone, a child of the hand at the grip: a carry angle each for idle, walk, run and air, the weight of its tip on starts, stops, jumps and landings, and its tip kept off the ground. Draw blades and axe heads with the cutting edge toward -x. The humanoid preset drives a bone named `held_item`. |
+| `ShieldLayer` | Carries the shield on the far arm the way the character's `ShieldStyle` says and keeps it upright. Needs a bone named `shield`, which shield kits bring. |
+| `WeaponChainLayer` | Swings a heavy weight on a chain from the end of the weapon, as on the flail. Needs the bones of the chain, which the flail kit brings. |
 | `WeaponHoldLayer` | Puts the arms, chest and feet the way the character's `WeaponStyle` holds its weapon. |
 | `ActionLayer` | Plays the current `ActionClip` on top of everything else. |
 | `BlinkLayer` | Random blinks by squashing eye bones. |
@@ -170,6 +173,17 @@ Springs everywhere use three settings: **frequency** (how fast), **damping** (be
 A character's `weapon` is a `WeaponStyle` from `presets/weapons/`. Putting a weapon kit on in the Build tab sets it. Without one, the character fights with the motion set's `bare_hands`.
 
 Clips come from two places: `WeaponStyle.actions` (attacks and guards for that weapon) and `MotionSet.actions` (rolls, climbs, reactions, emotes). Both are shared by every character that uses them.
+
+### Shields
+
+A shield goes with any weapon. Put one on under **Shield** in the Build tab, or set the character's `shield` to `presets/shields/shield.tres`. Its guard then takes the place of the weapon's, two-handed weapons are held in one hand, and the shield goes on the back when both hands are needed, as on a ladder.
+
+- `steadiness` in the `ShieldStyle` is how much the shield stays up while the weapon attacks.
+- Clips made for a shield have `moves_shield` on. Their keys tilt the shield with `shield_angle` and turn its front to the viewer with `shield_turn`.
+
+### Weights on a chain
+
+The ball of the flail isn't animated. `WeaponChainLayer` swings it from the haft with real momentum, so new flail clips only need the hand and the haft, and the ball arrives a little later. Set `strike_from` and `strike_to` to when the ball comes around, not the hand. In the layer, `end_weight` is how heavy the ball is and `drag` how soon it calms down.
 
 ### The Animations tab
 

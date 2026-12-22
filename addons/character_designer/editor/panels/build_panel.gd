@@ -10,6 +10,9 @@ extends VBoxContainer
 const ProportionTool: GDScript = preload(
 	"res://addons/character_designer/editor/tools/proportion_tool.gd"
 )
+const EditHistory: GDScript = preload(
+	"res://addons/character_designer/editor/tools/edit_history.gd"
+)
 const KitPicture: GDScript = preload("res://addons/character_designer/editor/panels/kit_picture.gd")
 const KitLibrary: GDScript = preload("res://addons/character_designer/editor/tools/kit_library.gd")
 const CharacterMixer: GDScript = preload(
@@ -123,18 +126,21 @@ func _surprise() -> void:
 	CharacterMixer.mix(
 		mixed, kits, _locked, _mix_colors.button_pressed, _mix_build.button_pressed, _dice
 	)
-	_commit(
-		"Surprise me",
-		{
-			_definition:
-			{
-				&"parts": mixed.parts,
-				&"own_layers": mixed.own_layers,
-				&"weapon": mixed.weapon,
-			},
-			_definition.rig: {&"bones": mixed.rig.bones},
-			_definition.palette: {&"colors": mixed.palette.colors},
-		}
+	(
+		EditHistory
+		. commit(
+			undo_redo,
+			"Surprise me",
+			_definition,
+			[
+				[_definition.rig, &"bones", mixed.rig.bones],
+				[_definition.palette, &"colors", mixed.palette.colors],
+				[_definition, &"parts", mixed.parts],
+				[_definition, &"own_layers", mixed.own_layers],
+				[_definition, &"weapon", mixed.weapon],
+				[_definition, &"shield", mixed.shield],
+			]
+		)
 	)
 
 
@@ -334,24 +340,9 @@ func _make_kit_button(kit: PartKit) -> Button:
 
 
 func _put_on(kit: PartKit) -> void:
-	_commit("Put on %s" % kit.display_name, kit.changes_for(_definition))
-
-
-## Sets the properties of each resource in [param changes], as a single undo step.
-func _commit(action: String, changes: Dictionary[Resource, Dictionary]) -> void:
-	# The bones go first, so that no part is drawn before its bone is there.
-	var order: Array[Resource] = [_definition.rig, _definition.palette, _definition]
-	if undo_redo == null:
-		for resource: Resource in order:
-			for property: StringName in changes[resource]:
-				resource.set(property, changes[resource][property])
-		return
-	undo_redo.create_action(action, UndoRedo.MERGE_DISABLE, _definition)
-	for resource: Resource in order:
-		for property: StringName in changes[resource]:
-			undo_redo.add_do_property(resource, property, changes[resource][property])
-			undo_redo.add_undo_property(resource, property, resource.get(property))
-	undo_redo.commit_action()
+	EditHistory.commit(
+		undo_redo, "Put on %s" % kit.display_name, _definition, kit.list_changes(_definition)
+	)
 
 
 func _groups_in_character() -> Array[StringName]:

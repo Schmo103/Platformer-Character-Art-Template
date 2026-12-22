@@ -11,6 +11,8 @@ extends Resource
 
 ## The [member group] of weapon kits.
 const WEAPON_GROUP: StringName = &"weapon"
+## The [member group] of shield kits.
+const SHIELD_GROUP: StringName = &"shield"
 
 ## Name shown in the designer.
 @export var display_name: String = "":
@@ -52,6 +54,13 @@ const WEAPON_GROUP: StringName = &"weapon"
 		weapon = value
 		emit_changed()
 
+## For a shield kit: how the shield is carried and used. Putting the kit on a character sets
+## its [member CharacterDefinition.shield].
+@export var shield: ShieldStyle:
+	set(value):
+		shield = value
+		emit_changed()
+
 ## The parts to add. They attach to bones by name, so the character needs those bones.
 ## Leave empty for a kit that only removes, like "no hat".
 @export var parts: Array[BodyPart] = []:
@@ -78,43 +87,47 @@ const WEAPON_GROUP: StringName = &"weapon"
 		emit_changed()
 
 
-## Returns everything that changes when [param definition] puts the kit on: the new values of
-## the properties of each resource. [param definition] itself is left alone.
-func changes_for(definition: CharacterDefinition) -> Dictionary[Resource, Dictionary]:
-	var worn: Dictionary = {
-		&"parts": swap_into(definition.parts, definition.rig),
-		&"own_layers": _swap_layers(definition.own_layers),
-	}
-	if group == WEAPON_GROUP:
-		worn[&"weapon"] = weapon
-	return {
-		definition: worn,
-		definition.rig: {&"bones": swap_bones(definition.rig)},
-		definition.palette: {&"colors": add_missing_colors(definition.palette.colors)},
-	}
-
-
 ## Puts the kit on [param definition].
 func put_on(definition: CharacterDefinition) -> void:
-	var changes: Dictionary[Resource, Dictionary] = changes_for(definition)
-	# The bones go first, so that no part is ever without its bone.
-	for resource: Resource in [definition.rig, definition.palette, definition]:
-		for property: StringName in changes[resource]:
-			resource.set(property, changes[resource][property])
+	for change: Array in list_changes(definition):
+		change[0].set(change[1], change[2])
 
 
-## Returns the names of the bones the parts attach to that neither [param rig] nor the kit has.
+## Returns the names of the bones the parts attach to that neither [param rig] nor this kit has.
 func find_missing_bones(rig: RigDefinition) -> Array[StringName]:
-	var brought: Array[StringName] = []
-	for bone: BoneDefinition in bones:
-		brought.append(bone.name)
 	var missing: Array[StringName] = []
 	for part: BodyPart in parts:
-		if part == null or missing.has(part.bone_name) or brought.has(part.bone_name):
+		if part == null or missing.has(part.bone_name):
 			continue
-		if rig == null or rig.find_bone(part.bone_name) == null:
+		if not _has_bone(rig, part.bone_name):
 			missing.append(part.bone_name)
 	return missing
+
+
+func _has_bone(rig: RigDefinition, bone_name: StringName) -> bool:
+	if rig != null and rig.find_bone(bone_name) != null:
+		return true
+	for bone: BoneDefinition in bones:
+		if bone.name == bone_name:
+			return bone.is_root() or _has_bone(rig, bone.parent_name)
+	return false
+
+
+## Returns everything that putting this kit on [param definition] changes, each as the object,
+## the property and its new value.
+func list_changes(definition: CharacterDefinition) -> Array[Array]:
+	var changes: Array[Array] = []
+	# The bones go first, so that no part is ever without its bone.
+	changes.append([definition.rig, &"bones", swap_bones(definition.rig)])
+	changes.append([definition, &"parts", swap_into(definition.parts, definition.rig)])
+	changes.append([definition, &"own_layers", _swap_layers(definition.own_layers)])
+	if group == WEAPON_GROUP:
+		changes.append([definition, &"weapon", weapon])
+	elif group == SHIELD_GROUP:
+		changes.append([definition, &"shield", shield])
+	var palette: Palette = definition.palette
+	changes.append([palette, &"colors", add_missing_colors(palette.colors)])
+	return changes
 
 
 ## Returns [param current] with the parts of this kit's group swapped for copies of
@@ -134,13 +147,15 @@ func swap_into(current: Array[BodyPart], rig: RigDefinition) -> Array[BodyPart]:
 
 
 ## Returns the bones of [param rig] with those that came with a kit of this group swapped for
-## copies of this kit's [member bones].
+## copies of this kit's [member bones]. Leaves out bones whose parent is missing.
 func swap_bones(rig: RigDefinition) -> Array[BoneDefinition]:
 	var swapped: Array[BoneDefinition] = []
 	for bone: BoneDefinition in rig.bones:
 		if bone != null and (bone.group == &"" or bone.group != group):
 			swapped.append(bone)
 	for bone: BoneDefinition in bones:
+		if not _has_bone(rig, bone.name):
+			continue
 		var copy: BoneDefinition = bone.duplicate()
 		copy.group = group
 		swapped.append(copy)
@@ -180,6 +195,8 @@ static func from_character(
 	kit.group = group_name
 	if group_name == WEAPON_GROUP:
 		kit.weapon = definition.weapon
+	elif group_name == SHIELD_GROUP:
+		kit.shield = definition.shield
 	kit.body = definition.rig.body if definition.rig != null else &""
 	var kit_parts: Array[BodyPart] = []
 	var kit_colors: Dictionary[StringName, Color] = {}

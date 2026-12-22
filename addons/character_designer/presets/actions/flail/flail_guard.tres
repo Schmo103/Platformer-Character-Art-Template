@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_4spsm"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_dffw6"]
+
+[sub_resource type="Resource" id="Resource_4aepl"]
+script = ExtResource("1_4spsm")
+time = 0.1
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(84, 62)
+far_arm = Vector2(40, 66)
+weapon_angle = 120.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_clu3g"]
+script = ExtResource("1_4spsm")
+time = 0.22
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(84, 66)
+far_arm = Vector2(40, 66)
+weapon_angle = 30.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_44ab3"]
+script = ExtResource("1_4spsm")
+time = 0.315
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(72, 62)
+far_arm = Vector2(40, 66)
+weapon_angle = -60.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_dmu81"]
+script = ExtResource("1_4spsm")
+time = 0.41000000000000003
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(76, 54)
+far_arm = Vector2(40, 66)
+weapon_angle = -150.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_65pjb"]
+script = ExtResource("1_4spsm")
+time = 0.505
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(90, 58)
+far_arm = Vector2(40, 66)
+weapon_angle = -240.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_6rw3i"]
+script = ExtResource("1_4spsm")
+time = 0.6
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(84, 66)
+far_arm = Vector2(40, 66)
+weapon_angle = -330.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_vamjj"]
+script = ExtResource("1_4spsm")
+time = 0.695
+hips = Vector2(-4, 8)
+torso = 2.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(72, 62)
+far_arm = Vector2(40, 66)
+weapon_angle = -420.0
+near_foot = Vector2(-6, 0)
+far_foot = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_6hcof"]
+script = ExtResource("1_4spsm")
+time = 0.8200000000000001
+hips = Vector2(-1, 4)
+torso = 1.0
+head = 1.0
+chest_turn = 0.2
+near_arm = Vector2(30, 76)
+far_arm = Vector2(12, 86)
+weapon_angle = -500.0
+
+[resource]
+script = ExtResource("2_dffw6")
+id = &"flail_guard"
+display_name = "Whirling guard"
+kind = 1
+length = 1.05
+loops = true
+loop_from = 0.315
+loop_to = 0.695
+next_from = 0.1
+keys = Array[ExtResource("1_4spsm")]([SubResource("Resource_4aepl"), SubResource("Resource_clu3g"), SubResource("Resource_44ab3"), SubResource("Resource_dmu81"), SubResource("Resource_65pjb"), SubResource("Resource_6rw3i"), SubResource("Resource_vamjj"), SubResource("Resource_6hcof")])
+follow_through = 0.0

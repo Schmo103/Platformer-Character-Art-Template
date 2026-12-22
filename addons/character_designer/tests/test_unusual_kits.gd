@@ -37,7 +37,7 @@ func test_a_saved_kit_keeps_the_bones() -> void:
 	var kit: PartKit = PartKit.from_character(_hero, &"wings", "Mine")
 	assert_eq(kit.bones.size(), 6)
 	assert_eq(kit.layers.size(), 2)
-	assert_eq(kit.find_missing_bones(null).size(), 0, "it brings every bone it needs")
+	assert_eq(kit.find_missing_bones(load(HERO).rig).size(), 0, "it brings every bone it needs")
 
 
 func test_wings_open_in_the_air_and_fold_on_the_ground() -> void:

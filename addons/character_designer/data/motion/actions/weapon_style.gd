@@ -63,6 +63,12 @@ extends Resource
 		actions = value
 		emit_changed()
 
+## Both ends of the weapon cut, so both leave a streak in the air.
+@export var double_ended: bool = false:
+	set(value):
+		double_ended = value
+		emit_changed()
+
 ## How heavy it feels: how slowly it follows the hand and how much starts and stops throw
 ## it. 1 is a longsword.
 @export_range(0.2, 4.0, 0.05) var heft: float = 1.0:

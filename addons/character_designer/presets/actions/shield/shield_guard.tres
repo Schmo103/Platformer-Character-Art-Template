@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="ActionClip" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_1uhho"]
+[ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_nt2ji"]
+
+[sub_resource type="Resource" id="Resource_gldk5"]
+script = ExtResource("1_1uhho")
+time = 0.11
+hips = Vector2(-5, 17)
+torso = 12.0
+head = 5.0
+chest_turn = -0.35
+hips_turn = -0.2
+near_arm = Vector2(-12, 78)
+far_arm = Vector2(98, 42)
+weapon_angle = 58.0
+shield_angle = 5.0
+shield_turn = 54.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_yb62u"]
+script = ExtResource("1_1uhho")
+time = 0.5
+hips = Vector2(-6, 18.4)
+torso = 13.2
+head = 5.0
+chest_turn = -0.35
+hips_turn = -0.2
+near_arm = Vector2(-12, 78)
+far_arm = Vector2(97, 41)
+weapon_angle = 58.0
+shield_angle = 3.5
+shield_turn = 54.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_bnwco"]
+script = ExtResource("1_1uhho")
+time = 0.78
+hips = Vector2(-5, 17)
+torso = 12.0
+head = 5.0
+chest_turn = -0.35
+hips_turn = -0.2
+near_arm = Vector2(-12, 78)
+far_arm = Vector2(98, 42)
+weapon_angle = 58.0
+shield_angle = 5.0
+shield_turn = 54.0
+near_foot = Vector2(-8, 0)
+far_foot = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_cyaa1"]
+script = ExtResource("1_1uhho")
+time = 0.86
+hips = Vector2(-5, 17)
+torso = 12.0
+head = 5.0
+chest_turn = -0.35
+hips_turn = -0.2
+near_arm = Vector2(-12, 78)
+far_arm = Vector2(98, 42)
+weapon_angle = 58.0
+shield_angle = 5.0
+shield_turn = 54.0
+near_foot = Vector2(-3, 0)
+far_foot = Vector2(6, -5)
+
+[resource]
+script = ExtResource("2_nt2ji")
+id = &"shield_guard"
+display_name = "Raise shield"
+kind = 1
+length = 0.95
+loops = true
+loop_from = 0.11
+loop_to = 0.78
+next_from = 0.1
+keys = Array[ExtResource("1_1uhho")]([SubResource("Resource_gldk5"), SubResource("Resource_yb62u"), SubResource("Resource_bnwco"), SubResource("Resource_cyaa1")])
+follow_through = 0.3
+keeps_hold = true
+moves_shield = true

@@ -406,6 +406,7 @@ script = ExtResource("4_j5mni")
 display_name = "Reaper's Scythe"
 group = &"weapon"
 body = &"hero"
+clashes = Array[StringName]([&"shield"])
 parts = Array[ExtResource("1_3suia")]([SubResource("Resource_b3nnm"), SubResource("Resource_5cgp1"), SubResource("Resource_124ea"), SubResource("Resource_tkdcl"), SubResource("Resource_1687f"), SubResource("Resource_7qb6n")])
 colors = Dictionary[StringName, Color]({
 &"bone": Color(0.7607843, 0.7058824, 0.5882353, 1),

@@ -14,7 +14,7 @@ Open `project.godot` in the Godot project manager. See [the addon guide](addons/
   - `tests/`: unit tests for the animation math.
 - `addons/gut/`: the GUT unit test addon (third party, unchanged).
 - `characters/`: save your own characters here. The demo level picks them up automatically.
-- `demo/`: a test level with slopes. Press Tab (or 1 to 9) while playing to switch characters; set the starting character on the Demo node in the Inspector. Press Play, then use A/D or the arrow keys to move, Shift to run and Space to jump. Left click attacks toward the pointer, middle click or R is a heavy attack, and holding right click guards. Q rolls, E dashes, Ctrl or C crouches (or slides while running), F kicks and G throws. Gamepads work too. Change any of these in Project > Project Settings > Input Map. The animation panel on the side plays every clip of the character: click one, or press Play all. P hides the panel, and T shows the character in the next art style.
+- `demo/`: a test level with slopes. Press Tab (or 1 to 9) while playing to switch characters; set the starting character on the Demo node in the Inspector. Press Play, then use A/D or the arrow keys to move, Shift to run and Space to jump. Left click attacks toward the pointer, middle click or R is a heavy attack, and holding right click guards. With a shield, clicking while you guard hits with the shield instead. Q rolls, E dashes, Ctrl or C crouches (or slides while running), F kicks and G throws. Gamepads work too. Change any of these in Project > Project Settings > Input Map. The animation panel on the side plays every clip of the character: click one, or press Play all. P hides the panel, and T shows the character in the next art style.
 
 ## The Character Designer tab
 

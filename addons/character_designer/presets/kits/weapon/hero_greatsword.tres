@@ -396,6 +396,7 @@ script = ExtResource("4_arx23")
 display_name = "Notched Greatsword"
 group = &"weapon"
 body = &"hero"
+clashes = Array[StringName]([&"shield"])
 parts = Array[ExtResource("1_44d6u")]([SubResource("Resource_gqtx1"), SubResource("Resource_c8bdl"), SubResource("Resource_ya25n"), SubResource("Resource_ji1g6")])
 colors = Dictionary[StringName, Color]({
 &"deep": Color(0.050980393, 0.047058824, 0.0627451, 1),

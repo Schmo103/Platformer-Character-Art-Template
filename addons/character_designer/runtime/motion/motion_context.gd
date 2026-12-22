@@ -38,6 +38,8 @@ var air_amount: float = 0.0
 var rig_to_world: Transform2D = Transform2D.IDENTITY
 ## How the character's weapon is held, or null without a weapon.
 var weapon: WeaponStyle
+## How the character's shield is held, or null without a shield.
+var shield: ShieldStyle
 ## The clip the character is playing, if any.
 var action: ActionPlayer = ActionPlayer.new()
 ## Length of a leg, in character pixels.
