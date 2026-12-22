@@ -36,6 +36,8 @@ const BESIDE_HEAD_ANGLE: float = deg_to_rad(90.0)
 const BACK_DEPTH: int = -8
 ## Depth of a shield the character takes cover behind: over the head and the near arm.
 const COVER_DEPTH: int = 27
+## Width of the streak behind the weight of a flail, in character pixels.
+const BALL_STREAK: float = 16.0
 ## A covered arm comes out from under its cloth when raised further than this, and goes back
 ## under it below the other. Two angles, so that it does not flicker between them.
 const LIMB_OUT_ANGLE: float = deg_to_rad(50.0)
@@ -437,16 +439,18 @@ func _draw_trail(delta: float) -> void:
 		return
 	var clip: ActionClip = _context.action.clip
 	var time: float = _context.action.time
-	var on: bool = (
-		show_swing_trail and clip != null and clip.strikes() and not clip.moves_shield
-	)
+	var on: bool = show_swing_trail and clip != null and clip.strikes() and not clip.moves_shield
 	on = on and time >= clip.strike_from and time <= clip.strike_to
 	var item: BoneDefinition = definition.rig.find_bone(_trail.bone)
 	var node: Node2D = _bones[_trail.bone]
-	var tip: Vector2 = node.to_global(item.tip)
 	if _pose.held != null and _pose.held.striking_end != Vector2.INF:
-		tip = _rig_root.to_global(_pose.held.striking_end)
-	_trail.follow(node.global_position, tip, on, delta)
+		# Only the weight on the chain cuts the air, not the haft.
+		var ball: Vector2 = _pose.held.striking_end
+		var hand: Vector2 = _rig_root.to_local(node.global_position)
+		var inner: Vector2 = ball + ball.direction_to(hand) * BALL_STREAK
+		_trail.follow(_rig_root.to_global(inner), _rig_root.to_global(ball), on, delta)
+	else:
+		_trail.follow(node.global_position, node.to_global(item.tip), on, delta)
 	if _back_trail != null:
 		_back_trail.follow(node.global_position, node.to_global(-item.tip), on, delta)
 

@@ -9,7 +9,7 @@ extends RefCounted
 const SUBSTEPS: int = 10
 ## Rounds of pulling the links back to their length in each step.
 const ROUNDS: int = 4
-## Share of its sideways speed the end loses in a step while it touches the ground.
+## Share of its sideways speed a point loses in a step while it touches the ground.
 const FRICTION: float = 0.12
 
 ## The joints of the chain, the held end first and the middle of the weight last.
@@ -60,11 +60,17 @@ func step(
 		_previous[0] = points[0]
 		for round_index: int in ROUNDS:
 			_pull_links()
-		var lowest: float = floor_at.call(points[last]) - radius
-		if points[last].y > lowest:
-			points[last].y = lowest
-			_previous[last].x = lerpf(_previous[last].x, points[last].x, FRICTION)
-			_previous[last].y = lowest
+		for index: int in range(1, points.size()):
+			_keep_above(index, floor_at.call(points[index]) - (radius if index == last else 0.0))
+
+
+## Lets the point at [param index] slide over the ground at the height [param lowest].
+func _keep_above(index: int, lowest: float) -> void:
+	if points[index].y <= lowest:
+		return
+	points[index].y = lowest
+	_previous[index].x = lerpf(_previous[index].x, points[index].x, FRICTION)
+	_previous[index].y = lowest
 
 
 func _pull_links() -> void:

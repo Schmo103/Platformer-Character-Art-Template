@@ -91,8 +91,8 @@ signal actions_changed
 
 
 ## Returns every clip the character knows: those of its weapon, or of bare hands, those of its
-## shield and then those of its motion set, with its [member own_actions] in place of the shared ones.
-## With [param only_enabled], leaves out [member disabled_actions].
+## shield and then those of its motion set, with its [member own_actions] in place of the
+## shared ones. With [param only_enabled], leaves out [member disabled_actions].
 func get_actions(only_enabled: bool = true) -> Array[ActionClip]:
 	var known: Array[ActionClip] = get_weapon_actions(false)
 	known.append_array(get_shield_actions(false))

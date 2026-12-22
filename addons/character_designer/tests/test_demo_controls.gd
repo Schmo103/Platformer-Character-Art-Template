@@ -121,3 +121,17 @@ func test_clicking_the_panel_does_not_attack() -> void:
 	Input.parse_input_event(event)
 	await wait_physics_frames(5)
 	assert_null(_character.get_action())
+
+
+func test_clicking_behind_a_shield_hits_with_it_and_guards_again() -> void:
+	_character.definition = load("res://characters/oathkeeper.tres")
+	_level.get_node("Interface/AnimationPanel").call("show_character", _character)
+	await wait_physics_frames(3)
+	_press_mouse(MOUSE_BUTTON_RIGHT, true)
+	await wait_physics_frames(15)
+	assert_eq(_playing(), &"shield_guard")
+	_press_mouse(MOUSE_BUTTON_LEFT, true)
+	await wait_physics_frames(3)
+	assert_eq(_playing(), &"shield_bash")
+	await wait_physics_frames(55)
+	assert_eq(_playing(), &"shield_guard")

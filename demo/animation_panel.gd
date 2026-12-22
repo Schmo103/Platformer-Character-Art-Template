@@ -163,6 +163,10 @@ func _start(action: StringName, click: InputEventMouseButton) -> void:
 ## Keeps a guard or crouch up for as long as its button is held.
 func _follow_held_button() -> void:
 	if _held_clip == null:
+		# Goes back behind the guard after a blow from it.
+		var is_free: bool = character.get_action() == null and _waiting == null
+		if is_free and Input.is_action_pressed(GUARD):
+			_start(GUARD, null)
 		return
 	if Input.is_action_pressed(_held_action):
 		if _waiting == _held_clip:
@@ -188,10 +192,14 @@ func _clip_for_action(action: StringName) -> ActionClip:
 			return slide
 	if CLIPS.has(action):
 		return character.definition.find_action(CLIPS[action])
-	var usable: Array[ActionClip] = character.definition.get_weapon_actions()
+	var with_weapon: Array[ActionClip] = character.definition.get_weapon_actions()
+	var with_shield: Array[ActionClip] = character.definition.get_shield_actions()
 	if action == GUARD:
-		return _guard_clip(usable)
-	return _attack_clip(action, usable)
+		return _guard_clip(with_shield + with_weapon)
+	# From behind a raised shield, the shield is what hits.
+	if Input.is_action_pressed(GUARD) and not with_shield.is_empty():
+		return _attack_clip(action, with_shield)
+	return _attack_clip(action, with_weapon)
 
 
 ## Returns the first defense among [param usable], or null.

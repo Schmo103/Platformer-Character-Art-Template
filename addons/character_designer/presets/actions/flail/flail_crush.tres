@@ -104,5 +104,5 @@ display_name = "Crushing blow"
 length = 0.95
 next_from = 0.56
 keys = Array[ExtResource("1_8yd0p")]([SubResource("Resource_ynt75"), SubResource("Resource_2sch6"), SubResource("Resource_2vs0a"), SubResource("Resource_58d6a"), SubResource("Resource_snxfa"), SubResource("Resource_0670u"), SubResource("Resource_yfb3g")])
-strike_from = 0.3
-strike_to = 0.52
+strike_from = 0.37
+strike_to = 0.56
