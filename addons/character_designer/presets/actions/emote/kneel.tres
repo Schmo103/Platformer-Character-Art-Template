@@ -101,3 +101,4 @@ loop_to = 1.7
 keys = Array[ExtResource("1_scwpx")]([SubResource("Resource_704n6"), SubResource("Resource_nb6t2"), SubResource("Resource_uxbpg"), SubResource("Resource_kev17"), SubResource("Resource_kaw3r"), SubResource("Resource_8dmrg"), SubResource("Resource_y7037")])
 legs = 0
 follow_through = 0.0
+finishes_when_released = true

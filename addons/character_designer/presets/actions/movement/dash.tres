@@ -97,3 +97,5 @@ next_from = 0.34
 keys = Array[ExtResource("1_lvb6c")]([SubResource("Resource_laxr8"), SubResource("Resource_re5fg"), SubResource("Resource_bqagj"), SubResource("Resource_lvb6c"), SubResource("Resource_jm04u"), SubResource("Resource_n2i3w")])
 legs = 0
 follow_through = 0.3
+works_in_air = true
+floats = true

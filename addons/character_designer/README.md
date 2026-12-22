@@ -211,7 +211,8 @@ A clip is a list of `ActionKey`s, and the body flows through them without stoppi
 - You don't need to pose anything exactly on the ground. Bodies that go down rest on it as they are drawn, and limbs and weapons that would go into the floor, a slope or a wall give way (`BodyGround`).
 - `follows_slope` leans the whole body along with a hill while it is low, as in the slide and the roll. In other clips only the feet follow the hill.
 - `next_from` is when a combo may go on. `strike_from` and `strike_to` are when the weapon can hit.
-- `loops` repeats the part from `loop_from` to `loop_to` until it is released, like a held guard.
+- `loops` repeats the part from `loop_from` to `loop_to` until it is released, like a held guard. A released clip lets go right away. Turn on `finishes_when_released` if it has to play its last poses first, as when climbing off a ladder.
+- `works_in_air` lets a clip that moves the legs, such as a roll, start in the air. `floats` also holds the character up meanwhile, as in an air dash. `PlatformerMovement.air_dashes` sets how many of those there are before landing. Other attacks always work in the air.
 
 Weapon edges are drawn toward -x. A cut whose weapon angle grows needs `weapon_roll` 180 to lead with the edge.
 
@@ -223,6 +224,8 @@ if Input.is_action_just_pressed("roll"):
 if Input.is_action_just_released("block"):
 	character.release_action()
 ```
+
+`play_action(clip, direction)` plays a clip toward a side. Set `aim` to 1 or -1 to keep the character facing that side while it walks the other way, or turn on `faces_pointer` in `PlatformerController2D` to face the mouse.
 
 `action_started`, `action_struck` and `action_finished` tell your game when to open a hitbox or give control back. `pause_action(seconds)` holds the pose for a moment when a blow lands. Clips such as rolls move the character: `PlatformerController2D` does this through its `character` property, and your own controller can ask `is_action_moving_body()` and use `plan_action_velocity(delta)` as the body's velocity. For jumps, throw the body when `is_action_jumping()` turns true, let your gravity pull it, and tell `guide_action_flight(seconds)` every frame how long it still has until it lands.
 

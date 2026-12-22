@@ -57,11 +57,17 @@ var ground: GroundProfile
 
 ## Side to turn to while standing still, 1 for right and -1 for left. 0 once turned.
 var turn_target: float = 0.0
+## Side to face whichever way the body moves, 1 for right and -1 for left. 0 faces the way it
+## moves.
+var aim: float = 0.0
+## Side the clip that is playing was started toward, 1 or -1.
+var clip_side: int = 1
 
 var _rig_scale: float = 1.0
 ## Goes from -1 (facing left) to 1 (facing right) during a turn.
 var _turn: float = 1.0
 var _head_turn: float = 1.0
+var _wanted_side: float = 0.0
 var _move: SecondOrderFloat = SecondOrderFloat.new(1.0, 1.0, 0.0)
 var _run: SecondOrderFloat = SecondOrderFloat.new(1.0, 1.0, 0.0)
 var _air: SecondOrderFloat = SecondOrderFloat.new(1.0, 1.0, 0.0)
@@ -86,19 +92,37 @@ func update(
 	air_amount = _ease(_air, 0.0 if input.on_floor else 1.0, motion_set.air_smoothing)
 
 
-## Turns toward the way the body moves. The rig flips halfway through the turn, when the
-## body is seen side-on. See [TurnView] for how the turn is drawn.
+## Remembers which way a clip that starts now goes: to [param direction], or if that is 0 to
+## the side the character faces or is turning to.
+func choose_clip_side(direction: float) -> void:
+	for side: float in [direction, aim, turn_target, _wanted_side, float(facing)]:
+		if side != 0.0:
+			clip_side = int(signf(side))
+			return
+
+
+## Returns how far the body moves this frame along the way of the clip that is playing, in
+## character pixels.
+func clip_step() -> Vector2:
+	var side: int = clip_side if action.is_holding_side() else facing
+	return Vector2(rig_velocity.x * facing * side, rig_velocity.y) * delta
+
+
+## Turns toward the aim, or else the way the body moves. The rig flips halfway through
+## the turn, when the body is seen side-on. See [TurnView] for how the turn is drawn.
 func _update_facing(motion_set: MotionSet, rig_scale: float) -> void:
 	var wanted: float = signf(_turn)
-	# A body that is rolled or stepping back by a clip keeps facing the same way.
-	var led: bool = (
-		action.is_moving_character() or (action.clip != null and action.clip.leaves_ground())
-	)
-	if not led and absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
+	if action.is_holding_side():
+		# A body that strikes, rolls or steps back keeps facing the same way.
+		wanted = float(clip_side)
+	elif aim != 0.0:
+		wanted = signf(aim)
+	elif absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
 		wanted = signf(input.velocity.x)
 		turn_target = 0.0
 	elif turn_target != 0.0:
 		wanted = turn_target
+	_wanted_side = wanted
 	if motion_set.turn_time > 0.0:
 		_turn = move_toward(_turn, wanted, 2.0 * delta / motion_set.turn_time)
 		_head_turn = move_toward(_head_turn, wanted, 2.0 * HEAD_LEAD * delta / motion_set.turn_time)
@@ -136,6 +160,10 @@ func to_rig_speed(world_speed: float) -> float:
 	return world_speed / maxf(_rig_scale, 0.001)
 
 
-## Returns the distance travelled along the ground this frame, in character pixels.
+## Returns the distance travelled along the ground this frame, in character pixels. Negative
+## while walking backward, away from the [member aim].
 func ground_distance() -> float:
-	return rig_velocity.length() * delta if input.on_floor else 0.0
+	if not input.on_floor:
+		return 0.0
+	var is_backward: bool = aim != 0.0 and rig_velocity.x < 0.0
+	return rig_velocity.length() * delta * (-1.0 if is_backward else 1.0)

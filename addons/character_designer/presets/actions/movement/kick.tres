@@ -147,3 +147,4 @@ length = 0.92
 next_from = 0.64
 keys = Array[ExtResource("1_5i6w5")]([SubResource("Resource_5i6w5"), SubResource("Resource_cttdn"), SubResource("Resource_jsula"), SubResource("Resource_1mdt8"), SubResource("Resource_pkh38"), SubResource("Resource_18xjn"), SubResource("Resource_qcb1t"), SubResource("Resource_dx6b2"), SubResource("Resource_elgq4"), SubResource("Resource_asue4")])
 legs = 0
+works_in_air = true

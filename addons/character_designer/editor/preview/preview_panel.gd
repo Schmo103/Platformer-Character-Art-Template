@@ -286,7 +286,7 @@ func show_moment(clip: ActionClip, time: float, repeat: bool = false) -> void:
 	var is_further: bool = _clips.clip == clip and _character.get_action() == clip
 	if not is_further or not paused or time < _character.get_action_time():
 		_start_clip(clip, repeat)
-	_character.release_action()
+	_character.release_action(true)
 	paused = true
 	# Twice the frames it takes, in case the character has no body to move yet.
 	for frame: int in 1 + ceili(2.0 * time / clip.speed / FRAME_TIME):

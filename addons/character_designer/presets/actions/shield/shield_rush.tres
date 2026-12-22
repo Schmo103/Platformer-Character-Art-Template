@@ -157,3 +157,4 @@ follow_through = 0.3
 moves_shield = true
 strike_from = 0.64
 strike_to = 0.78
+works_in_air = true

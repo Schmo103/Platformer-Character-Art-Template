@@ -137,3 +137,4 @@ takes_off_at = 0.16
 lands_at = 0.58
 strike_from = 0.44
 strike_to = 0.6
+works_in_air = true

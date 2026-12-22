@@ -110,7 +110,7 @@ func _legs_amount(clip: ActionClip, context: MotionContext) -> float:
 	match clip.legs:
 		ActionClip.Legs.ALWAYS:
 			# Legs let go of a floor that is no longer there, as when sliding off a ledge.
-			var is_led: bool = clip.leaves_ground() or context.action.is_spinning()
+			var is_led: bool = clip.leaves_ground() or clip.works_in_air
 			return 1.0 if is_led else 1.0 - context.air_amount
 		ActionClip.Legs.STANDING:
 			return (1.0 - context.move_amount) * (1.0 - context.air_amount)

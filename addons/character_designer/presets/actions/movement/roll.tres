@@ -145,3 +145,4 @@ keys = Array[ExtResource("1_xet62")]([SubResource("Resource_xet62"), SubResource
 legs = 0
 follow_through = 0.0
 follows_slope = true
+works_in_air = true

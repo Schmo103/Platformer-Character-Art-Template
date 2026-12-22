@@ -71,6 +71,13 @@ enum Legs {
 		loop_to = value
 		emit_changed()
 
+## Once released, a repeating clip goes on to its last key, as when climbing off a ladder.
+## Otherwise it lets go right away, wherever it is, like a guard or a crouch.
+@export var finishes_when_released: bool = false:
+	set(value):
+		finishes_when_released = value
+		emit_changed()
+
 ## From this moment another clip may follow, as in a combo. 0 means only at the end.
 @export_range(0.0, 20.0, 0.001, "suffix:s") var next_from: float = 0.0:
 	set(value):
@@ -151,6 +158,19 @@ enum Legs {
 		lands_at = value
 		emit_changed()
 
+## The clip can also start in the air, although it uses the legs.
+@export var works_in_air: bool = false:
+	set(value):
+		works_in_air = value
+		emit_changed()
+
+## In the air the clip carries the character straight on instead of letting it fall, as in an
+## air dash.
+@export var floats: bool = false:
+	set(value):
+		floats = value
+		emit_changed()
+
 ## Clip to go on with when this one ends.
 @export var then: ActionClip:
 	set(value):
@@ -197,9 +217,14 @@ func leaves_ground() -> bool:
 	return flies or jumps()
 
 
-## Returns whether the clip only makes sense for a character that stands on the ground.
-func needs_ground() -> bool:
+## Returns whether the clip needs both feet for itself.
+func uses_legs() -> bool:
 	return legs == Legs.ALWAYS
+
+
+## Returns whether the clip can only start on the ground.
+func needs_ground() -> bool:
+	return uses_legs() and not works_in_air
 
 
 ## Returns whether the clip moves the character along by itself.

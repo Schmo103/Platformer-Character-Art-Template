@@ -187,3 +187,4 @@ legs = 0
 follow_through = 0.4
 strike_from = 0.17
 strike_to = 0.92
+works_in_air = true
