@@ -12,6 +12,9 @@ signal resource_selected(resource: Resource)
 const ColorExtractor: GDScript = preload(
 	"res://addons/character_designer/editor/tools/color_extractor.gd"
 )
+const LabeledPanel: GDScript = preload(
+	"res://addons/character_designer/editor/panels/labeled_panel.gd"
+)
 ## Pictures picked from outside the project are copied here.
 const IMPORT_FOLDER: String = "res://characters/references"
 ## Height new pictures are scaled to, in world pixels: a little taller than the presets.
@@ -41,8 +44,11 @@ var _row_links: Array[Array] = []
 
 
 func _ready() -> void:
+	var group: PanelContainer = LabeledPanel.new("Reference pictures")
+	group.fill_height()
+	add_child(group)
 	var buttons: HBoxContainer = HBoxContainer.new()
-	add_child(buttons)
+	group.content.add_child(buttons)
 	var add: Button = Button.new()
 	add.text = "Add picture..."
 	add.pressed.connect(_show_add_dialog)
@@ -61,11 +67,11 @@ func _ready() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = 200
 	hint.modulate = Color(1, 1, 1, 0.6)
-	add_child(hint)
+	group.content.add_child(hint)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	group.content.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)

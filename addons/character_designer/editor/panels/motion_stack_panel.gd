@@ -6,6 +6,10 @@ extends VBoxContainer
 ## Emitted when the motion set or a layer is picked.
 signal resource_selected(resource: Resource)
 
+const LabeledPanel: GDScript = preload(
+	"res://addons/character_designer/editor/panels/labeled_panel.gd"
+)
+
 ## Undo history to record changes in. Without one, changes are made directly.
 var undo_redo: EditorUndoRedoManager
 
@@ -17,17 +21,17 @@ var _refresh_queued: bool = false
 
 
 func _ready() -> void:
-	var title: Label = Label.new()
-	title.text = "Motion layers (run top to bottom)"
-	add_child(title)
+	var group: PanelContainer = LabeledPanel.new("Motion layers (run top to bottom)")
+	group.fill_height()
+	add_child(group)
 	_tree = Tree.new()
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tree.hide_root = true
 	_tree.item_selected.connect(_on_item_selected)
 	_tree.item_edited.connect(_on_item_edited)
-	add_child(_tree)
+	group.content.add_child(_tree)
 	var buttons: HBoxContainer = HBoxContainer.new()
-	add_child(buttons)
+	group.content.add_child(buttons)
 	_add_menu = MenuButton.new()
 	_add_menu.text = "Add"
 	_add_menu.flat = false

@@ -20,10 +20,11 @@ Open `project.godot` in the Godot project manager. See [the addon guide](addons/
 
 - **New from preset** starts a copy of a starter character. **Open** loads a saved one. **Save** writes `.tres` files.
 - **Rig and parts** (left): click a bone, part, the palette or the rig to edit it in Godot's Inspector.
-- **Preview** (center): scroll to zoom, right-drag to pan. *Puppet* mode plays one state (idle, walk, run, jump, fall) at a chosen speed. *Playground* mode lets you drive the character over slopes and steps: click the preview, then arrows to move, Shift to run, Space to jump.
-- **Edit** (under the preview): holds the rest pose so you can drag bone pivots (circles) and tips (squares). Click a shape in the preview, or pick it in the tree (this turns Edit on), to drag its points and change its colors in the Inspector; Ctrl+click adds a point, Shift+click removes one. Every drag can be undone.
+- **Preview** (center): scroll to zoom, right-drag to pan. The **Playback** bar under it pauses, steps and slows down. The line below that explains the tool in use.
+- **Mode** (top): *Animate* plays the animation picked in the Motion tab. *Playground* lets you drive the character over slopes and steps: click the preview, then arrows to move, Shift to run, Space to jump. *Edit* holds the rest pose so you can drag bone pivots (circles) and tips (squares). Click a shape in the preview, or pick it in the tree (this turns Edit on), to drag its points and change its colors in the Inspector; Ctrl+click adds a point, Shift+click removes one. Every drag can be undone.
 - **Colors** (bottom left): click a swatch to change a palette color, or type a name and press Add for a new color slot.
-- **Motion layers** (right): tick to turn a layer on or off, select it to tune it, and add, remove or reorder layers. These changes can be undone.
+- **Tabs** (right): one per kind of work, each with its own tools: Build, Shape, Paint, Ink, Style, Motion, Reference.
+- **Motion > Layers** (right): tick to turn a layer on or off, select it to tune it, and add, remove or reorder layers. These changes can be undone.
 
 ## Using a character in your game
 

@@ -24,6 +24,8 @@ signal images_dropped(paths: PackedStringArray)
 
 ## Emitted when the preview is paused or goes on.
 signal paused_changed
+## Emitted when the mode, the tool or anything else about how the preview is used changes.
+signal state_changed
 ## Emitted when an animation started with [method play_clip] is over and does not repeat.
 signal clip_finished(clip: ActionClip)
 ## Emitted when the brush should get wider or narrower.
@@ -83,6 +85,7 @@ var mode: Mode = Mode.PUPPET:
 		mode = value
 		stop_clip()
 		_apply_mode()
+		state_changed.emit()
 ## Stops time in the preview.
 var paused: bool = false:
 	set(value):
@@ -104,6 +107,7 @@ var edit_mode: bool = false:
 		if value:
 			stop_clip()
 		_apply_mode()
+		state_changed.emit()
 ## What the mouse does in edit mode.
 var tool: Tool = Tool.SELECT:
 	set(value):
@@ -111,11 +115,13 @@ var tool: Tool = Tool.SELECT:
 		if _brush != null:
 			_brush.cancel()
 		_apply_mode()
+		state_changed.emit()
 ## Hides every part but the selected one in edit mode.
 var show_alone: bool = false:
 	set(value):
 		show_alone = value
-		_apply_mode()
+		_apply_solo()
+		state_changed.emit()
 ## The next click on a reference picture picks its color instead of editing.
 var pick_mode: bool = false:
 	set(value):
@@ -142,6 +148,7 @@ var _mark_handles: Node2D
 var _push: Node2D
 var _brush: Node2D
 var _pen: Node2D
+var _pen_hint: String = ""
 var _selected_part: BodyPart
 var _references_behind: Node2D
 var _references_in_front: Node2D
@@ -289,6 +296,17 @@ func show_moment(clip: ActionClip, time: float, repeat: bool = false) -> void:
 	_followed = _clips.offset
 
 
+## Shows the character in [param state], out of edit mode and the playground.
+func show_state(state: PuppetDriver.State) -> void:
+	if edit_mode:
+		edit_mode = false
+	if mode != Mode.PUPPET:
+		mode = Mode.PUPPET
+	stop_clip()
+	puppet.state = state
+	paused = false
+
+
 func stop_clip() -> void:
 	_clips.stop()
 	_followed = Vector2.ZERO
@@ -311,10 +329,17 @@ func get_character() -> ProceduralCharacter2D:
 
 ## Lets the user draw over the character in edit mode. [param on_drawn] is called with the
 ## corner points of every line, in the preview's world, until [method put_pen_down]. With
-## [param closed] the lines are loops.
-func pick_pen_up(on_drawn: Callable, closed: bool) -> void:
+## [param closed] the lines are loops. [param hint] tells the user what to draw.
+func pick_pen_up(on_drawn: Callable, closed: bool, hint: String) -> void:
 	_pen.pick_up(on_drawn, closed)
+	_pen_hint = hint
 	mouse_default_cursor_shape = CURSOR_CROSS
+	state_changed.emit()
+
+
+## Returns what the user is asked to draw with the pen.
+func get_pen_hint() -> String:
+	return _pen_hint
 
 
 func is_pen_held() -> bool:
@@ -329,6 +354,7 @@ func put_pen_down() -> void:
 func _on_pen_put_away() -> void:
 	mouse_default_cursor_shape = CURSOR_ARROW
 	pen_put_down.emit()
+	state_changed.emit()
 
 
 ## Advances the preview by exactly one frame. Used for frame stepping while paused.
@@ -421,6 +447,8 @@ func _apply_mode() -> void:
 
 
 func _apply_solo() -> void:
+	if _character == null:
+		return
 	_character.only_part = _selected_part if show_alone and edit_mode else null
 
 

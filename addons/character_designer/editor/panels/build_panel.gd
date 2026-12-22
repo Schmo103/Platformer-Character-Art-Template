@@ -24,6 +24,10 @@ const SLIDERS: Dictionary[StringName, String] = {
 	ProportionTool.BUILD: "Thickness",
 }
 
+const LabeledPanel: GDScript = preload(
+	"res://addons/character_designer/editor/panels/labeled_panel.gd"
+)
+
 ## Undo history to record changes in. Without one, changes are made directly.
 var undo_redo: EditorUndoRedoManager
 
@@ -42,22 +46,24 @@ var _save_name: LineEdit
 
 
 func _ready() -> void:
-	_add_title("Proportions")
+	var proportions: PanelContainer = LabeledPanel.new("Proportions")
+	add_child(proportions)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 3
-	add_child(grid)
+	proportions.content.add_child(grid)
 	for group: StringName in SLIDERS:
 		_add_slider(grid, group)
 	var reset: Button = Button.new()
 	reset.text = "Back to 100%"
 	reset.pressed.connect(_reset_sliders)
-	add_child(reset)
-	add_child(HSeparator.new())
-	_add_title("Part kits")
+	proportions.content.add_child(reset)
+	var kits: PanelContainer = LabeledPanel.new("Part kits")
+	kits.fill_height()
+	add_child(kits)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	kits.content.add_child(scroll)
 	_kit_list = VBoxContainer.new()
 	_kit_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_kit_list)
@@ -282,8 +288,10 @@ func _groups_in_character() -> Array[StringName]:
 
 
 func _add_save_row() -> void:
+	var group: PanelContainer = LabeledPanel.new("Save your own kit")
+	add_child(group)
 	var row: HBoxContainer = HBoxContainer.new()
-	add_child(row)
+	group.content.add_child(row)
 	_save_group = OptionButton.new()
 	_save_group.tooltip_text = "Which group of the character's parts to save."
 	row.add_child(_save_group)
