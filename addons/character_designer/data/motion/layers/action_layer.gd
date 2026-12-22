@@ -157,8 +157,8 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		pose.spin = wrapf(pose.spin, -PI, PI) * amount
 
 
-## Returns how far the clip that is playing should be turned up or down right now. [param guard_time] is for how many seconds
-## a guard has been up.
+## Returns how far the clip that is playing should be turned up or down right now.
+## [param guard_time] is for how many seconds a guard has been up.
 func _find_aim(context: MotionContext, guard_time: float) -> float:
 	var eye: Vector2 = Vector2(0.0, -AIM_HEIGHT * context.leg_length)
 	var lowest: float = lerpf(max_aim_down_standing, max_aim_down, context.air_amount)
