@@ -19,6 +19,9 @@ const EditHistory: GDScript = preload(
 const LabeledPanel: GDScript = preload(
 	"res://addons/character_designer/editor/panels/labeled_panel.gd"
 )
+const PanelRefresh: GDScript = preload(
+	"res://addons/character_designer/editor/panels/panel_refresh.gd"
+)
 ## Settings of the style itself, shown with the shader's: name, lowest, highest.
 const STYLE_SETTINGS: Array[Array] = [
 	[&"grit", 0.0, 1.0], [&"grit_size", 0.2, 10.0], [&"smallest_detail", 0.0, 3.0]
@@ -30,6 +33,8 @@ const NO_STYLE_HINT: String = "No shader: parts are drawn just as they are paint
 var undo_redo: EditorUndoRedoManager
 
 var _definition: CharacterDefinition
+## Updates this panel after the character has changed.
+var _on_change: PanelRefresh = PanelRefresh.new(self, _refresh)
 var _list: VBoxContainer
 var _customize: Button
 var _save: Button
@@ -82,11 +87,11 @@ func _ready() -> void:
 
 ## Shows the styles for [param definition], with its own one pressed.
 func set_definition(definition: CharacterDefinition) -> void:
-	if _definition != null and _definition.changed.is_connected(_refresh):
-		_definition.changed.disconnect(_refresh)
+	if _definition != null and _definition.changed.is_connected(_on_change.queue):
+		_definition.changed.disconnect(_on_change.queue)
 	_definition = definition
 	if _definition != null:
-		_definition.changed.connect(_refresh)
+		_definition.changed.connect(_on_change.queue)
 	_refresh()
 
 
