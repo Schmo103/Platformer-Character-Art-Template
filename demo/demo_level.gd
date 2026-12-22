@@ -22,12 +22,13 @@ var _current: int = 0
 var _prop: StageProp
 
 @onready var _character: ProceduralCharacter2D = $Player/Character
+@onready var _controls: CombatControls = $Player/CombatControls
 @onready var _name_label: Label = $CharacterName
 @onready var _panel: AnimationPanel = $Interface/AnimationPanel
 
 
 func _ready() -> void:
-	_panel.about_to_play.connect(_prepare_stage)
+	_controls.about_to_play.connect(_prepare_stage)
 	_character.action_finished.connect(_on_action_finished)
 	for folder: String in character_folders:
 		_collect_characters(folder)
@@ -58,7 +59,7 @@ func _show(index: int) -> void:
 	_current = index
 	_character.definition = _characters[index]
 	_character.style_override = styles[_style] if _style >= 0 else null
-	_panel.show_character(_character)
+	_panel.show_character(_character, _controls)
 	var style: ArtStyle = _character.style_override
 	if style == null:
 		style = _characters[index].style

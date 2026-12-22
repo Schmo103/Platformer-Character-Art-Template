@@ -13,8 +13,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "gdtoolkit==4.*"
-      - run: gdlint addons/character_designer demo
-      - run: gdformat --check addons/character_designer demo
+      - run: gdlint addons/character_designer demo tests
+      - run: gdformat --check addons/character_designer demo tests
 
   test:
     runs-on: ubuntu-latest
@@ -28,4 +28,4 @@ jobs:
       - name: Import project
         run: ./godot --headless --editor --quit --path . || true
       - name: Run GUT tests
-        run: ./godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://addons/character_designer/tests -gexit
+        run: ./godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit

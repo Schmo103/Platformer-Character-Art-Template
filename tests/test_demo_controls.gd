@@ -145,7 +145,6 @@ func test_clicking_the_panel_does_not_attack() -> void:
 
 func test_clicking_behind_a_shield_hits_with_it_and_guards_again() -> void:
 	_character.definition = load("res://characters/oathkeeper.tres")
-	_level.get_node("Interface/AnimationPanel").call("show_character", _character)
 	await wait_physics_frames(3)
 	_press_mouse(MOUSE_BUTTON_RIGHT, true)
 	await wait_physics_frames(15)
@@ -255,7 +254,6 @@ func test_feet_stay_under_a_guard_that_walked() -> void:
 
 func _show(path: String) -> void:
 	_character.definition = load(path)
-	_level.get_node("Interface/AnimationPanel").call("show_character", _character)
 	await wait_physics_frames(3)
 
 

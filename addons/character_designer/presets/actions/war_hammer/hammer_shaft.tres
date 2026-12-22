@@ -77,3 +77,6 @@ display_name = "Shaft shove"
 length = 0.62
 next_from = 0.32
 keys = Array[ExtResource("1_1wlu7")]([SubResource("Resource_li8mw"), SubResource("Resource_48wpv"), SubResource("Resource_kc8rw"), SubResource("Resource_qo6xg"), SubResource("Resource_y8daw")])
+strikes_with = 1
+strike_from = 0.15
+strike_to = 0.28

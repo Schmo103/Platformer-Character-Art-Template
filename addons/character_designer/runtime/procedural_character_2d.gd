@@ -36,8 +36,6 @@ const BESIDE_HEAD_ANGLE: float = deg_to_rad(90.0)
 const BACK_DEPTH: int = -8
 ## Depth of a shield the character takes cover behind: over the head and the near arm.
 const COVER_DEPTH: int = 27
-## Width of the streak behind the weight of a flail, in character pixels.
-const BALL_STREAK: float = 16.0
 ## A covered arm comes out from under its cloth when raised further than this, and goes back
 ## under it below the other. Two angles, so that it does not flicker between them.
 const LIMB_OUT_ANGLE: float = deg_to_rad(50.0)
@@ -126,6 +124,18 @@ var _item_bones: Array[StringName] = []
 var _ground: BodyGround
 ## Does the same for tails and wings.
 var _appendages: AppendageGround
+
+
+## Returns the character that belongs to [param node]: its parent, or one beside it. Returns
+## null if there is none.
+static func find_near(node: Node) -> ProceduralCharacter2D:
+	var parent: Node = node.get_parent()
+	if parent == null or parent is ProceduralCharacter2D:
+		return parent as ProceduralCharacter2D
+	for child: Node in parent.get_children():
+		if child is ProceduralCharacter2D:
+			return child as ProceduralCharacter2D
+	return null
 
 
 func _init() -> void:
@@ -224,6 +234,15 @@ func release_action(plays_out: bool = false) -> void:
 ## Breaks off the clip that is playing.
 func stop_action() -> void:
 	_context.action.stop()
+
+
+## Returns the lines that the clip hits with, from the grip to the tip in world space: the
+## blade, the shield, the forearm or the shin. Only a weapon with two ends has two. Empty when
+## no clip is playing. [WeaponHitbox2D] looks along them for something to hit.
+func get_striking_lines() -> Array[PackedVector2Array]:
+	if _action_layer == null or get_action() == null:
+		return []
+	return StrikeLines.find(get_action(), _action_layer, _shield_layer, self)
 
 
 ## Holds the clip still for a moment. A few hundredths of a second when a blow lands makes
@@ -471,20 +490,19 @@ func _draw_trail(delta: float) -> void:
 		return
 	var clip: ActionClip = _context.action.clip
 	var time: float = _context.action.time
-	var on: bool = show_swing_trail and clip != null and clip.strikes() and not clip.moves_shield
-	on = on and time >= clip.strike_from and time <= clip.strike_to
-	var item: BoneDefinition = definition.rig.find_bone(_trail.bone)
-	var node: Node2D = _bones[_trail.bone]
-	if _pose.held != null and _pose.held.striking_end != Vector2.INF:
-		# Only the weight on the chain cuts the air, not the haft.
-		var ball: Vector2 = _pose.held.striking_end
-		var hand: Vector2 = _rig_root.to_local(node.global_position)
-		var inner: Vector2 = ball + ball.direction_to(hand) * BALL_STREAK
-		_trail.follow(_rig_root.to_global(inner), _rig_root.to_global(ball), on, delta)
-	else:
-		_trail.follow(node.global_position, node.to_global(item.tip), on, delta)
-	if _back_trail != null:
-		_back_trail.follow(node.global_position, node.to_global(-item.tip), on, delta)
+	var on: bool = show_swing_trail and clip != null and clip.leaves_streak()
+	on = on and clip.is_striking(time, time)
+	var lines: Array[PackedVector2Array] = []
+	if on:
+		lines = get_striking_lines()
+	var trails: Array[SwingTrail] = [_trail, _back_trail]
+	for index: int in trails.size():
+		if trails[index] == null:
+			continue
+		if index < lines.size():
+			trails[index].follow(lines[index][0], lines[index][1], true, delta)
+		else:
+			trails[index].follow(Vector2.ZERO, Vector2.ZERO, false, delta)
 
 
 func _get_layer_state(layer: MotionLayer) -> RefCounted:

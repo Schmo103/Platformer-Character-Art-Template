@@ -82,3 +82,6 @@ length = 0.66
 next_from = 0.38
 keys = Array[ExtResource("1_1i4bw")]([SubResource("Resource_javw2"), SubResource("Resource_x40dc"), SubResource("Resource_oijc6"), SubResource("Resource_boir5"), SubResource("Resource_juu2q"), SubResource("Resource_gefpa")])
 far_arm_in_front = true
+strikes_with = 1
+strike_from = 0.17
+strike_to = 0.34

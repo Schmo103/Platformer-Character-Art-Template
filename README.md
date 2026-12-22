@@ -11,9 +11,9 @@ Open `project.godot` in the Godot project manager. See [the addon guide](addons/
   - `runtime/`: nodes a game uses to play a character. Never depends on editor code.
   - `editor/`: the Character Designer tab. Only loaded inside the Godot editor.
   - `presets/`: starter characters and motion sets.
-  - `tests/`: unit tests for the animation math.
 - `addons/gut/`: the GUT unit test addon (third party, unchanged).
 - `characters/`: save your own characters here. The demo level picks them up automatically.
+- `tests/`: unit tests. They use the demo and the saved characters, so they stay out of the addon.
 - `demo/`: a test level with slopes. Press Tab (or 1 to 9) while playing to switch characters; set the starting character on the Demo node in the Inspector. Press Play, then use A/D or the arrow keys to move, Shift to run and Space to jump. The character faces the mouse, its head and torso follow it a little, and attacks and guards are aimed up or down at it. Left click attacks, middle click or R is a heavy attack, and holding right click guards for as long as you hold it. With a shield, clicking while you guard hits with the shield instead, and while you run forward (Shift) it becomes a shield rush. Characters with wings fall slowly while you hold Space. Q rolls, E dashes (or steps back while you walk backward), holding Ctrl or C crouches (or slides while running), F kicks and G throws. Attacks, rolls and dashes also work in the air, with one dash per jump. Gamepads work too. Change any of these in Project > Project Settings > Input Map. The animation panel on the side plays every clip of the character: click one, or press Play all. P hides the panel, and T shows the character in the next art style.
 
 ## The Character Designer tab
@@ -28,11 +28,7 @@ Open `project.godot` in the Godot project manager. See [the addon guide](addons/
 
 ## Using a character in your game
 
-1. Add a `ProceduralCharacter2D` node as a child of your `CharacterBody2D`.
-2. Set its `definition` to a character, such as `presets/humanoid/humanoid.tres`.
-3. Make sure the feet sit at the body's bottom edge. The character reads the body's velocity and floor state on its own.
-
-Starter presets: `presets/humanoid/` (a person with a scarf) and `presets/critter/` (a round creature with springy antennae).
+See [Use a character in a game](addons/character_designer/README.md#use-a-character-in-a-game) for how to set up a new project, a player with combat controls, and a weapon hitbox.
 
 Animation comes from the character's `MotionSet`: a list of layers (idle breath, gait cycle, body lean, leg IK) run top to bottom each frame. Every setting is in the Inspector with a description.
 
@@ -41,4 +37,4 @@ Animation comes from the character's `MotionSet`: a list of layers (idle breath,
 - Everything is typed GDScript. Data lives in Godot Resources, never JSON.
 - Data and runtime classes use `class_name`. Editor scripts are attached to their scenes and register no global names.
 - `gdlint`, `gdformat --check` and the GUT tests run on every push (see `.github/workflows/checks.yml`).
-- Run the tests locally from the GUT panel at the bottom of the editor, with `res://addons/character_designer/tests` as the test folder.
+- Run the tests locally from the GUT panel at the bottom of the editor, with `res://tests` as the test folder.

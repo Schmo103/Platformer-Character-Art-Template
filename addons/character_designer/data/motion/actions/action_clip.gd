@@ -19,6 +19,8 @@ enum Legs {
 	## The legs are left alone.
 	NEVER,
 }
+## What a clip hits with. A clip that [member moves_shield] always hits with the shield.
+enum Striker { WEAPON, NEAR_HAND, FAR_HAND, NEAR_FOOT, FAR_FOOT }
 
 ## Name used in code and to turn the clip on or off for a character.
 @export var id: StringName = &"":
@@ -197,13 +199,19 @@ enum Legs {
 		emit_changed()
 
 @export_group("Strike")
-## The weapon leaves a streak from this moment.
+## What does the hitting. Only a weapon leaves a streak.
+@export var strikes_with: Striker = Striker.WEAPON:
+	set(value):
+		strikes_with = value
+		emit_changed()
+
+## The blow can hit from this moment.
 @export_range(0.0, 20.0, 0.001, "suffix:s") var strike_from: float = 0.0:
 	set(value):
 		strike_from = value
 		emit_changed()
 
-## The streak ends here. No later than [member strike_from] means no strike.
+## The blow can hit until here. No later than [member strike_from] means no strike.
 @export_range(0.0, 20.0, 0.001, "suffix:s") var strike_to: float = 0.0:
 	set(value):
 		strike_to = value
@@ -213,6 +221,16 @@ enum Legs {
 ## Returns whether the clip hits something at some point.
 func strikes() -> bool:
 	return strike_to > strike_from
+
+
+## Returns whether the clip can hit something between the moments [param from] and [param to].
+func is_striking(from: float, to: float) -> bool:
+	return strikes() and to >= strike_from and from <= strike_to
+
+
+## Returns whether the clip leaves a streak in the air.
+func leaves_streak() -> bool:
+	return strikes() and strikes_with == Striker.WEAPON and not moves_shield
 
 
 ## Returns whether the clip needs the hands for something else than a weapon or a shield.

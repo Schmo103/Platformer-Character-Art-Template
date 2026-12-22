@@ -73,3 +73,6 @@ length = 0.56
 next_from = 0.28
 keys = Array[ExtResource("1_1lmpl")]([SubResource("Resource_uxxm0"), SubResource("Resource_ot7bh"), SubResource("Resource_itpf6"), SubResource("Resource_x0d6f"), SubResource("Resource_dl3px")])
 far_arm_in_front = true
+strikes_with = 1
+strike_from = 0.13
+strike_to = 0.24

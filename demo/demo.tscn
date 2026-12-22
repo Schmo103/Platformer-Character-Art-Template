@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/heavy_ink.tres" id="style_heavy_ink"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/styles/cel.tres" id="style_cel"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://addons/character_designer/presets/movement/default_movement.tres" id="4_move"]
 [ext_resource type="Script" path="res://addons/character_designer/runtime/procedural_character_2d.gd" id="2_char"]
 [ext_resource type="Resource" path="res://addons/character_designer/presets/humanoid/humanoid.tres" id="3_human"]
+[ext_resource type="Script" path="res://addons/character_designer/runtime/combat/combat_controls.gd" id="7_combat"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 radius = 22.0
@@ -68,6 +69,9 @@ shape = SubResource("CapsuleShape2D_player")
 scale = Vector2(2, 2)
 script = ExtResource("2_char")
 definition = ExtResource("3_human")
+
+[node name="CombatControls" type="Node" parent="Player"]
+script = ExtResource("7_combat")
 
 [node name="Help" type="Label" parent="."]
 offset_left = 24.0

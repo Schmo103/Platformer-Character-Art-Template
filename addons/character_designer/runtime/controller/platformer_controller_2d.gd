@@ -338,31 +338,57 @@ func _has(action: StringName) -> bool:
 
 
 func _add_default_bindings() -> void:
-	_bind(move_left_action, [KEY_A, KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], -1.0)
-	_bind(move_right_action, [KEY_D, KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], 1.0)
-	_bind(move_down_action, [KEY_S, KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], 0.0)
-	_bind(jump_action, [KEY_SPACE, KEY_W, KEY_UP], [JOY_BUTTON_A], 0.0)
-	_bind(run_action, [KEY_SHIFT], [JOY_BUTTON_X], 0.0)
-
-
-## Adds [param action] with the given keys and buttons if the Input Map does not have it.
-## A non-zero [param stick_direction] also binds the left stick's horizontal axis.
-func _bind(
-	action: StringName, keys: Array[Key], buttons: Array[JoyButton], stick_direction: float
-) -> void:
-	if action.is_empty() or InputMap.has_action(action):
-		return
-	InputMap.add_action(action, 0.2)
-	for key: Key in keys:
-		var key_event: InputEventKey = InputEventKey.new()
-		key_event.physical_keycode = key
-		InputMap.action_add_event(action, key_event)
-	for button: JoyButton in buttons:
-		var button_event: InputEventJoypadButton = InputEventJoypadButton.new()
-		button_event.button_index = button
-		InputMap.action_add_event(action, button_event)
-	if stick_direction != 0.0:
-		var stick_event: InputEventJoypadMotion = InputEventJoypadMotion.new()
-		stick_event.axis = JOY_AXIS_LEFT_X
-		stick_event.axis_value = stick_direction
-		InputMap.action_add_event(action, stick_event)
+	(
+		InputDefaults
+		. add(
+			move_left_action,
+			[
+				InputDefaults.key(KEY_A),
+				InputDefaults.key(KEY_LEFT),
+				InputDefaults.pad(JOY_BUTTON_DPAD_LEFT),
+				InputDefaults.stick(JOY_AXIS_LEFT_X, -1.0),
+			]
+		)
+	)
+	(
+		InputDefaults
+		. add(
+			move_right_action,
+			[
+				InputDefaults.key(KEY_D),
+				InputDefaults.key(KEY_RIGHT),
+				InputDefaults.pad(JOY_BUTTON_DPAD_RIGHT),
+				InputDefaults.stick(JOY_AXIS_LEFT_X, 1.0),
+			]
+		)
+	)
+	(
+		InputDefaults
+		. add(
+			move_down_action,
+			[
+				InputDefaults.key(KEY_S),
+				InputDefaults.key(KEY_DOWN),
+				InputDefaults.pad(JOY_BUTTON_DPAD_DOWN),
+				InputDefaults.stick(JOY_AXIS_LEFT_Y, 1.0),
+			],
+			0.5
+		)
+	)
+	(
+		InputDefaults
+		. add(
+			jump_action,
+			[
+				InputDefaults.key(KEY_SPACE),
+				InputDefaults.key(KEY_W),
+				InputDefaults.key(KEY_UP),
+				InputDefaults.pad(JOY_BUTTON_A),
+			]
+		)
+	)
+	InputDefaults.add(
+		run_action,
+		[InputDefaults.key(KEY_SHIFT), InputDefaults.stick(JOY_AXIS_TRIGGER_RIGHT, 1.0)],
+		0.5
+	)

@@ -52,8 +52,8 @@ const SETTINGS: Array[Array] = [
 	],
 	[SETTLE, "Settle time", "Seconds to go back to the stance after the last pose."],
 	[&"next_from", "Next may start", "From this moment another animation may follow."],
-	[&"strike_from", "Strike starts", "From here the weapon hits and leaves a streak."],
-	[&"strike_to", "Strike ends", "Until here the weapon hits."],
+	[&"strike_from", "Strike starts", "From here the blow can hit."],
+	[&"strike_to", "Strike ends", "Until here the blow can hit."],
 	[&"loop_from", "Repeat from", "Start of the part that repeats while it is held."],
 	[&"loop_to", "Repeat to", "End of the part that repeats while it is held."],
 ]

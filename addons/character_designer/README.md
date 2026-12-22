@@ -194,7 +194,7 @@ The ball of the flail isn't animated. `WeaponChainLayer` swings it from the haft
 - **See it:** click an animation to play it. Ladders, walls and ledges appear when needed. Pick Walk or Run first to see an attack on the move, or switch the mode to Playground and use it while you run around.
 - **Play it back:** the **Playback** bar under the preview pauses, stops, steps and repeats whatever is playing. **Play all** shows every animation that is on.
 - **Turn it on or off:** use the ticks, for one animation or a whole group. What is off is gone from the game and from the demo's panel, once you save the character. It is stored in `CharacterDefinition.disabled_actions`.
-- **Look closely:** drag along the bar to stop at any moment. Orange is when the weapon hits, blue is the part that repeats, and green is when the next animation may start.
+- **Look closely:** drag along the bar to stop at any moment. Orange is when the blow hits, blue is the part that repeats, and green is when the next animation may start.
 - **Tune it:** move the sliders. The first change gives the character its own version (marked "changed", kept in `CharacterDefinition.own_actions`), so other characters keep theirs. **Reset** goes back to the shared one. **Edit poses in Inspector** opens the poses of the character's own version.
 - **Fights with** changes how the weapon is held and which attacks come with it.
 
@@ -233,15 +233,52 @@ Attacks and guards are aimed at `motion.look_target` while `motion.has_look_targ
 
 Characters with a `WingLayer` hold their fall back while jump is held: see Glide in `PlatformerMovement`, and `glide_beats` in the layer. With your own controller, set `motion.is_gliding`.
 
-`action_started`, `action_struck` and `action_finished` tell your game when to open a hitbox or give control back. `pause_action(seconds)` holds the pose for a moment when a blow lands. Clips such as rolls move the character: `PlatformerController2D` does this through its `character` property, and your own controller can ask `is_action_moving_body()` and use `plan_action_velocity(delta)` as the body's velocity. For jumps, throw the body when `is_action_jumping()` turns true, let your gravity pull it, and tell `guide_action_flight(seconds)` every frame how long it still has until it lands.
+`action_started`, `action_struck` and `action_finished` tell your game when a clip starts, hits and ends; `WeaponHitbox2D` finds what it hits. `pause_action(seconds)` holds the pose for a moment when a blow lands. Clips such as rolls move the character: `PlatformerController2D` does this through its `character` property, and your own controller can ask `is_action_moving_body()` and use `plan_action_velocity(delta)` as the body's velocity. For jumps, throw the body when `is_action_jumping()` turns true, let your gravity pull it, and tell `guide_action_flight(seconds)` every frame how long it still has until it lands.
 
 ## Use a character in a game
 
-1. Add a `ProceduralCharacter2D` as a child of your `CharacterBody2D`, with its origin at the body's feet.
-2. Set `definition` to your character `.tres`.
-3. Optional: set `motion.look_target` and `motion.has_look_target` from your code to make the character look at something.
+### Set up a new project
 
-Ground rays use physics layer 1 by default (`LegIKLayer.ground_mask`).
+1. Copy `addons/character_designer/` into your project's `addons/` folder, and the characters you want from this repository's `characters/` folder into a `characters/` folder of your own. A character is one `.tres` file that only needs the addon.
+2. Turn the addon on in **Project > Project Settings > Plugins**.
+3. Turn on **Project Settings > Physics > Common > Physics Interpolation**. Characters move on physics frames, and without it they look jittery on fast monitors. After you put a character somewhere else at once, call `reset_physics_interpolation()` on its body and `settle_chains()` on the character.
+
+### Make a player
+
+1. Add a `CharacterBody2D` with a `CollisionShape2D`. Its origin is where the feet are, so move the shape up by half its height.
+2. Attach `runtime/controller/platformer_controller_2d.gd` to it for ready-made movement, or write your own.
+3. Add a `ProceduralCharacter2D` under it and set `definition` to your character. Characters are about 95 pixels tall; set `scale` for another size.
+4. Add a `CombatControls` for attack combos, guard, crouch, slide, roll, dash, kick and throw.
+5. Add a `WeaponHitbox2D` and connect its `hit` signal.
+
+Both nodes find the character beside them by themselves. Actions that are missing from the Input Map get default keys when the game starts: A/D, Space, Shift, left click (`attack`), right click (`guard`), middle click or R (`heavy_attack`), Ctrl or C (`crouch`), Q (`roll`), E (`dash`), F (`kick`), G (`throw`), and the usual gamepad buttons. Add an action with the same name in the Input Map to choose your own. `CombatControls.clip_actions` binds more clips.
+
+### Hit something
+
+```gdscript
+func _on_weapon_hitbox_2d_hit(target: Node2D, clip: ActionClip, point: Vector2) -> void:
+	if target.has_method("take_damage"):
+		target.take_damage(10)
+```
+
+Set `collision_mask` to the physics layers of your enemies. Each target is reported once per blow. Walls and floors are left out unless `hits_scenery` is on, and so is everything under the attacker's own body. **Debug > Visible Collision Shapes** shows where a blow looks. What a clip hits with and when is in its Strike group (`strikes_with`, `strike_from`, `strike_to`).
+
+### Enemies and your own controller
+
+An enemy is the same without `CombatControls`: call `play_action_by_id(&"sword_cut")` or `play_action(clip)` with a clip from `definition.get_weapon_actions()`. When it is hit, play `flinch`, `stagger`, `knockdown` or `collapse`.
+
+The character reads velocity and floor from its `CharacterBody2D`, so any controller that uses `move_and_slide()` animates by itself. For clips that move the body, such as rolls, use the clip's speed while they last:
+
+```gdscript
+if character.is_action_moving_body():
+	velocity.x = character.plan_action_velocity(delta).x
+```
+
+Set `motion.look_target` and `motion.has_look_target` to make the character look and aim at something, and `aim` to 1 or -1 to keep it facing one side. Ground rays use physics layer 1 by default (`LegIKLayer.ground_mask`).
+
+### A smaller export
+
+Games only need `data/`, `runtime/` and the presets their characters use. To leave out the rest, add `addons/character_designer/editor/*, addons/character_designer/presets/kits/*, addons/character_designer/presets/brushes/*` to the export preset's exclude filter.
 
 ## Write your own motion layer
 
@@ -281,4 +318,3 @@ It shows up in the designer's **Add** menu under Motion > Layers. Anything that 
 - `runtime/`: `ProceduralCharacter2D`, poses, solvers and renderers. Used by games; never touches editor code.
 - `editor/`: the Character tab. Only loaded in the editor.
 - `presets/`: starter characters (`hero/`, `humanoid/`, `critter/`), part kits (`kits/`), weapon holds (`weapons/`), action clips (`actions/`), art styles (`styles/`), paint brushes (`brushes/`) and color schemes (`schemes/`).
-- `tests/`: GUT unit tests for the animation math.
