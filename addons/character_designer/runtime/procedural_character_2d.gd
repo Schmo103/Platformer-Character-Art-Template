@@ -147,7 +147,7 @@ func animate(delta: float) -> void:
 	for layer: MotionLayer in definition.motion_set.layers:
 		if layer != null and layer.enabled:
 			layer.apply(_pose, _context, _get_layer_state(layer))
-	_pose.apply_spin(_context.bones_parent_first)
+	_pose.apply_turns(_context.bones_parent_first)
 	if _ground != null:
 		_ground.apply(_pose, _context)
 	_stack_arms()

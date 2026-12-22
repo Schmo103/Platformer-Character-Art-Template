@@ -14,6 +14,10 @@ const FOLDED_LEG: float = 0.36
 ## Tries of raising a knee, each of this angle.
 const KNEE_STEPS: int = 14
 const KNEE_STEP: float = deg_to_rad(6.0)
+## Tries of raising an ankle until the toes are out of the ground.
+const TOE_STEPS: int = 3
+## How quickly the ankle comes up for the toes.
+const LIFT_SPEED: float = 22.0
 
 var _thigh: StringName
 var _shin: StringName
@@ -25,6 +29,8 @@ var _ankle_room: float = 0.0
 var _toe_room: float = 0.0
 ## How far each bone was turned away from the pose last frame.
 var _turns: Vector3 = Vector3.ZERO
+## How far the ankle is up on its toes.
+var _lift: float = 0.0
 
 
 ## [param rooms] is how high the knee, ankle and toes stay above the ground.
@@ -43,6 +49,33 @@ func clear(pose: Pose, context: MotionContext, profile: GroundProfile) -> void:
 	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
 		context.bones_parent_first, pose
 	)
+	var lift: float = 0.0
+	var turns: Vector3 = _turns_out(bones, profile, lift)
+	# Legs that are leaving the ground in a jump are tucked up anyway.
+	for step: int in 0 if context.action.is_airborne() else TOE_STEPS:
+		# On a kneeling leg the foot can't lie flat, so its ankle stays up on the toes.
+		var depth: float = _toe_depth(bones, turns, profile)
+		if depth <= 0.0:
+			break
+		lift += depth
+		turns = _turns_out(bones, profile, lift)
+	# A toe that suddenly points down lifts its leg gently.
+	_lift = lerpf(_lift, lift, 1.0 - exp(-LIFT_SPEED * context.delta))
+	_turn_toward(context, _turns_out(bones, profile, _lift))
+	# While the turns catch up with the pose, the knee still bends no further than it can.
+	var pose_bend: float = bones[_shin].get_rotation() - bones[_thigh].get_rotation()
+	var bend: float = wrapf(pose_bend + _turns.y - _turns.x, -PI, PI)
+	_turns.y += LegJoints.within(LegJoints.KNEE, bend) - bend
+	pose.add_rotation(_thigh, _turns.x)
+	pose.add_rotation(_shin, _turns.y - _turns.x)
+	pose.add_rotation(_foot, _turns.z - _turns.y)
+
+
+## Returns how far the thigh, shin and foot have to turn for the leg to be out of the ground,
+## with the ankle [param lift] higher than a foot that stands on it.
+func _turns_out(
+	bones: Dictionary[StringName, Transform2D], profile: GroundProfile, lift: float
+) -> Vector3:
 	var hip: Vector2 = bones[_thigh].origin
 	var knee: Vector2 = bones[_shin].origin
 	var ankle: Vector2 = bones[_foot].origin
@@ -50,7 +83,8 @@ func clear(pose: Pose, context: MotionContext, profile: GroundProfile) -> void:
 	var lower: float = knee.distance_to(ankle)
 
 	var new_ankle: Vector2 = ankle
-	new_ankle.y = minf(ankle.y, profile.height_at(ankle.x) - _ankle_room + BodyGround.TOLERANCE)
+	var lowest: float = profile.height_at(ankle.x) - _ankle_room - lift + BodyGround.TOLERANCE
+	new_ankle.y = minf(ankle.y, lowest)
 	var reach: Vector2 = new_ankle - hip
 	var shortest: float = (upper + lower) * FOLDED_LEG
 	if reach.length() < shortest and new_ankle != ankle:
@@ -69,15 +103,18 @@ func clear(pose: Pose, context: MotionContext, profile: GroundProfile) -> void:
 		bones[_shin].get_rotation() + shin_turn - bones[_thigh].get_rotation() - thigh_turn, -PI, PI
 	)
 	shin_turn += LegJoints.within(LegJoints.KNEE, bend) - bend
-	var foot_turn: float = _foot_turn(bones, shin_turn, new_knee, profile)
-	_turn_toward(context, Vector3(thigh_turn, shin_turn, foot_turn))
-	# While the turns catch up with the pose, the knee still bends no further than it can.
-	var pose_bend: float = bones[_shin].get_rotation() - bones[_thigh].get_rotation()
-	bend = wrapf(pose_bend + _turns.y - _turns.x, -PI, PI)
-	_turns.y += LegJoints.within(LegJoints.KNEE, bend) - bend
-	pose.add_rotation(_thigh, _turns.x)
-	pose.add_rotation(_shin, _turns.y - _turns.x)
-	pose.add_rotation(_foot, _turns.z - _turns.y)
+	return Vector3(thigh_turn, shin_turn, _foot_turn(bones, shin_turn, new_knee, profile))
+
+
+## Returns how deep the toes are in the ground once the leg has made its [param turns].
+func _toe_depth(
+	bones: Dictionary[StringName, Transform2D], turns: Vector3, profile: GroundProfile
+) -> float:
+	var knee: Vector2 = bones[_shin].origin - bones[_thigh].origin
+	var ankle: Vector2 = bones[_foot].origin - bones[_shin].origin
+	var toes: Vector2 = Vector2.from_angle(bones[_foot].get_rotation() + turns.z) * _toes.length()
+	var spot: Vector2 = bones[_thigh].origin + knee.rotated(turns.x) + ankle.rotated(turns.y)
+	return _depth(spot + toes, _toe_room, profile)
 
 
 func _knee_for(hip: Vector2, reach: Vector2, upper: float, lower: float) -> Vector2:

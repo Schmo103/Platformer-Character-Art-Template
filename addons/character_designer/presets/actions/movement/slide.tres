@@ -22,7 +22,7 @@ travel = Vector2(14, 0)
 [sub_resource type="Resource" id="Resource_f0kcc"]
 script = ExtResource("1_16brx")
 time = 0.2
-hips = Vector2(-18, 68)
+hips = Vector2(-18, 72)
 torso = -22.0
 chest_turn = -0.4
 hips_turn = -0.4
@@ -38,7 +38,7 @@ travel = Vector2(78, 0)
 [sub_resource type="Resource" id="Resource_od3a1"]
 script = ExtResource("1_16brx")
 time = 0.42
-hips = Vector2(-20, 72)
+hips = Vector2(-20, 77)
 torso = -26.0
 chest_turn = -0.4
 hips_turn = -0.4
@@ -54,7 +54,7 @@ travel = Vector2(186, 0)
 [sub_resource type="Resource" id="Resource_u4aky"]
 script = ExtResource("1_16brx")
 time = 0.58
-hips = Vector2(-14, 66)
+hips = Vector2(-14, 73)
 torso = -14.0
 head = 2.0
 chest_turn = -0.4
@@ -104,4 +104,5 @@ length = 0.95
 next_from = 0.72
 keys = Array[ExtResource("1_16brx")]([SubResource("Resource_65ndl"), SubResource("Resource_f0kcc"), SubResource("Resource_od3a1"), SubResource("Resource_u4aky"), SubResource("Resource_f2c4f"), SubResource("Resource_3wygl")])
 legs = 0
+follows_slope = true
 follow_through = 0.2

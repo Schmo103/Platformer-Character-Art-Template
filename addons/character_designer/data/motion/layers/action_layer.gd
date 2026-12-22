@@ -12,6 +12,19 @@ const HIPS_SHIFT: float = 0.12
 ## and is placed from the body, so a kick reaches as far whatever weapon is held.
 const LIFTED: Vector2 = Vector2(8.0, 36.0)
 
+## How far the hips are lowered, in hundredths of a leg length, while a body that follows a
+## slope goes from upright to all the way along it.
+const LEANS_ON_SLOPE: Vector2 = Vector2(6.0, 45.0)
+## How quickly the body takes on a new slope.
+const SLOPE_SPEED: float = 16.0
+
+
+class State:
+	extends RefCounted
+	## The slope the body is on, a little behind the real one so that it never jolts.
+	var slope: float = 0.0
+
+
 ## Bone that carries the body.
 @export var hips_bone: StringName = &"hips":
 	set(value):
@@ -54,8 +67,15 @@ const LIFTED: Vector2 = Vector2(8.0, 36.0)
 		emit_changed()
 
 
-func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
+func create_state() -> RefCounted:
+	return State.new()
+
+
+func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var player: ActionPlayer = context.action
+	var memory: State = state as State
+	var slope: float = context.ground.slope_underfoot() if context.ground != null else 0.0
+	memory.slope = lerp_angle(memory.slope, slope, 1.0 - exp(-SLOPE_SPEED * context.delta))
 	if player.clip == null:
 		return
 	var amount: float = player.weight * weight
@@ -75,6 +95,10 @@ func apply(pose: Pose, context: MotionContext, _state: RefCounted) -> void:
 	else:
 		_move_arm(pose, context, near_forearm, ActionFrame.NEAR_ARM_ANGLE, amount)
 		_move_weapon(pose, context, amount)
+	if player.clip.follows_slope:
+		var lowered: float = player.frame.at(ActionFrame.HIPS_X + 1)
+		var low: float = smoothstep(LEANS_ON_SLOPE.x, LEANS_ON_SLOPE.y, lowered)
+		pose.ground_tilt = memory.slope * low * amount * (1.0 - context.air_amount)
 	pose.far_arm_in_front = player.clip.far_arm_in_front and amount > 0.5
 	pose.spin = deg_to_rad(player.frame.at(ActionFrame.SPIN))
 	if amount < 1.0:

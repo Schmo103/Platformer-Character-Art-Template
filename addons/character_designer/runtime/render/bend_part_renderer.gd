@@ -6,24 +6,104 @@ extends PosedPartRenderer
 ## of splitting apart.
 
 
-## Points tied to the bones around them.
+## Points tied to the bones around them. Points near a joint turn around it, instead of
+## going straight from where one bone has them to where the other has them. That way a knee or
+## elbow stays as thick when it is folded.
 class TiedPoints:
 	extends RefCounted
-	## For each bone, every point's position in the bone's rest space.
-	var locals: Array[PackedVector2Array] = []
-	## For each bone, how much every point follows it. A point's shares add up to 1.
-	var weights: Array[PackedFloat32Array] = []
+	## A point that follows one bone at least this much is left to that bone alone.
+	const OWNED: float = 0.995
+
+	var _rest: Array[Transform2D] = []
+	## For each bone, the points it has for itself: which ones, and where in its rest space.
+	var _own: Array[PackedInt32Array] = []
+	var _own_places: Array[PackedVector2Array] = []
+	## The points that follow several bones, their places at rest, and their shares of every
+	## bone, one point after another. The shares of a point add up to 1.
+	var _shared: PackedInt32Array = []
+	var _shared_places: PackedVector2Array = []
+	var _shares: PackedFloat32Array = []
+	var _count: int = 0
+
+	## [param rest] holds where the bones are at rest.
+	func _init(rest: Array[Transform2D]) -> void:
+		_rest = rest
+		for bone: int in rest.size():
+			_own.append(PackedInt32Array())
+			_own_places.append(PackedVector2Array())
+
+	## Adds a point at [param place] at rest. [param weights] is how much it follows each bone.
+	func add(place: Vector2, weights: PackedFloat32Array) -> void:
+		for bone: int in weights.size():
+			if weights[bone] >= OWNED:
+				_own[bone].append(_count)
+				_own_places[bone].append(_rest[bone].affine_inverse() * place)
+				_count += 1
+				return
+		_shared.append(_count)
+		_shared_places.append(place)
+		_shares.append_array(weights)
+		_count += 1
 
 	## Returns where the points are with the bones at [param transforms].
 	func placed(transforms: Array[Transform2D]) -> PackedVector2Array:
-		var sum: PackedVector2Array = []
-		sum.resize(locals[0].size() if not locals.is_empty() else 0)
-		for bone: int in locals.size():
-			var moved: PackedVector2Array = transforms[bone] * locals[bone]
-			var shares: PackedFloat32Array = weights[bone]
-			for index: int in sum.size():
-				sum[index] += moved[index] * shares[index]
-		return sum
+		var result: PackedVector2Array = []
+		result.resize(_count)
+		for bone: int in _own.size():
+			var moved: PackedVector2Array = transforms[bone] * _own_places[bone]
+			for index: int in moved.size():
+				result[_own[bone][index]] = moved[index]
+		var bends: PackedVector4Array = _bends(transforms)
+		var stretches: Array[Transform2D] = []
+		for bone: int in transforms.size():
+			stretches.append(_stretch_of(transforms[bone]) * _rest[bone].affine_inverse())
+		var next: int = 0
+		for index: int in _shared.size():
+			var place: Vector2 = _shared_places[index]
+			var bend: Vector4 = Vector4.ZERO
+			var seen: Vector2 = Vector2.ZERO
+			for bone: int in bends.size():
+				var share: float = _shares[next]
+				next += 1
+				bend += bends[bone] * share
+				seen += (stretches[bone] * place) * share
+			result[_shared[index]] = _bend_point(bend, place) + seen
+		return result
+
+	## Returns how each bone moves the points from their rest places, as a planar dual
+	## quaternion: x and y turn, z and w move. A mix of two of these turns around the joint
+	## the bones share.
+	func _bends(transforms: Array[Transform2D]) -> PackedVector4Array:
+		var bends: PackedVector4Array = []
+		for bone: int in transforms.size():
+			var turn: float = transforms[bone].get_rotation() - _rest[bone].get_rotation()
+			var half: Vector2 = Vector2.from_angle(wrapf(turn, -PI, PI) / 2.0)
+			var shift: Vector2 = transforms[bone].origin - _rest[bone].origin.rotated(turn)
+			var bend: Vector4 = Vector4(
+				half.x,
+				half.y,
+				(shift.x * half.x + shift.y * half.y) / 2.0,
+				(shift.y * half.x - shift.x * half.y) / 2.0
+			)
+			# The same turn can be written in two ways. Take the one nearest to the first bone.
+			if bone > 0 and Vector2(bend.x, bend.y).dot(Vector2(bends[0].x, bends[0].y)) < 0.0:
+				bend = -bend
+			bends.append(bend)
+		return bends
+
+	func _bend_point(bend: Vector4, place: Vector2) -> Vector2:
+		var size: float = maxf(bend.x * bend.x + bend.y * bend.y, 0.000001)
+		var cosine: float = (bend.x * bend.x - bend.y * bend.y) / size
+		var sine: float = 2.0 * bend.x * bend.y / size
+		return Vector2(
+			place.x * cosine - place.y * sine + 2.0 * (bend.x * bend.z - bend.y * bend.w) / size,
+			place.x * sine + place.y * cosine + 2.0 * (bend.x * bend.w + bend.y * bend.z) / size
+		)
+
+	## Returns what the size of a bone adds to a point in its rest space. Nothing at size 1.
+	func _stretch_of(bone: Transform2D) -> Transform2D:
+		var turn: Transform2D = Transform2D(bone.get_rotation(), Vector2.ZERO)
+		return Transform2D(bone.x - turn.x, bone.y - turn.y, Vector2.ZERO)
 
 
 var _part: BendPart
@@ -62,10 +142,10 @@ func setup(
 
 ## Ties [param points], in the part's space, to the bones around them.
 func _tie(points: PackedVector2Array) -> TiedPoints:
-	var tied: TiedPoints = TiedPoints.new()
+	var at_rest: Array[Transform2D] = []
 	for bone_name: StringName in _bones:
-		tied.locals.append(PackedVector2Array())
-		tied.weights.append(PackedFloat32Array())
+		at_rest.append(_rest[bone_name])
+	var tied: TiedPoints = TiedPoints.new(at_rest)
 	var to_rig: Transform2D = _rest[_part.bone_name] * Transform2D(_part.rotation, _part.offset)
 	for point: Vector2 in points:
 		var corner: Vector2 = to_rig * point
@@ -76,10 +156,7 @@ func _tie(points: PackedVector2Array) -> TiedPoints:
 			distances.append(
 				Geometry2D.get_closest_point_to_segment(corner, start, end).distance_to(corner)
 			)
-		var shares: PackedFloat32Array = blend_weights(distances, _part.bend_softness)
-		for bone: int in _bones.size():
-			tied.locals[bone].append(_rest[_bones[bone]].affine_inverse() * corner)
-			tied.weights[bone].append(shares[bone])
+		tied.add(corner, blend_weights(distances, _part.bend_softness))
 	return tied
 
 

@@ -69,7 +69,7 @@ A new character starts from the **Hero** preset: realistic proportions, drawn in
 
 ## Clothing, capes and cloaks
 
-- **Sleeves and trousers** are `BendPart`s. Each corner point follows the bones nearest to it and blends between them around the joint, so an elbow or knee bends in one smooth piece instead of two shapes overlapping. Draw the points in the rest pose on the upper bone; `bend_softness` sets how round the bend is.
+- **Sleeves and trousers** are `BendPart`s. Each corner point follows the bones nearest to it and blends between them around the joint, so an elbow or knee bends in one smooth piece instead of two shapes overlapping. Draw the points in the rest pose on the upper bone; `bend_softness` sets how round the bend is. The limb keeps its thickness however far it folds. Anything that covers a joint, such as a knee plate, a cuff or the top of a boot, should be a `BendPart` too, with both bones, or it comes off the limb when the joint folds.
 - **Capes, cloaks, skirts and coat tails** are `ClothPart`s. Set the pinned edge (`pin_start`, `pin_end`), `hang_direction`, `length` and `hem_width`, or drag the purple handles in Edit mode. `inertia` sets how much the cloth feels the character's movement (1 trails like the scarf); `stiffness` how well it keeps its rest shape; `max_bend` how sharply it may curl and whip.
 - **Over the legs:** list the thighs and shins in `collide_with`. Cloth that goes around them, like a coat, robe or skirt, is laid over the legs: it always covers the thighs, swings by itself like a scarf, and can't tangle, whatever the legs do. In a high kick the shin comes out from under it. Cloth on one side of the limbs keeps to that side.
 - **Wrapping around the body:** set `front_share` above 0 and run the pinned edge from the front of the body (`pin_start`) to the back. That share of the cloth is drawn over the body at `front_z_index`, the rest behind, so a cloak goes over the shoulders and hangs down the chest. The Cloak kit does this.
@@ -188,6 +188,7 @@ A clip is a list of `ActionKey`s, and the body flows through them without stoppi
 - `takes_off_at` and `lands_at` make the clip a jump. Between them gravity moves the body, so it falls off ledges and lands on slopes, and the poses are timed to the real landing. `flies` is only for climbing, where the character holds on to something.
 - A clip with `keeps_hold` lets the far hand go of a two-handed weapon. Set `far_hand_on_weapon` to 1 in its keys to keep it there.
 - You don't need to pose anything exactly on the ground. Bodies that go down rest on it as they are drawn, and limbs and weapons that would go into the floor, a slope or a wall give way (`BodyGround`).
+- `follows_slope` leans the whole body along with a hill while it is low, as in the slide and the roll. In other clips only the feet follow the hill.
 - `next_from` is when a combo may go on. `strike_from` and `strike_to` are when the weapon can hit.
 - `loops` repeats the part from `loop_from` to `loop_to` until it is released, like a held guard.
 

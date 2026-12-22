@@ -1130,7 +1130,8 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_ewlcu"]
 resource_name = "Strap back"
-script = ExtResource("5_8c7ye")
+script = ExtResource("6_s8yni")
+bend_bones = Array[StringName]([&"thigh_back"])
 points = PackedVector2Array(-3.78, 4, -2.6, 4.35, -1.1899999, 4.75, 0, 4.9, 1.18, 4.56, 2.55, 3.9299998, 3.6899998, 3.3999999, 3.6899998, 4.7, 2.55, 5.27, 1.18, 5.93, 0, 6.2999997, -1.16, 6.15, -2.54, 5.75, -3.6899998, 5.4)
 smoothing = 0
 color_slot = &"leather"
@@ -1353,7 +1354,8 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_uptq7"]
 resource_name = "Strap front"
-script = ExtResource("5_8c7ye")
+script = ExtResource("6_s8yni")
+bend_bones = Array[StringName]([&"thigh_front"])
 points = PackedVector2Array(-3.78, 4, -2.6, 4.35, -1.1899999, 4.75, 0, 4.9, 1.18, 4.56, 2.55, 3.9299998, 3.6899998, 3.3999999, 3.6899998, 4.7, 2.55, 5.27, 1.18, 5.93, 0, 6.2999997, -1.16, 6.15, -2.54, 5.75, -3.6899998, 5.4)
 smoothing = 0
 color_slot = &"leather"

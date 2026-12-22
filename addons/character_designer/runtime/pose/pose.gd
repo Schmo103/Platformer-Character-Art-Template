@@ -61,6 +61,9 @@ var far_arm_in_front: bool = false
 var spin: float = 0.0
 ## Point the body spins around, in rig space.
 var spin_center: Vector2 = Vector2.ZERO
+## Turn of the finished pose around the spot it stands on, to go along a slope. In radians.
+## The legs already reach for the ground as it is seen from the turned body.
+var ground_tilt: float = 0.0
 ## Scale of the whole body around the feet, for squash and stretch. Layers multiply into it.
 var body_scale: Vector2 = Vector2.ONE
 
@@ -76,6 +79,7 @@ func reset() -> void:
 	held = null
 	far_arm_in_front = false
 	spin = 0.0
+	ground_tilt = 0.0
 	body_scale = Vector2.ONE
 
 
@@ -104,9 +108,11 @@ func get_offset(bone: StringName) -> Vector2:
 	return offsets.get(bone, Vector2.ZERO)
 
 
-## Turns the whole pose by [member spin]. Call it after every layer has run.
-func apply_spin(bones: Array[BoneDefinition]) -> void:
+## Turns the whole pose by [member spin] and [member ground_tilt]. Call it after every layer
+## has run.
+func apply_turns(bones: Array[BoneDefinition]) -> void:
 	turn_around(bones, spin_center, spin)
+	turn_around(bones, Vector2.ZERO, ground_tilt)
 
 
 ## Turns the whole pose around [param center] by [param angle].

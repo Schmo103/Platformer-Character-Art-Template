@@ -93,7 +93,8 @@ opacity = 0.6
 
 [sub_resource type="Resource" id="Resource_8tn73"]
 resource_name = "Thigh back"
-script = ExtResource("18_3lxsu")
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"shin_back"])
 points = PackedVector2Array(-4.48, -2.3899999, 4.7999997, -2.3899999, 6.1299996, 8.37, 5.27, 17.93, 4.7999997, 26.529999, -4.0099998, 26.529999, -4.9, 15.54, -4.97, 5.98)
 smoothing = 1
 color_slot = &"pants"
@@ -137,7 +138,8 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_o2gyi"]
 resource_name = "Shin back"
-script = ExtResource("18_3lxsu")
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"thigh_back"])
 points = PackedVector2Array(-4.11, -3.32, 4.7, -3.32, 4.39, 12.92, -4.19, 12.92)
 smoothing = 1
 color_slot = &"pants"
@@ -215,7 +217,7 @@ opacity = 0.8
 [sub_resource type="Resource" id="Resource_u0trf"]
 resource_name = "Boot back"
 script = ExtResource("19_ivrwv")
-bend_bones = Array[StringName]([&"foot_back"])
+bend_bones = Array[StringName]([&"thigh_back", &"foot_back"])
 bend_softness = 2.5
 points = PackedVector2Array(-4.99, 2.84, 4.7599998, 2.1299999, 5.22, 8.53, 4.52, 15.049999, 5.22, 19.199999, 8.7, 22.039999, 12.41, 24.17, 13.34, 26.31, 10.559999, 27.49, 3.48, 27.369999, -2.44, 26.779999, -3.1299999, 22.75, -2.2, 18.01, -3.83, 11.49)
 smoothing = 1
@@ -246,7 +248,8 @@ taper_end = 0.65
 
 [sub_resource type="Resource" id="Resource_3hqau"]
 resource_name = "Boot cuff back"
-script = ExtResource("18_3lxsu")
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"thigh_back"])
 points = PackedVector2Array(-6.15, 0.24, 5.68, -0.47, 6.15, 3.32, 1.74, 4.98, -2.2, 4.27, -5.68, 5.45)
 smoothing = 0
 color_slot = &"boots"
@@ -342,7 +345,8 @@ opacity = 0.6
 
 [sub_resource type="Resource" id="Resource_i8hrc"]
 resource_name = "Thigh front"
-script = ExtResource("18_3lxsu")
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"shin_front"])
 points = PackedVector2Array(-4.48, -2.3899999, 4.7999997, -2.3899999, 6.1299996, 8.37, 5.27, 17.93, 4.7999997, 26.529999, -4.0099998, 26.529999, -4.9, 15.54, -4.97, 5.98)
 smoothing = 1
 color_slot = &"pants"
@@ -385,7 +389,8 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_l1o7e"]
 resource_name = "Shin front"
-script = ExtResource("18_3lxsu")
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"thigh_front"])
 points = PackedVector2Array(-4.11, -3.32, 4.7, -3.32, 4.39, 12.92, -4.19, 12.92)
 smoothing = 1
 color_slot = &"pants"
@@ -462,7 +467,7 @@ opacity = 0.8
 [sub_resource type="Resource" id="Resource_vtwk0"]
 resource_name = "Boot front"
 script = ExtResource("19_ivrwv")
-bend_bones = Array[StringName]([&"foot_front"])
+bend_bones = Array[StringName]([&"thigh_front", &"foot_front"])
 bend_softness = 2.5
 points = PackedVector2Array(-4.99, 2.84, 4.7599998, 2.1299999, 5.22, 8.53, 4.52, 15.049999, 5.22, 19.199999, 8.7, 22.039999, 12.41, 24.17, 13.34, 26.31, 10.559999, 27.49, 3.48, 27.369999, -2.44, 26.779999, -3.1299999, 22.75, -2.2, 18.01, -3.83, 11.49)
 smoothing = 1
@@ -492,7 +497,8 @@ taper_end = 0.65
 
 [sub_resource type="Resource" id="Resource_th533"]
 resource_name = "Boot cuff front"
-script = ExtResource("18_3lxsu")
+script = ExtResource("19_ivrwv")
+bend_bones = Array[StringName]([&"thigh_front"])
 points = PackedVector2Array(-6.15, 0.24, 5.68, -0.47, 6.15, 3.32, 1.74, 4.98, -2.2, 4.27, -5.68, 5.45)
 smoothing = 0
 color_slot = &"boots"

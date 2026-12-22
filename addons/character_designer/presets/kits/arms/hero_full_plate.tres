@@ -451,7 +451,8 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_enkbc"]
 resource_name = "Elbow back"
-script = ExtResource("4_8adch")
+script = ExtResource("3_s04ys")
+bend_bones = Array[StringName]([&"upper_arm_back"])
 points = PackedVector2Array(4.6, -2.2, 3.62, -2.81, 2.44, -3.53, 1.4, -4, 0.22, -4.1, -1.2099999, -4.0499997, -2.3999999, -4, -5, -2.2, -4.2, 1.1999999, -3, 0.79999995, -0.39999998, 2.2, 3, 1.1999999, 4.4, 1.4)
 smoothing = 0
 color_slot = &"steel"
@@ -912,7 +913,8 @@ taper_end = 0.5
 
 [sub_resource type="Resource" id="Resource_ju6xe"]
 resource_name = "Elbow front"
-script = ExtResource("4_8adch")
+script = ExtResource("3_s04ys")
+bend_bones = Array[StringName]([&"upper_arm_front"])
 points = PackedVector2Array(-4.6, -2.2, -3.62, -2.81, -2.44, -3.53, -1.4, -4, -0.22, -4.1, 1.2099999, -4.0499997, 2.3999999, -4, 5, -2.2, 4.2, 1.1999999, 3, 0.79999995, 0.39999998, 2.2, -3, 1.1999999, -4.4, 1.4)
 smoothing = 0
 color_slot = &"steel"

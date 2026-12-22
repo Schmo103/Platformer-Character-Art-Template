@@ -177,7 +177,11 @@ func advance(delta: float, step: Vector2, leg_length: float) -> void:
 		# The body flies as gravity has it. The feet stay with it as they were drawn.
 		moved = _travel_at(time)
 	else:
-		moved += step * 100.0 / leg_length
+		# On the ground only the way along it counts. Going up or down a slope does not lift
+		# or lower the feet of the clip.
+		var way: Vector2 = Vector2(signf(step.x) * step.length(), 0.0)
+		var own_step: Vector2 = step if is_airborne() else way
+		moved += own_step * 100.0 / leg_length
 	if clip.loops and not _released and time >= clip.loop_to and clip.loop_to > clip.loop_from:
 		time -= clip.loop_to - clip.loop_from
 		moved -= _travel_at(clip.loop_to) - _travel_at(clip.loop_from)

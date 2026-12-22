@@ -19,6 +19,8 @@ const BELOW: float = 1.6
 const STEP_STEEPNESS: float = 1.5
 ## Extra looks taken to find where a ledge ends.
 const EDGE_LOOKS: int = 4
+## Half the width, as a share of [constant REACH], over which the slope underfoot is measured.
+const UNDERFOOT: float = 0.17
 
 var _heights: PackedFloat32Array = []
 ## Between each spot and the next, where the ground of the first gives way to that of the
@@ -126,3 +128,14 @@ func slope_between(back: float, front: float) -> float:
 	if from == NONE or to == NONE or front - back < 1.0:
 		return 0.0
 	return atan2(to - from, front - back)
+
+
+## Returns the angle of the ground the character stands on, positive downhill toward the
+## front. A step or a ledge underfoot is not a slope.
+func slope_underfoot() -> float:
+	if _heights.is_empty():
+		return 0.0
+	var middle: int = SPOTS / 2
+	if _is_edge(middle - 1) or _is_edge(middle):
+		return 0.0
+	return slope_between(-UNDERFOOT * _reach, UNDERFOOT * _reach)

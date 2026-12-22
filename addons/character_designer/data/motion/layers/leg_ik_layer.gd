@@ -14,6 +14,8 @@ class State:
 	var contacts: Dictionary[StringName, Vector3] = {}
 	## Per foot, what is left of a sudden change of ground, such as a step, still fading out.
 	var leftovers: Dictionary[StringName, Vector3] = {}
+	## Per foot, how far ahead it was when its ground was found.
+	var places: Dictionary[StringName, float] = {}
 
 
 ## A change of ground height this large in one frame is a step or an edge, not a slope.
@@ -22,6 +24,11 @@ const STEP_HEIGHT: float = 2.0
 const FOLDED_LEG: float = 0.36
 ## Share of [constant FOLDED_LEG] over which a folding knee slows down before it stops.
 const FOLD_SOFTNESS: float = 0.35
+## Share of its length a leg stretches to before the hips come down to a lower foot.
+const NEARLY_STRAIGHT: float = 0.97
+## How much further up and down ground is looked for, for each pixel a foot is ahead of the
+## body or behind it. A slope may start on the way there.
+const LOOK_FURTHER: float = 0.4
 
 ## Foot bones to solve.
 @export var feet: Array[StringName] = [&"foot_back", &"foot_front"]:
@@ -99,8 +106,11 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var grounds: Dictionary[StringName, Vector3] = _find_grounds(pose, context, memory)
 	var hip_drop: float = 0.0
 	for foot: StringName in grounds:
-		var drop: float = grounds[foot].y - pose.foot_targets[foot].ground_point.y
-		hip_drop = maxf(hip_drop, drop)
+		var lower: float = grounds[foot].y - pose.foot_targets[foot].ground_point.y
+		if lower > 0.0:
+			hip_drop = maxf(
+				hip_drop, minf(lower, _missing_reach(pose, context, foot, grounds[foot]))
+			)
 	var blend: float = 1.0 - exp(-hip_smoothing * context.delta)
 	memory.hip_drop = lerpf(memory.hip_drop, minf(hip_drop, max_hip_drop), blend)
 	pose.add_offset(hips_bone, Vector2(0.0, memory.hip_drop * weight))
@@ -112,6 +122,22 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 		var toe_room: float = context.rig.find_bone(foot).tip.length() * maxf(sin(pitch), 0.0)
 		var lift: float = pose.foot_targets[foot].lift + toe_room
 		_solve_leg(pose, context, foot, Vector2(ground.x, ground.y - lift), ground.z + pitch)
+
+
+## Returns how much lower the hips have to be for a nearly straight leg to reach [param ground].
+func _missing_reach(pose: Pose, context: MotionContext, foot: StringName, ground: Vector3) -> float:
+	var foot_bone: BoneDefinition = context.rig.find_bone(foot)
+	var shin_bone: BoneDefinition = context.rig.find_bone(foot_bone.parent_name)
+	if shin_bone == null or shin_bone.is_root():
+		return 0.0
+	var bones: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
+		context.bones_parent_first, pose
+	)
+	var hip: Vector2 = bones[shin_bone.parent_name].origin
+	var leg_length: float = shin_bone.rest_position.length() + foot_bone.rest_position.length()
+	var ahead: float = minf(absf(ground.x - hip.x) / (leg_length * NEARLY_STRAIGHT), 1.0)
+	var reach: float = leg_length * NEARLY_STRAIGHT * sqrt(1.0 - ahead * ahead)
+	return maxf(ground.y - pose.foot_targets[foot].lift - hip.y - reach, 0.0)
 
 
 ## Returns, for each foot with a target, its ground point (x, y) and ground angle (z) in rig space.
@@ -129,8 +155,8 @@ func _find_grounds(
 				# Foot bones are a little above the sole, so the ground under them is compared
 				# to the level the character stands on, at rig y 0, not to the bone.
 				var level: Vector3 = Vector3(point.x, 0.0, 0.0)
-				var found: Vector3 = _raycast_ground(point, context, level) - level
-				_remember_contact(memory, foot, found, context.delta)
+				var found: Vector3 = _raycast_ground(point, pose, context, level) - level
+				_remember_contact(memory, foot, point.x, found, context.delta)
 			# Fade with the air blend so feet do not snap when leaving the ground or landing.
 			var contact: Vector3 = memory.contacts.get(foot, Vector3.ZERO)
 			var leftover: Vector3 = memory.leftovers.get(foot, Vector3.ZERO)
@@ -140,9 +166,14 @@ func _find_grounds(
 
 
 ## Stores the ground [param found] under [param foot]. A sudden change, as when crossing
-## an edge, is faded out instead of moving the foot in one frame.
-func _remember_contact(memory: State, foot: StringName, found: Vector3, delta: float) -> void:
+## an edge, is faded out instead of moving the foot in one frame. A foot that goes along a slope
+## to [param place] finds higher or lower ground there, which is no sudden change.
+func _remember_contact(
+	memory: State, foot: StringName, place: float, found: Vector3, delta: float
+) -> void:
 	var previous: Vector3 = memory.contacts.get(foot, found)
+	previous.y += (place - memory.places.get(foot, place)) * tan(previous.z)
+	memory.places[foot] = place
 	var leftover: Vector3 = memory.leftovers.get(foot, Vector3.ZERO)
 	leftover *= exp(-hip_smoothing * delta)
 	if absf(found.y - previous.y) > STEP_HEIGHT or absf(found.z - previous.z) > 0.1:
@@ -151,15 +182,23 @@ func _remember_contact(memory: State, foot: StringName, found: Vector3, delta: f
 	memory.leftovers[foot] = leftover
 
 
-func _raycast_ground(point: Vector2, context: MotionContext, fallback: Vector3) -> Vector3:
+## Finds the ground under or over [param point], as seen from a body that leans along with the
+## slope by [member Pose.ground_tilt].
+func _raycast_ground(
+	point: Vector2, pose: Pose, context: MotionContext, fallback: Vector3
+) -> Vector3:
+	var rig_to_world: Transform2D = context.rig_to_world * Transform2D(pose.ground_tilt, Vector2())
+	var slope: float = context.ground.slope_underfoot() if context.ground != null else 0.0
+	var middle: Vector2 = Vector2(point.x, point.y + point.x * tan(slope - pose.ground_tilt))
+	var further: float = absf(point.x) * LOOK_FURTHER
 	var hit: Dictionary = context.ground_probe.call(
-		context.rig_to_world * (point + Vector2.UP * ray_above),
-		context.rig_to_world * (point + Vector2.DOWN * ray_below),
+		rig_to_world * (middle + Vector2.UP * (ray_above + further)),
+		rig_to_world * (middle + Vector2.DOWN * (ray_below + further)),
 		ground_mask
 	)
 	if hit.is_empty():
 		return fallback
-	var world_to_rig: Transform2D = context.rig_to_world.affine_inverse()
+	var world_to_rig: Transform2D = rig_to_world.affine_inverse()
 	var rig_point: Vector2 = world_to_rig * (hit["position"] as Vector2)
 	var rig_normal: Vector2 = world_to_rig.basis_xform(hit["normal"] as Vector2).normalized()
 	if rig_normal.y > 0.0:

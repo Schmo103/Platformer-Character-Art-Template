@@ -160,3 +160,17 @@ func test_a_robe_covers_the_thighs() -> void:
 	knees.erase(&"shin_back")
 	_play(character, character.definition.find_action(&"kick"), check)
 	assert_eq(bare[0], 0, "and kicking")
+
+
+func test_a_folded_knee_keeps_its_thickness() -> void:
+	var rest: Array[Transform2D] = [Transform2D.IDENTITY, Transform2D(0.0, Vector2(0.0, 40.0))]
+	var tied: BendPartRenderer.TiedPoints = BendPartRenderer.TiedPoints.new(rest)
+	var half: float = 8.0
+	for side: float in [-half, half]:
+		tied.add(Vector2(side, 40.0), PackedFloat32Array([0.5, 0.5]))
+	for bend: float in [0.0, 60.0, 120.0, 145.0]:
+		var bones: Array[Transform2D] = [
+			Transform2D.IDENTITY, Transform2D(deg_to_rad(bend), Vector2(0.0, 40.0))
+		]
+		var points: PackedVector2Array = tied.placed(bones)
+		assert_almost_eq(points[0].distance_to(points[1]), half * 2.0, 0.5, "bent %d°" % bend)

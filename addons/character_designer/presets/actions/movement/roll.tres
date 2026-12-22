@@ -3,141 +3,145 @@
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_key.gd" id="1_xet62"]
 [ext_resource type="Script" path="res://addons/character_designer/data/motion/actions/action_clip.gd" id="2_13f0a"]
 
+[sub_resource type="Resource" id="Resource_xet62"]
+script = ExtResource("1_xet62")
+time = 0.1
+hips = Vector2(12, 40)
+torso = 54.0
+head = 52.0
+chest_turn = 0.1
+near_arm = Vector2(42, 86)
+far_arm = Vector2(52, 90)
+weapon_angle = 58.0
+weapon_tilt = 10.0
+near_foot = Vector2(10.5, 32.5)
+near_foot_pitch = 42.0
+far_foot = Vector2(46.5, 1.5)
+travel = Vector2(8, 0)
+
+[sub_resource type="Resource" id="Resource_13f0a"]
+script = ExtResource("1_xet62")
+time = 0.2
+hips = Vector2(30, 18)
+torso = 104.0
+head = 126.0
+spin = 22.0
+near_arm = Vector2(62, 76)
+far_arm = Vector2(70, 82)
+weapon_angle = 74.0
+weapon_tilt = 40.0
+near_foot = Vector2(32, 23)
+near_foot_pitch = 54.0
+far_foot = Vector2(51, 30.5)
+far_foot_pitch = 50.0
+travel = Vector2(38, 0)
+
 [sub_resource type="Resource" id="Resource_ednws"]
 script = ExtResource("1_xet62")
-time = 0.07
-hips = Vector2(8, 26)
-torso = 34.0
-head = 30.0
-near_arm = Vector2(48, 72)
-far_arm = Vector2(62, 76)
-weapon_angle = 40.0
-near_foot = Vector2(4, 0)
-near_foot_pitch = 16.0
-far_foot = Vector2(10, 0)
-travel = Vector2(4, 0)
+time = 0.3
+hips = Vector2(18, 46)
+torso = 94.0
+head = 126.0
+spin = 98.0
+near_arm = Vector2(58, 52)
+far_arm = Vector2(66, 56)
+weapon_tilt = 62.0
+near_foot = Vector2(130, 49.5)
+near_foot_pitch = 46.0
+far_foot = Vector2(117.5, 27.5)
+far_foot_pitch = 48.0
+travel = Vector2(76, 0)
 
 [sub_resource type="Resource" id="Resource_bptky"]
 script = ExtResource("1_xet62")
-time = 0.16
-hips = Vector2(24, 38)
-torso = 62.0
-head = 62.0
-spin = 52.0
-near_arm = Vector2(72, 62)
-far_arm = Vector2(86, 66)
-weapon_angle = 64.0
-near_foot = Vector2(77, 47.5)
-near_foot_pitch = 46.0
-far_foot = Vector2(65, 35)
-far_foot_pitch = 44.0
-travel = Vector2(34, 0)
-
-[sub_resource type="Resource" id="Resource_xet62"]
-script = ExtResource("1_xet62")
-time = 0.21
-hips = Vector2(18, 58)
-torso = 70.76
-head = 78.88
-spin = 97.74000000000001
-near_arm = Vector2(66, 52.5)
-far_arm = Vector2(76, 55)
-weapon_angle = 58.120000000000005
-weapon_tilt = 33.0
-near_foot = Vector2(106.5, 54)
-near_foot_pitch = 50.0
-far_foot = Vector2(86.5, 40)
-far_foot_pitch = 48.0
-travel = Vector2(54.5, 0)
+time = 0.4
+hips = Vector2(8, 68)
+torso = 82.0
+head = 110.0
+spin = 184.0
+near_arm = Vector2(52, 46)
+far_arm = Vector2(58, 48)
+weapon_angle = 50.0
+weapon_tilt = 66.0
+near_foot = Vector2(171.5, 22.5)
+near_foot_pitch = 42.0
+far_foot = Vector2(147, 9)
+far_foot_pitch = 34.0
+travel = Vector2(112, 0)
 
 [sub_resource type="Resource" id="Resource_kyca2"]
 script = ExtResource("1_xet62")
-time = 0.26
-hips = Vector2(10, 76)
-torso = 74.0
+time = 0.5
+hips = Vector2(4, 74)
+torso = 72.0
 head = 88.0
-spin = 148.0
-near_arm = Vector2(58, 46)
-far_arm = Vector2(62, 48)
-weapon_angle = 50.0
-weapon_tilt = 66.0
-near_foot = Vector2(129.5, 53.5)
-near_foot_pitch = 45.0
-far_foot = Vector2(105.5, 40.5)
-far_foot_pitch = 44.0
-travel = Vector2(76, 0)
+spin = 264.0
+near_arm = Vector2(50, 48)
+far_arm = Vector2(58, 52)
+weapon_angle = 48.0
+weapon_tilt = 62.0
+near_foot = Vector2(194, 10)
+near_foot_pitch = 28.0
+far_foot = Vector2(181, 9.5)
+far_foot_pitch = 12.0
+travel = Vector2(146, 0)
 
 [sub_resource type="Resource" id="Resource_gjweg"]
 script = ExtResource("1_xet62")
-time = 0.36
-hips = Vector2(8, 78)
-torso = 72.0
-head = 84.0
-spin = 240.0
-near_arm = Vector2(54, 46)
-far_arm = Vector2(56, 48)
-weapon_angle = 46.0
-weapon_tilt = 66.0
-near_foot = Vector2(169.5, 20)
-near_foot_pitch = 36.0
-far_foot = Vector2(145, 12.5)
-far_foot_pitch = 30.0
-travel = Vector2(116, 0)
+time = 0.59
+hips = Vector2(2, 70)
+torso = 60.0
+head = 58.0
+spin = 326.0
+near_arm = Vector2(44, 60)
+far_arm = Vector2(60, 64)
+weapon_angle = 48.0
+weapon_tilt = 40.0
+near_foot = Vector2(205, 19)
+near_foot_pitch = 42.0
+far_foot = Vector2(214.5, 8)
+far_foot_pitch = -4.0
+travel = Vector2(172, 0)
 
 [sub_resource type="Resource" id="Resource_r4vly"]
 script = ExtResource("1_xet62")
-time = 0.46
-hips = Vector2(2, 68)
-torso = 56.0
-head = 52.0
-spin = 326.0
-near_arm = Vector2(44, 58)
-far_arm = Vector2(60, 62)
-weapon_angle = 48.0
-weapon_tilt = 50.0
-near_foot = Vector2(194.5, 13.5)
-near_foot_pitch = 32.0
-far_foot = Vector2(181.5, 2)
-far_foot_pitch = 8.0
-travel = Vector2(150, 0)
+time = 0.69
+hips = Vector2(8, 52)
+torso = 44.0
+head = 30.0
+spin = 360.0
+near_arm = Vector2(34, 72)
+far_arm = Vector2(52, 72)
+weapon_angle = 50.0
+weapon_tilt = 10.0
+near_foot = Vector2(182, 0)
+near_foot_pitch = 14.0
+far_foot = Vector2(198, 0)
+travel = Vector2(190, 0)
 
 [sub_resource type="Resource" id="Resource_cmndq"]
 script = ExtResource("1_xet62")
-time = 0.54
-hips = Vector2(2, 48)
-torso = 40.0
-head = 24.0
+time = 0.82
+hips = Vector2(4, 18)
+torso = 18.0
+head = 8.0
 spin = 360.0
-near_arm = Vector2(30, 72)
-far_arm = Vector2(48, 70)
+near_arm = Vector2(16, 84)
+far_arm = Vector2(20, 84)
 weapon_angle = 52.0
-near_foot = Vector2(176, 0)
-near_foot_pitch = 22.0
-far_foot = Vector2(184, 0)
-travel = Vector2(170, 0)
-
-[sub_resource type="Resource" id="Resource_4ue6i"]
-script = ExtResource("1_xet62")
-time = 0.65
-hips = Vector2(3, 14)
-torso = 14.0
-head = 4.0
-spin = 360.0
-near_arm = Vector2(14, 84)
-far_arm = Vector2(14, 86)
-weapon_angle = 52.0
-near_foot = Vector2(184, -3)
-near_foot_pitch = 10.0
-far_foot = Vector2(188, 0)
-travel = Vector2(184, 0)
+near_foot = Vector2(202, -2)
+near_foot_pitch = 8.0
+far_foot = Vector2(206, 0)
+travel = Vector2(203, 0)
 
 [resource]
 script = ExtResource("2_13f0a")
 id = &"roll"
 display_name = "Roll"
 kind = 2
-length = 0.74
-next_from = 0.56
-keys = Array[ExtResource("1_xet62")]([SubResource("Resource_ednws"), SubResource("Resource_bptky"), SubResource("Resource_xet62"), SubResource("Resource_kyca2"), SubResource("Resource_gjweg"), SubResource("Resource_r4vly"), SubResource("Resource_cmndq"), SubResource("Resource_4ue6i")])
+length = 0.96
+next_from = 0.68
+keys = Array[ExtResource("1_xet62")]([SubResource("Resource_xet62"), SubResource("Resource_13f0a"), SubResource("Resource_ednws"), SubResource("Resource_bptky"), SubResource("Resource_kyca2"), SubResource("Resource_gjweg"), SubResource("Resource_r4vly"), SubResource("Resource_cmndq")])
 legs = 0
 follow_through = 0.0
+follows_slope = true

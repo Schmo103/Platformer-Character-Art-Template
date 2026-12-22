@@ -132,3 +132,42 @@ func test_shoulders_stay_on_the_chest() -> void:
 		for arm: StringName in [&"upper_arm_front", &"upper_arm_back"]:
 			var side: float = signf(rig.find_bone(arm).rest_position.x)
 			assert_lt(_character.get_pose().get_offset(arm).x * side, 5.0, arm)
+
+
+func test_legs_go_along_a_slope() -> void:
+	# At the left edge of the level the ground falls to the right.
+	await _enter(WANDERER, Vector2(20.0, 525.0))
+	for id: StringName in [&"slide", &"dash", &"roll"]:
+		_player.position = Vector2(20.0, 525.0)
+		await wait_physics_frames(20)
+		_character.play_action_by_id(id)
+		var highest: float = 0.0
+		while _character.get_action() != null:
+			await wait_physics_frames(1)
+			var is_upright: bool = absf(_character.get_pose().spin) < 0.1
+			if is_upright and _player.position.x < 230.0:
+				# The nearer foot stays with the ground, however far down the hill it is.
+				highest = maxf(highest, _nearest_foot_height())
+		assert_lt(highest, 26.0, id)
+
+
+## Returns how far the ankle of the foot nearest to the ground is above it, in the world.
+func _nearest_foot_height() -> float:
+	var nearest: float = INF
+	for foot: StringName in [&"foot_front", &"foot_back"]:
+		var ankle: Vector2 = _character.get_bone(foot).global_position
+		var ground: float = _character._ground.profile.world_height_at(ankle)
+		nearest = minf(nearest, ground - ankle.y)
+	return nearest
+
+
+func test_a_slide_leans_with_the_slope() -> void:
+	await _enter(WANDERER, Vector2(20.0, 525.0))
+	_character.play_action_by_id(&"slide")
+	await wait_physics_frames(20)
+	assert_gt(_character.get_pose().ground_tilt, 0.3, "downhill")
+	_player.position = Vector2(500.0, FLOOR_Y)
+	await wait_physics_frames(60)
+	_character.play_action_by_id(&"slide")
+	await wait_physics_frames(20)
+	assert_almost_eq(_character.get_pose().ground_tilt, 0.0, 0.02, "on level ground")

@@ -111,6 +111,13 @@ enum Legs {
 		keeps_hold = value
 		emit_changed()
 
+## Lean the whole body along with a slope while it is close to the ground, as in a slide or a
+## roll. Otherwise only the feet follow the slope and the body stays upright.
+@export var follows_slope: bool = false:
+	set(value):
+		follows_slope = value
+		emit_changed()
+
 ## Put the weapon on the back while the clip plays, to free both hands.
 @export var stows_weapon: bool = false:
 	set(value):

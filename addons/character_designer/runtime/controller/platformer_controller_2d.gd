@@ -74,7 +74,9 @@ func _physics_process(delta: float) -> void:
 	velocity.x = movement.next_speed(
 		velocity.x, direction, _pressed(run_action), on_floor, at_apex, delta
 	)
-	if character != null and character.is_action_moving_body():
+	# A clip goes as far along a slope as it does on level ground, or its feet would slide.
+	floor_constant_speed = character != null and character.is_action_moving_body()
+	if floor_constant_speed:
 		if character.get_action().flies:
 			_climb(delta)
 			return

@@ -232,9 +232,9 @@ func _rest_trunk(pose: Pose, context: MotionContext, tipped: float) -> void:
 		for point: Vector2 in points:
 			back = minf(back, point.x)
 			front = maxf(front, point.x)
-		pose.turn_around(
-			context.bones_parent_first, pose.spin_center, profile.slope_between(back, front) * down
-		)
+		var turn: float = (profile.slope_between(back, front) - pose.ground_tilt) * down
+		var middle: Vector2 = pose.spin_center.rotated(pose.ground_tilt)
+		pose.turn_around(context.bones_parent_first, middle, turn)
 		points = _trunk_points(pose, context)
 	var room: float = INF
 	for point: Vector2 in points:
