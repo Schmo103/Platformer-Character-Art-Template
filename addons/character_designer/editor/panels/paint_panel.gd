@@ -3,10 +3,8 @@ extends VBoxContainer
 ## The Paint tab: textured brushes to draw on the character with, patterns that cover a part
 ## or an area of it, and the color, size and pressure they are used with.
 
-## Emitted when a brush is picked, so that the preview changes to the paint tool.
-signal paint_requested
-## Emitted when an area is about to be drawn, which only works in edit mode.
-signal pen_requested
+## Emitted when a key of one of these tools is pressed while another tab is open.
+signal tab_requested
 ## Emitted when painting starts on another part than the selected one.
 signal part_chosen(part: BodyPart)
 
@@ -20,6 +18,9 @@ const ColorRamp: GDScript = preload("res://addons/character_designer/editor/tool
 const EditHistory: GDScript = preload(
 	"res://addons/character_designer/editor/tools/edit_history.gd"
 )
+const LabeledPanel: GDScript = preload(
+	"res://addons/character_designer/editor/panels/labeled_panel.gd"
+)
 const PaintTool: GDScript = preload("res://addons/character_designer/editor/tools/paint_tool.gd")
 const PartSurface: GDScript = preload(
 	"res://addons/character_designer/editor/tools/part_surface.gd"
@@ -28,6 +29,7 @@ const PartTool: GDScript = preload("res://addons/character_designer/editor/tools
 const PreviewPanel: GDScript = preload(
 	"res://addons/character_designer/editor/preview/preview_panel.gd"
 )
+const HINT_AREA: String = "Draw a loop around the area to fill with the pattern"
 const PICTURE_FILTER: String = "*.png,*.jpg,*.jpeg,*.webp"
 const SWATCH_SIZE: Vector2 = Vector2(24, 24)
 
@@ -38,6 +40,8 @@ var preview: SubViewportContainer:
 	set(value):
 		preview = value
 		preview.brush_resized.connect(_on_brush_resized)
+		preview.tool_key_pressed.connect(_on_key_pressed)
+		preview.state_changed.connect(_equip)
 		_equip()
 
 var _definition: CharacterDefinition
@@ -47,6 +51,8 @@ var _brush: PaintBrush
 var _slot: StringName = &""
 var _refresh_queued: bool = false
 var _part_label: Label
+var _paint_button: Button
+var _erase_button: Button
 var _brush_grid: HFlowContainer
 var _pattern_grid: HFlowContainer
 var _brush_group: ButtonGroup = ButtonGroup.new()
@@ -56,6 +62,7 @@ var _pressure: HSlider
 var _pattern_size: HSlider
 var _pattern_angle: HSlider
 var _only_area: CheckBox
+var _brush_size: float = 5.0
 var _eraser_size: float = 5.0
 
 
@@ -70,41 +77,57 @@ func _ready() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	_add_heading(box, "Color")
+	_add_tools(_add_group(box, "Tool"))
 	_swatches = HFlowContainer.new()
-	box.add_child(_swatches)
-	_add_heading(box, "Brushes")
-	_brush_grid = HFlowContainer.new()
-	box.add_child(_brush_grid)
-	var strokes: GridContainer = _add_grid(box)
-	_size = _add_slider(strokes, "Size", 0.4, 40.0, "Width of the brush. Shift+scroll or [ and ].")
+	_add_group(box, "Paint color").add_child(_swatches)
+	_add_brushes(_add_group(box, "Brushes"))
+	_add_patterns(_add_group(box, "Patterns (click again to remove)"))
+	_fill_brushes()
+	_refresh()
+
+
+func _add_tools(group: BoxContainer) -> void:
+	var row: HFlowContainer = HFlowContainer.new()
+	group.add_child(row)
+	_paint_button = _add_tool(
+		row, "Paint", "Paint with the brush picked below.", PreviewPanel.Tool.PAINT, KEY_B
+	)
+	_erase_button = _add_tool(
+		row,
+		"Erase",
+		"Rub out paint, patterns and ink on the selected part.",
+		PreviewPanel.Tool.ERASE,
+		KEY_E
+	)
+	LabeledPanel.add_button(
+		row, "Clear paint", "Removes all paint and patterns from the part.", clear_paint
+	)
+	var grid: GridContainer = _add_grid(group)
+	_size = _add_slider(
+		grid, "Size", 0.4, 60.0, "Width of the brush or eraser. Shift+scroll or [ and ]."
+	)
 	_size.exp_edit = true
 	_size.value_changed.connect(_on_size_changed)
 	_pressure = _add_slider(
-		strokes,
-		"Pressure",
-		0.1,
-		1.0,
-		"Lighter leaves less paint and more gaps. A pen adds its own."
+		grid, "Pressure", 0.1, 1.0, "Lighter leaves less paint and more gaps. A pen adds its own."
 	)
 	_pressure.value = 1.0
-	_add_heading(box, "Cover with a pattern (click again to remove)")
-	_pattern_grid = HFlowContainer.new()
-	box.add_child(_pattern_grid)
-	var patterns: GridContainer = _add_grid(box)
-	_pattern_size = _add_slider(patterns, "Scale", 0.25, 4.0, "Scale of the next pattern.")
-	_pattern_size.value = 1.0
-	_pattern_angle = _add_slider(patterns, "Turn", -90.0, 90.0, "Turns the next pattern.")
-	_pattern_angle.step = 1.0
-	_pattern_angle.value = 0.0
-	_only_area = CheckBox.new()
-	_only_area.text = "Only inside a loop I draw"
-	box.add_child(_only_area)
-	box.add_child(HSeparator.new())
-	var row: HFlowContainer = HFlowContainer.new()
-	box.add_child(row)
-	_add_button(
-		row,
+
+
+func _add_tool(
+	parent: Control, text: String, hint: String, tool: PreviewPanel.Tool, key: Key
+) -> Button:
+	var button: Button = LabeledPanel.add_button(parent, text, hint, choose_tool.bind(tool), key)
+	button.toggle_mode = true
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+
+func _add_brushes(group: BoxContainer) -> void:
+	_brush_grid = HFlowContainer.new()
+	group.add_child(_brush_grid)
+	LabeledPanel.add_button(
+		group,
 		"New brush from a picture",
 		(
 			"Pick any image. It paints where the image is dark, or solid if it has a see-through\n"
@@ -112,9 +135,20 @@ func _ready() -> void:
 		),
 		_show_picture_dialog
 	)
-	_add_button(row, "Clear paint", "Removes all paint and patterns from the part.", clear_paint)
-	_fill_brushes()
-	_refresh()
+
+
+func _add_patterns(group: BoxContainer) -> void:
+	_pattern_grid = HFlowContainer.new()
+	group.add_child(_pattern_grid)
+	var grid: GridContainer = _add_grid(group)
+	_pattern_size = _add_slider(grid, "Scale", 0.25, 4.0, "Scale of the next pattern.")
+	_pattern_size.value = 1.0
+	_pattern_angle = _add_slider(grid, "Turn", -90.0, 90.0, "Turns the next pattern.")
+	_pattern_angle.step = 1.0
+	_pattern_angle.value = 0.0
+	_only_area = CheckBox.new()
+	_only_area.text = "Only inside a loop I draw"
+	group.add_child(_only_area)
 
 
 ## Shows [param definition], with no part selected.
@@ -135,9 +169,8 @@ func set_part(part: FilledPart) -> void:
 ## Picks up [param brush].
 func choose_brush(brush: PaintBrush) -> void:
 	_brush = brush
-	_size.set_value_no_signal(brush.size)
-	paint_requested.emit()
-	_equip()
+	_brush_size = brush.size
+	choose_tool(PreviewPanel.Tool.PAINT)
 
 
 ## Uses the palette color [param slot], or the brush's own for an empty one.
@@ -145,9 +178,11 @@ func choose_color(slot: StringName) -> void:
 	_slot = slot
 
 
-## Hands the preview's brush what it needs for the tool that is in use.
-func update_tool() -> void:
-	_equip()
+## Changes to painting or erasing, [param tool].
+func choose_tool(tool: PreviewPanel.Tool) -> void:
+	preview.put_pen_down()
+	preview.tool = tool
+	preview.edit_mode = true
 
 
 ## Paints a stroke along [param line], in the preview's world, pressed down by
@@ -173,8 +208,8 @@ func erase(line: PackedVector2Array, _pressures: PackedFloat32Array) -> void:
 ## With "Only inside a loop" on, the pen is picked up to draw where.
 func use_pattern(pattern: PaintBrush) -> void:
 	if _only_area.button_pressed:
-		pen_requested.emit()
-		preview.pick_pen_up(_fill_loop.bind(pattern), true)
+		preview.edit_mode = true
+		preview.pick_pen_up(_fill_loop.bind(pattern), true, HINT_AREA)
 		return
 	if _part == null:
 		return
@@ -235,7 +270,7 @@ func _stroke(
 	var pressed: PackedFloat32Array = pressures.duplicate()
 	for index: int in pressed.size():
 		pressed[index] *= _pressure.value
-	return PaintTool.stroke(_brush, part, line, pressed, _size.value, _slot)
+	return PaintTool.stroke(_brush, part, line, pressed, _brush_size, _slot)
 
 
 ## Returns the stroke as it will look on the part, for showing it while it is drawn.
@@ -279,6 +314,7 @@ func _on_stroke_started(world: Vector2) -> void:
 		part_chosen.emit(under)
 
 
+## Presses in the button of the tool in use, and hands the preview's brush what it needs.
 func _equip() -> void:
 	if preview == null or not is_node_ready():
 		return
@@ -287,24 +323,33 @@ func _equip() -> void:
 	brush.on_started = _on_stroke_started
 	brush.on_stroke = erase if erasing else paint
 	brush.look = Callable() if erasing else _look
-	brush.size = _eraser_size if erasing else _size.value
+	brush.size = _eraser_size if erasing else _brush_size
+	_size.set_value_no_signal(brush.size)
+	_paint_button.set_pressed_no_signal(preview.tool == PreviewPanel.Tool.PAINT)
+	_erase_button.set_pressed_no_signal(erasing)
 
 
 func _on_size_changed(value: float) -> void:
-	if preview.tool != PreviewPanel.Tool.ERASE:
-		preview.get_brush().size = value
+	if preview.tool == PreviewPanel.Tool.ERASE:
+		_eraser_size = value
+	else:
+		_brush_size = value
+	preview.get_brush().size = value
 
 
 func _on_brush_resized(factor: float) -> void:
 	match preview.tool:
-		PreviewPanel.Tool.PAINT:
+		PreviewPanel.Tool.PAINT, PreviewPanel.Tool.ERASE:
 			_size.value *= factor
-		PreviewPanel.Tool.ERASE:
-			_eraser_size = clampf(_eraser_size * factor, 0.4, 60.0)
-			preview.get_brush().size = _eraser_size
 		PreviewPanel.Tool.PUSH:
 			var push: Node2D = preview.get_push()
 			push.size = clampf(push.size * factor, 2.0, 120.0)
+
+
+func _on_key_pressed(key: Key) -> void:
+	if key == KEY_B or key == KEY_E:
+		tab_requested.emit()
+		choose_tool(PreviewPanel.Tool.PAINT if key == KEY_B else PreviewPanel.Tool.ERASE)
 
 
 func _fill_brushes() -> void:
@@ -319,7 +364,7 @@ func _fill_brushes() -> void:
 		button.pressed.connect(choose_brush.bind(brush))
 		if _brush == null:
 			_brush = brush
-			_size.set_value_no_signal(brush.size)
+			_brush_size = brush.size
 		button.set_pressed_no_signal(brush == _brush)
 	for pattern: PaintBrush in BrushLibrary.find(true):
 		_add_picture_button(_pattern_grid, pattern).pressed.connect(use_pattern.bind(pattern))
@@ -385,12 +430,17 @@ func _fill_swatches() -> void:
 	if _slot != &"" and not shown.has(_slot):
 		_slot = &""
 	var group: ButtonGroup = ButtonGroup.new()
-	var own: Button = _add_button(
-		_swatches, "Auto", "Each brush picks a fitting color: ink, shade or light.", Callable()
+	var own: Button = LabeledPanel.add_button(
+		_swatches,
+		"Auto",
+		"Each brush picks a fitting color: ink, shade or light.",
+		choose_color.bind(&"")
 	)
 	_set_up_swatch(own, group, &"")
 	for slot: StringName in first:
-		var swatch: Button = _add_button(_swatches, "", String(slot), Callable())
+		var swatch: Button = LabeledPanel.add_button(
+			_swatches, "", String(slot), choose_color.bind(slot)
+		)
 		var fill: ColorRect = ColorRect.new()
 		fill.color = shown[slot]
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -406,7 +456,6 @@ func _set_up_swatch(swatch: Button, group: ButtonGroup, slot: StringName) -> voi
 	swatch.toggle_mode = true
 	swatch.button_group = group
 	swatch.set_pressed_no_signal(slot == _slot)
-	swatch.pressed.connect(choose_color.bind(slot))
 
 
 func _show_picture_dialog() -> void:
@@ -436,11 +485,10 @@ func add_brush_from(path: String) -> void:
 		_fill_brushes()
 
 
-func _add_heading(parent: Control, text: String) -> void:
-	parent.add_child(HSeparator.new())
-	var label: Label = Label.new()
-	label.text = text
-	parent.add_child(label)
+func _add_group(parent: Control, title: String) -> BoxContainer:
+	var group: PanelContainer = LabeledPanel.new(title)
+	parent.add_child(group)
+	return group.content
 
 
 func _add_grid(parent: Control) -> GridContainer:
@@ -467,13 +515,3 @@ func _add_slider(
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	grid.add_child(slider)
 	return slider
-
-
-func _add_button(parent: Control, text: String, hint: String, handler: Callable) -> Button:
-	var button: Button = Button.new()
-	button.text = text
-	button.tooltip_text = hint
-	if handler.is_valid():
-		button.pressed.connect(handler)
-	parent.add_child(button)
-	return button

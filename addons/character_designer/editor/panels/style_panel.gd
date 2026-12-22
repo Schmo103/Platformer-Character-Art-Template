@@ -16,6 +16,9 @@ const SAVE_FOLDER: String = "res://characters/styles"
 const EditHistory: GDScript = preload(
 	"res://addons/character_designer/editor/tools/edit_history.gd"
 )
+const LabeledPanel: GDScript = preload(
+	"res://addons/character_designer/editor/panels/labeled_panel.gd"
+)
 ## Settings of the style itself, shown with the shader's: name, lowest, highest.
 const STYLE_SETTINGS: Array[Array] = [
 	[&"grit", 0.0, 1.0], [&"grit_size", 0.2, 10.0], [&"smallest_detail", 0.0, 3.0]
@@ -38,23 +41,29 @@ var _controls: Dictionary[StringName, Control] = {}
 
 
 func _ready() -> void:
+	var choice: PanelContainer = LabeledPanel.new("Pick a style")
+	choice.fill_height()
+	add_child(choice)
+	var tuner: PanelContainer = LabeledPanel.new("Tune it")
+	tuner.fill_height()
+	add_child(tuner)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	choice.content.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	var tuning: ScrollContainer = ScrollContainer.new()
 	tuning.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tuning.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(tuning)
+	tuner.content.add_child(tuning)
 	_settings = GridContainer.new()
 	_settings.columns = 2
 	_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tuning.add_child(_settings)
 	var row: HBoxContainer = HBoxContainer.new()
-	add_child(row)
+	tuner.content.add_child(row)
 	_save = Button.new()
 	_save.text = "Save style"
 	_save.tooltip_text = "Save the tuned style so that other characters can use it."

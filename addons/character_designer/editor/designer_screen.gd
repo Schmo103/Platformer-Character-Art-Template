@@ -2,10 +2,9 @@
 extends Control
 ## The Character Designer workspace shown in its own main-screen tab.
 ##
-## Left: the rig and parts tree, and the colors. Center: the live preview and its controls,
-## with the tools for changing the art by hand above it. Right: tabs for proportions and
-## part kits, paint, ink marks, art styles, animations and motion layers, and reference
-## pictures.
+## Top: the character's file, what the preview does (edit, animate or playground) and how it
+## is viewed. Left: the rig and parts tree, and the colors. Center: the live preview, with
+## playback under it. Right: one tab per kind of work, each with all of its own tools.
 ## Selecting anything opens it in Godot's Inspector, where every setting can be changed
 ## while the character keeps moving.
 
@@ -13,8 +12,16 @@ const PRESET_FOLDER: String = "res://addons/character_designer/presets/"
 const STARTING_PRESET: String = PRESET_FOLDER + "hero/hero.tres"
 ## Where new characters are saved by default. The demo level lists characters found here.
 const SAVE_FOLDER: String = "res://characters"
-## Titles of the tabs on the right, in order.
-const SIDE_TAB_TITLES: PackedStringArray = ["Build", "Paint", "Ink", "Style", "Motion", "Reference"]
+## Titles of the tabs on the right, in order, and what they are for.
+const SIDE_TABS: Dictionary[String, String] = {
+	"Build": "Proportions, and ready-made heads, hair, clothes, armor and weapons.",
+	"Shape": "Draw new parts, reshape parts, and set their color and layer.",
+	"Paint": "Paint and erase with brushes, and cover parts with patterns.",
+	"Ink": "Folds, creases, stitches and other ink marks.",
+	"Style": "The art style the character is drawn in.",
+	"Motion": "Every animation, and the layers behind walking and jumping.",
+	"Reference": "Pictures to trace, compare with or take colors from.",
+}
 ## Titles of the tabs inside the Motion tab, in order.
 const MOTION_TAB_TITLES: PackedStringArray = ["Animations", "Layers"]
 const PreviewPanel: GDScript = preload(
@@ -26,93 +33,96 @@ var undo_redo: EditorUndoRedoManager:
 	set(value):
 		undo_redo = value
 		if is_node_ready():
-			_rig_tree.undo_redo = value
-			_motion_stack.undo_redo = value
-			_animations_panel.undo_redo = value
-			_preview.undo_redo = value
-			_palette_panel.undo_redo = value
-			_build_panel.undo_redo = value
-			_design_tools.undo_redo = value
-			_paint_panel.undo_redo = value
-			_ink_panel.undo_redo = value
-			_style_panel.undo_redo = value
-			_reference_panel.undo_redo = value
+			_share_undo_history()
 
 var _definition: CharacterDefinition
-var _presets: Dictionary[String, String] = {}
 
-@onready var _open_button: Button = %OpenButton
-@onready var _new_menu: MenuButton = %NewMenu
-@onready var _save_button: Button = %SaveButton
-@onready var _name_label: Label = %NameLabel
+@onready var _character_bar: PanelContainer = %CharacterBar
+@onready var _mode_bar: PanelContainer = %ModeBar
+@onready var _view_bar: PanelContainer = %ViewBar
 @onready var _rig_tree: VBoxContainer = %RigTreePanel
-@onready var _preview: SubViewportContainer = %Preview
-@onready var _motion_bar: HFlowContainer = %MotionBar
-@onready var _motion_stack: VBoxContainer = %MotionStackPanel
-@onready var _motion_tabs: TabContainer = %MotionTabs
-@onready var _animations_panel: VBoxContainer = %AnimationsPanel
 @onready var _palette_panel: VBoxContainer = %PalettePanel
+@onready var _preview: SubViewportContainer = %Preview
+@onready var _playback_bar: PanelContainer = %PlaybackBar
+@onready var _hint_line: Label = %HintLine
+@onready var _tab_buttons: HFlowContainer = %TabButtons
 @onready var _side_tabs: TabContainer = %SideTabs
 @onready var _build_panel: VBoxContainer = %BuildPanel
-@onready var _design_tools: VBoxContainer = %DesignTools
+@onready var _shape_panel: VBoxContainer = %ShapePanel
 @onready var _paint_panel: VBoxContainer = %PaintPanel
 @onready var _ink_panel: VBoxContainer = %InkPanel
 @onready var _style_panel: VBoxContainer = %StylePanel
+@onready var _motion_tabs: TabContainer = %MotionTabs
+@onready var _animations_panel: VBoxContainer = %AnimationsPanel
+@onready var _motion_stack: VBoxContainer = %MotionStackPanel
 @onready var _reference_panel: VBoxContainer = %ReferencePanel
 
 
 func _ready() -> void:
-	_motion_bar.preview = _preview
-	_motion_stack.undo_redo = undo_redo
-	_animations_panel.undo_redo = undo_redo
-	_animations_panel.preview = _preview
-	_animations_panel.edit_mode_left.connect(_motion_bar.set_edit_mode.bind(false))
-	_animations_panel.state_chosen.connect(_motion_bar.show_state)
-	_animations_panel.resource_selected.connect(_inspect)
+	_share_undo_history()
+	_tab_buttons.set_tabs(_side_tabs, SIDE_TABS)
 	for index: int in MOTION_TAB_TITLES.size():
 		_motion_tabs.set_tab_title(index, MOTION_TAB_TITLES[index])
-	_preview.undo_redo = undo_redo
-	_palette_panel.undo_redo = undo_redo
-	_build_panel.undo_redo = undo_redo
-	_ink_panel.undo_redo = undo_redo
-	_ink_panel.preview = _preview
-	_ink_panel.resource_selected.connect(_inspect)
-	_ink_panel.pen_requested.connect(_motion_bar.set_edit_mode.bind(true))
-	_design_tools.undo_redo = undo_redo
-	_design_tools.preview = _preview
-	_design_tools.edit_requested.connect(_motion_bar.set_edit_mode.bind(true))
-	_design_tools.tool_chosen.connect(_on_tool_chosen)
-	_motion_bar.edit_mode_changed.connect(func(_on: bool) -> void: _design_tools.update_buttons())
-	_paint_panel.undo_redo = undo_redo
-	_paint_panel.preview = _preview
-	_paint_panel.paint_requested.connect(_design_tools.choose.bind(PreviewPanel.Tool.PAINT))
-	_paint_panel.pen_requested.connect(_motion_bar.set_edit_mode.bind(true))
-	_paint_panel.part_chosen.connect(_on_part_clicked)
-	_side_tabs.tab_changed.connect(_on_tab_changed)
-	_preview.mark_clicked.connect(_ink_panel.select_mark)
-	_preview.pen_put_down.connect(_ink_panel.release_brushes)
-	_preview.pen_put_down.connect(_rig_tree.release_pen)
-	_rig_tree.undo_redo = undo_redo
-	_rig_tree.preview = _preview
-	_rig_tree.pen_requested.connect(_motion_bar.set_edit_mode.bind(true))
-	_style_panel.undo_redo = undo_redo
-	_style_panel.resource_selected.connect(_on_resource_selected)
-	_reference_panel.undo_redo = undo_redo
-	_reference_panel.preview = _preview
+	for panel: Control in [
+		_mode_bar,
+		_view_bar,
+		_hint_line,
+		_shape_panel,
+		_paint_panel,
+		_ink_panel,
+		_animations_panel,
+		_reference_panel,
+		_playback_bar,
+	]:
+		panel.preview = _preview
+	_playback_bar.animations = _animations_panel
 	_reference_panel.palette_panel = _palette_panel
-	_reference_panel.resource_selected.connect(_on_resource_selected)
-	_preview.images_dropped.connect(_on_images_dropped)
-	for index: int in SIDE_TAB_TITLES.size():
-		_side_tabs.set_tab_title(index, SIDE_TAB_TITLES[index])
-	_rig_tree.resource_selected.connect(_on_resource_selected)
-	_motion_stack.resource_selected.connect(_on_resource_selected)
-	_preview.part_clicked.connect(_on_part_clicked)
-	_open_button.pressed.connect(_show_open_dialog)
-	_save_button.pressed.connect(save)
-	_new_menu.about_to_popup.connect(_fill_new_menu)
-	_new_menu.get_popup().index_pressed.connect(_on_new_pressed)
+	_connect_bars_and_preview()
+	_connect_panels()
 	if _definition == null and ResourceLoader.exists(STARTING_PRESET):
 		_open_copy_of(STARTING_PRESET)
+
+
+func _share_undo_history() -> void:
+	for panel: Control in [
+		_rig_tree,
+		_palette_panel,
+		_preview,
+		_build_panel,
+		_shape_panel,
+		_paint_panel,
+		_ink_panel,
+		_style_panel,
+		_animations_panel,
+		_motion_stack,
+		_reference_panel,
+	]:
+		panel.undo_redo = undo_redo
+
+
+func _connect_bars_and_preview() -> void:
+	_character_bar.new_requested.connect(_open_copy_of)
+	_character_bar.open_requested.connect(_show_open_dialog)
+	_character_bar.save_requested.connect(save)
+	_preview.part_clicked.connect(_on_part_clicked)
+	_preview.mark_clicked.connect(_ink_panel.select_mark)
+	_preview.pen_put_down.connect(_ink_panel.release_brushes)
+	_preview.images_dropped.connect(_on_images_dropped)
+
+
+func _connect_panels() -> void:
+	_side_tabs.tab_changed.connect(_on_tab_changed)
+	_rig_tree.resource_selected.connect(_on_resource_selected)
+	_shape_panel.tab_requested.connect(_open_tab.bind(_shape_panel))
+	_shape_panel.part_drawn.connect(_rig_tree.add_part.bind("Draw part"))
+	_shape_panel.refused.connect(_hint_line.show_message)
+	_paint_panel.tab_requested.connect(_open_tab.bind(_paint_panel))
+	_paint_panel.part_chosen.connect(_on_part_clicked)
+	_ink_panel.resource_selected.connect(_inspect)
+	_style_panel.resource_selected.connect(_on_resource_selected)
+	_animations_panel.resource_selected.connect(_inspect)
+	_motion_stack.resource_selected.connect(_inspect)
+	_reference_panel.resource_selected.connect(_inspect)
 
 
 ## Shows [param definition] in every panel.
@@ -127,7 +137,7 @@ func open_definition(definition: CharacterDefinition) -> void:
 	_animations_panel.set_definition(definition)
 	_palette_panel.set_palette(definition.palette)
 	_build_panel.set_definition(definition)
-	_design_tools.set_definition(definition)
+	_shape_panel.set_definition(definition)
 	_paint_panel.set_definition(definition)
 	_ink_panel.set_definition(definition)
 	_style_panel.set_definition(definition)
@@ -172,19 +182,17 @@ func _open_copy_of(path: String) -> void:
 
 
 func _update_name() -> void:
-	var where: String = (
-		_definition.resource_path if _definition.resource_path != "" else "not saved yet"
-	)
-	_name_label.text = "%s  (%s)" % [_definition.display_name, where]
+	_character_bar.show_name(_definition)
 
 
 func _on_resource_selected(resource: Resource) -> void:
 	_preview.set_selected(resource)
-	_design_tools.set_part(resource as FilledPart)
+	_view_bar.set_part(resource as BodyPart)
+	_shape_panel.set_selected(resource)
 	_paint_panel.set_part(resource as FilledPart)
 	_ink_panel.set_part(resource as FilledPart)
 	if (resource is ShapePart or resource is ClothPart) and not _preview.edit_mode:
-		_motion_bar.set_edit_mode(true)
+		_preview.edit_mode = true
 	_inspect(resource)
 
 
@@ -193,25 +201,26 @@ func _inspect(resource: Resource) -> void:
 		EditorInterface.inspect_object(resource, "", true)
 
 
-## Opens the tab that goes with a tool.
-func _on_tool_chosen(tool: int) -> void:
-	if tool == PreviewPanel.Tool.PAINT or tool == PreviewPanel.Tool.ERASE:
-		_side_tabs.current_tab = _paint_panel.get_index()
-	_paint_panel.update_tool()
+func _open_tab(panel: Control) -> void:
+	_side_tabs.current_tab = panel.get_index()
 
 
-## Changes to the tool that goes with a tab.
+## Changes to the mode and the tool that go with a tab. Tabs without tools of their own
+## leave the mode as it is.
 func _on_tab_changed(tab: int) -> void:
-	var is_painting: bool = _preview.tool in [PreviewPanel.Tool.PAINT, PreviewPanel.Tool.ERASE]
-	if tab == _paint_panel.get_index():
-		if not is_painting:
-			_design_tools.choose(PreviewPanel.Tool.PAINT)
-	elif tab == _ink_panel.get_index():
-		_design_tools.choose(PreviewPanel.Tool.MARKS)
-	elif is_painting or _preview.tool == PreviewPanel.Tool.MARKS:
-		_preview.put_pen_down()
-		_preview.tool = PreviewPanel.Tool.SELECT
-		_design_tools.update_buttons()
+	_preview.put_pen_down()
+	var panel: Control = _side_tabs.get_tab_control(tab)
+	match panel:
+		_paint_panel:
+			_preview.tool = PreviewPanel.Tool.PAINT
+		_ink_panel:
+			_preview.tool = PreviewPanel.Tool.MARKS
+		_:
+			_preview.tool = PreviewPanel.Tool.SELECT
+	if panel in [_shape_panel, _paint_panel, _ink_panel]:
+		_preview.edit_mode = true
+	elif panel == _motion_tabs:
+		_preview.edit_mode = false
 
 
 func _on_part_clicked(part: BodyPart) -> void:
@@ -221,24 +230,7 @@ func _on_part_clicked(part: BodyPart) -> void:
 
 func _on_images_dropped(paths: PackedStringArray) -> void:
 	_reference_panel.add_pictures(paths)
-	_side_tabs.current_tab = _reference_panel.get_index()
-
-
-func _fill_new_menu() -> void:
-	var popup: PopupMenu = _new_menu.get_popup()
-	popup.clear()
-	_presets.clear()
-	for folder: String in DirAccess.get_directories_at(PRESET_FOLDER):
-		for file: String in DirAccess.get_files_at(PRESET_FOLDER + folder):
-			var path: String = PRESET_FOLDER.path_join(folder).path_join(file)
-			if file.get_extension() == "tres" and load(path) is CharacterDefinition:
-				_presets[folder.capitalize()] = path
-	for label: String in _presets:
-		popup.add_item(label)
-
-
-func _on_new_pressed(index: int) -> void:
-	_open_copy_of(_presets[_new_menu.get_popup().get_item_text(index)])
+	_open_tab(_reference_panel)
 
 
 func _show_open_dialog() -> void:

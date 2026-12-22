@@ -28,16 +28,34 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `PartKit` | A swappable set of parts, like a hairstyle or a head. Parts with the same `group` are swapped together. |
 | `ReferenceImage` | A picture shown in the designer to trace or compare against. Games ignore it. |
 
+## Find your way around the Character tab
+
+| Where | What is there |
+| --- | --- |
+| Top: **Character** | New, open, save |
+| Top: **Mode** | **Edit** holds the character still, **Animate** plays an animation, **Playground** lets you run around |
+| Top: **View** | Zoom, show a part alone, bones |
+| Left | The list of bones and parts, and the colors |
+| Under the preview | **Playback**, and a line that explains the tool in use |
+| Right: **Build** | Proportions and part kits |
+| Right: **Shape** | Reshape and draw parts, and the selected part's color and layer |
+| Right: **Paint**, **Ink** | Brushes, eraser and patterns; ink marks |
+| Right: **Style** | The art style |
+| Right: **Motion** | Every animation, and the motion layers |
+| Right: **Reference** | Pictures to work from |
+
+Shape, Paint and Ink switch the mode to Edit when opened, and Motion switches it to Animate.
+
 ## Make a character in the ink look
 
 A new character starts from the **Hero** preset: realistic proportions, drawn in the Heavy Ink style. The style's shader does the lighting, so parts only need a flat color and black ink marks.
 
 1. **Build tab:** click pictures of kits to change head, hair, beard, shoulders, torso, arms, legs, belt, cape and weapon. Kits belong to a body: only those drawn for the character's body (`RigDefinition.body`) are offered.
 2. **Colors:** pick a **Scheme** to recolor clothes, leather and metal together, or click a material's first swatch. Its light and shade are worked out for you.
-3. **Ink tab:** click a part, then add folds, creases, wraps, strands, chain mail, wear or a patch in one click; click again for another variation. Or pick a brush and draw on the part. Without a brush, click a mark to drag it or its points. **Sink into shadow** hides parts that are hard to draw, like hands. **Lies flat** joins small things like buckles to the part below.
+3. **Ink tab:** click a part, then add folds, creases, wraps, strands, chain mail, wear or a patch in one click; click again for another variation. Or pick a brush and draw on the part. Without a brush, click a mark to drag it or its points.
 4. **Paint tab:** pick a brush and paint on any part. See "Paint and reshape by hand" below.
-5. **New shapes:** select a bone or part on the left, press **Draw part** and draw its outline. **Other side** copies it to the other arm or leg, behind the body and in shadow.
-6. **Ink the whole character** gives every part without marks the ones that suit its material. Use it on characters you drew from scratch, or on the simple Humanoid.
+5. **Shape tab:** select a bone or part, press **Draw part** and draw the outline of a new one. **Other side**, under the list of parts, copies it to the other arm or leg, behind the body and in shadow. The part settings below the tools set its color and layer. **Sink into shadow** hides parts that are hard to draw, like hands. **Lies flat** joins small things like buckles to the part below.
+6. **Ink the whole character** (Ink tab) gives every part without marks the ones that suit its material. Use it on characters you drew from scratch, or on the simple Humanoid.
 7. **Style tab:** choose another look, or tune this one with its sliders. The character gets its own copy of the style; **Save style** makes it available to others.
 
 `characters/sellsword.tres` was made this way. Your own color schemes are `Palette` files in `res://characters/schemes/`.
@@ -47,7 +65,7 @@ A new character starts from the **Hero** preset: realistic proportions, drawn in
 1. **Reference tab:** press **Add picture...** or drop images from the FileSystem dock onto the preview. Pictures from outside the project are copied to `res://characters/references/`. The first picture goes behind the character; more go beside it. Change **Place**, **Opacity** and **Size** per picture, and Alt+drag a picture to move it.
 2. **Colors:** press **Pick color** and click a picture, or press **Find colors** to list a picture's main colors and click one. Then choose the palette slot it goes into. A slot's `_shade` and `_light` partners (like `skin_shade`) follow along.
 3. **Build tab:** put on part kits (heads, hair, torsos, scarf), then drag the proportion sliders: head size, torso, arm and leg length, thickness. The feet stay on the ground. Sliders work by bone name (`head`, `spine`, `arm`, `thigh`, `shin`...), so they also work on your own rigs. Any other edit sets them back to 100% from the new shape. Put kits on before changing proportions, since kits come in at their normal size.
-4. **Fine-tune:** tick **Edit** and drag shape points over the picture.
+4. **Fine-tune:** open the **Shape tab** and drag shape points over the picture.
 
 ## Clothing, capes and cloaks
 
@@ -62,15 +80,16 @@ Make your own kits with **Save as kit**: it saves the character's parts in the c
 
 ## Paint and reshape by hand
 
-The toolbar above the character has every tool for changing its art. Each has a key, which works after clicking the preview.
+Reshaping tools are in the **Shape tab** and brushes in the **Paint tab**. Each tool has a key, which works after clicking the preview in Edit mode and opens the right tab.
 
 | Tool | Key | What it does |
 | --- | --- | --- |
 | Select | V | Click a part, drag its points, or drag bones |
 | Push | G | Drag the edge of a part to push it around like clay, cloth too |
+| Draw part | D | Draw the outline of a new part on the selected bone or part |
 | New outline | R | Draw a loop that becomes the part's new shape. Its marks stay |
 | Add, Cut | A, X | Draw a loop over the edge of the part to add to it or cut from it. Not for cloth |
-| Paint | B | Paint with the brush from the Paint tab |
+| Paint | B | Paint with the brush picked in the Paint tab |
 | Erase | E | Rub out paint, patterns and ink on the selected part |
 | Show alone | H | Hide the other parts, to reach one behind them |
 | Zoom to part, Whole character | F, C | Move the view |
@@ -149,7 +168,8 @@ Clips come from two places: `WeaponStyle.actions` (attacks and guards for that w
 
 **Motion > Animations** in the designer lists everything the character can do, with its own weapon in hand.
 
-- **See it:** click an animation to play it. Ladders, walls and ledges appear when needed. **Repeat** starts it over, **Play all** shows every one that is on, and the slider beside it is slow motion. Pick Walk or Run under the preview first to see an attack on the move, or choose Playground and use it while you run around.
+- **See it:** click an animation to play it. Ladders, walls and ledges appear when needed. Pick Walk or Run first to see an attack on the move, or switch the mode to Playground and use it while you run around.
+- **Play it back:** the **Playback** bar under the preview pauses, stops, steps and repeats whatever is playing. **Play all** shows every animation that is on.
 - **Turn it on or off:** use the ticks, for one animation or a whole group. What is off is gone from the game and from the demo's panel, once you save the character. It is stored in `CharacterDefinition.disabled_actions`.
 - **Look closely:** drag along the bar to stop at any moment. Orange is when the weapon hits, blue is the part that repeats, and green is when the next animation may start.
 - **Tune it:** move the sliders. The first change gives the character its own version (marked "changed", kept in `CharacterDefinition.own_actions`), so other characters keep theirs. **Reset** goes back to the shared one. **Edit poses in Inspector** opens the poses of the character's own version.

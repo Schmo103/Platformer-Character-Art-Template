@@ -9,6 +9,9 @@ const ColorRamp: GDScript = preload("res://addons/character_designer/editor/tool
 const SCHEME_FOLDERS: PackedStringArray = [
 	"res://addons/character_designer/presets/schemes", "res://characters/schemes"
 ]
+const LabeledPanel: GDScript = preload(
+	"res://addons/character_designer/editor/panels/labeled_panel.gd"
+)
 const SWATCH_SIZE: Vector2 = Vector2(36, 20)
 
 ## Undo history to record changes in. Without one, changes are made directly.
@@ -23,29 +26,26 @@ var _colors_before_pick: Dictionary[StringName, Color] = {}
 
 
 func _ready() -> void:
-	var title: Label = Label.new()
-	title.text = "Colors"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var header: HBoxContainer = HBoxContainer.new()
-	add_child(header)
-	header.add_child(title)
+	var group: PanelContainer = LabeledPanel.new("Colors")
+	group.fill_height()
+	add_child(group)
 	_schemes = MenuButton.new()
-	_schemes.text = "Schemes"
+	_schemes.text = "Pick a scheme"
 	_schemes.tooltip_text = "Recolor clothes, leather and metal together. Skin and hair stay."
 	_schemes.flat = false
 	_schemes.about_to_popup.connect(_fill_schemes)
 	_schemes.get_popup().index_pressed.connect(_on_scheme_pressed)
-	header.add_child(_schemes)
+	group.content.add_child(_schemes)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	group.content.add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.columns = 4
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_grid)
 	var row: HBoxContainer = HBoxContainer.new()
-	add_child(row)
+	group.content.add_child(row)
 	_new_slot = LineEdit.new()
 	_new_slot.placeholder_text = "new color name"
 	_new_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL

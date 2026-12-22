@@ -1,9 +1,9 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://addons/character_designer/editor/designer_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/rig_tree_panel.gd" id="2_rig"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/preview/preview_panel.gd" id="3_preview"]
-[ext_resource type="Script" path="res://addons/character_designer/editor/panels/motion_bar.gd" id="4_bar"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/playback_bar.gd" id="4_bar"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/motion_stack_panel.gd" id="5_stack"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/palette_panel.gd" id="6_palette"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/build_panel.gd" id="7_build"]
@@ -11,8 +11,13 @@
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/style_panel.gd" id="9_style"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/ink_panel.gd" id="10_ink"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/paint_panel.gd" id="11_paint"]
-[ext_resource type="Script" path="res://addons/character_designer/editor/panels/design_tools.gd" id="12_tools"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/shape_panel.gd" id="12_shape"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/animations_panel.gd" id="13_animations"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/character_bar.gd" id="14_character"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/mode_bar.gd" id="15_mode"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/view_bar.gd" id="16_view"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/hint_line.gd" id="17_hint"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/tab_buttons.gd" id="18_tabs"]
 
 [node name="DesignerScreen" type="Control"]
 layout_mode = 3
@@ -33,29 +38,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Toolbar" type="HBoxContainer" parent="Layout"]
+[node name="Toolbar" type="HFlowContainer" parent="Layout"]
 layout_mode = 2
 
-[node name="NewMenu" type="MenuButton" parent="Layout/Toolbar"]
+[node name="CharacterBar" type="PanelContainer" parent="Layout/Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "New from preset"
-flat = false
+script = ExtResource("14_character")
 
-[node name="OpenButton" type="Button" parent="Layout/Toolbar"]
+[node name="ModeBar" type="PanelContainer" parent="Layout/Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Open"
+script = ExtResource("15_mode")
 
-[node name="SaveButton" type="Button" parent="Layout/Toolbar"]
+[node name="ViewBar" type="PanelContainer" parent="Layout/Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Save"
-
-[node name="NameLabel" type="Label" parent="Layout/Toolbar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
+script = ExtResource("16_view")
 
 [node name="MainSplit" type="HSplitContainer" parent="Layout"]
 layout_mode = 2
@@ -64,7 +63,6 @@ size_flags_vertical = 3
 [node name="LeftSplit" type="VSplitContainer" parent="Layout/MainSplit"]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
-split_offset = 200
 
 [node name="RigTreePanel" type="VBoxContainer" parent="Layout/MainSplit/LeftSplit"]
 unique_name_in_owner = true
@@ -74,7 +72,7 @@ script = ExtResource("2_rig")
 
 [node name="PalettePanel" type="VBoxContainer" parent="Layout/MainSplit/LeftSplit"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 270)
 layout_mode = 2
 script = ExtResource("6_palette")
 
@@ -86,69 +84,84 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DesignTools" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/Center"]
-unique_name_in_owner = true
-layout_mode = 2
-script = ExtResource("12_tools")
-
 [node name="Preview" type="SubViewportContainer" parent="Layout/MainSplit/RightSplit/Center"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("3_preview")
 
-[node name="MotionBar" type="HFlowContainer" parent="Layout/MainSplit/RightSplit/Center"]
+[node name="PlaybackBar" type="PanelContainer" parent="Layout/MainSplit/RightSplit/Center"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("4_bar")
 
-[node name="SideTabs" type="TabContainer" parent="Layout/MainSplit/RightSplit"]
+[node name="HintLine" type="Label" parent="Layout/MainSplit/RightSplit/Center"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
+script = ExtResource("17_hint")
+
+[node name="RightSide" type="VBoxContainer" parent="Layout/MainSplit/RightSplit"]
+custom_minimum_size = Vector2(356, 0)
+layout_mode = 2
+
+[node name="TabButtons" type="HFlowContainer" parent="Layout/MainSplit/RightSplit/RightSide"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("18_tabs")
+
+[node name="SideTabs" type="TabContainer" parent="Layout/MainSplit/RightSplit/RightSide"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
 current_tab = 0
 
-[node name="BuildPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="BuildPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("7_build")
 
-[node name="PaintPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="ShapePanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+script = ExtResource("12_shape")
+
+[node name="PaintPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("11_paint")
 
-[node name="InkPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="InkPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("10_ink")
 
-[node name="StylePanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="StylePanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("9_style")
 
-[node name="MotionTabs" type="TabContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="MotionTabs" type="TabContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 current_tab = 0
 
-[node name="AnimationsPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs/MotionTabs"]
+[node name="AnimationsPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs/MotionTabs"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("13_animations")
 
-[node name="MotionStackPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs/MotionTabs"]
+[node name="MotionStackPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs/MotionTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("5_stack")
 
-[node name="ReferencePanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="ReferencePanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/RightSide/SideTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

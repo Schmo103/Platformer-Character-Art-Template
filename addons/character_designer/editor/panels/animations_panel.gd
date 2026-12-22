@@ -6,11 +6,6 @@ extends VBoxContainer
 
 ## Emitted when an animation should be opened in the Inspector.
 signal resource_selected(resource: Resource)
-## Emitted when idle, walk, run, jump or fall is picked, with its state in
-## preview/puppet_driver.gd.
-signal state_chosen(state: int)
-## Emitted when edit mode has to end for an animation to be seen.
-signal edit_mode_left
 
 enum Column { ENABLED, NAME, NOTE }
 
@@ -22,6 +17,9 @@ const PuppetDriver: GDScript = preload(
 )
 const ClipTimeline: GDScript = preload(
 	"res://addons/character_designer/editor/panels/clip_timeline.gd"
+)
+const LabeledPanel: GDScript = preload(
+	"res://addons/character_designer/editor/panels/labeled_panel.gd"
 )
 const WEAPON_FOLDER: String = "res://addons/character_designer/presets/weapons"
 const KIND_NAMES: Dictionary[ActionClip.Kind, String] = {
@@ -70,6 +68,13 @@ var preview: SubViewportContainer:
 		preview = value
 		preview.clip_finished.connect(_on_clip_finished)
 
+## Starts animations over when they end.
+var repeat: bool = true:
+	set(value):
+		repeat = value
+		if preview.get_clip() != null and not preview.paused and not _is_showing_all:
+			play_selected()
+
 var _definition: CharacterDefinition
 ## The clips in the list, turned on or not.
 var _clips: Array[ActionClip] = []
@@ -86,13 +91,13 @@ var _playing_row: TreeItem
 
 var _weapon: OptionButton
 var _weapons: Array[WeaponStyle] = []
+var _list: BoxContainer
 var _filter: LineEdit
 var _all: CheckBox
 var _tree: Tree
-var _play: Button
-var _repeat: CheckBox
-var _play_all: Button
-var _details: VBoxContainer
+var _basics: PanelContainer
+var _pace_row: Control
+var _details: PanelContainer
 var _title: Label
 var _timeline: Control
 var _sliders: Dictionary[StringName, HSlider] = {}
@@ -104,7 +109,7 @@ var _reset: Button
 func _ready() -> void:
 	_build_top()
 	_build_list()
-	_build_playback()
+	_build_basics()
 	_build_details()
 	_refresh()
 
@@ -115,7 +120,7 @@ func set_definition(definition: CharacterDefinition) -> void:
 		_definition.changed.disconnect(_refresh)
 		_definition.actions_changed.disconnect(_refresh)
 	_definition = definition
-	_stop()
+	stop()
 	_select(null)
 	if _definition != null:
 		_definition.changed.connect(_refresh)
@@ -143,7 +148,44 @@ func set_enabled(clips: Array[ActionClip], on: bool) -> void:
 func show_clip(clip: ActionClip) -> void:
 	_end_show()
 	_select(clip)
-	_play_selected()
+	play_selected()
+
+
+## Plays the selected animation from its start.
+func play_selected() -> void:
+	if _selected == null:
+		return
+	if preview.edit_mode:
+		preview.edit_mode = false
+	_replay_wait = 0.0
+	preview.play_clip(_selected, repeat and not _is_showing_all)
+
+
+## Plays every animation that is on, one after the other, or stops doing so.
+func show_all() -> void:
+	if _is_showing_all:
+		stop()
+		return
+	_show_queue = _definition.get_actions()
+	_is_showing_all = not _show_queue.is_empty()
+	_show_next()
+
+
+func is_showing_all() -> bool:
+	return _is_showing_all
+
+
+## Whether the selected animation has ended, so that playing means starting it over.
+func is_over() -> bool:
+	return _selected != null and preview.get_clip() == null
+
+
+## Ends the animation. The character goes on standing or walking.
+func stop() -> void:
+	_end_show()
+	_replay_wait = 0.0
+	if preview != null:
+		preview.stop_clip()
 
 
 ## Changes a setting of the selected animation, giving the character its own version first if
@@ -187,7 +229,7 @@ func _process(delta: float) -> void:
 	if preview == null or not is_visible_in_tree():
 		return
 	if _wanted_time >= 0.0 and _selected != null:
-		preview.show_moment(_selected, _wanted_time, _repeat.button_pressed)
+		preview.show_moment(_selected, _wanted_time, repeat)
 		_wanted_time = -1.0
 	if _replay_wait > 0.0:
 		_replay_wait -= delta
@@ -210,8 +252,12 @@ func _build_top() -> void:
 	)
 	_weapon.item_selected.connect(func(index: int) -> void: choose_weapon(_weapons[index]))
 	weapon_row.add_child(_weapon)
+	var group: PanelContainer = LabeledPanel.new("Click one to play it")
+	group.fill_height()
+	add_child(group)
+	_list = group.content
 	var filter_row: HBoxContainer = HBoxContainer.new()
-	add_child(filter_row)
+	_list.add_child(filter_row)
 	_all = CheckBox.new()
 	_all.tooltip_text = "Turn every animation on or off. The test game leaves out what is off."
 	_all.pressed.connect(func() -> void: set_enabled(_clips, _all.button_pressed))
@@ -236,55 +282,48 @@ func _build_list() -> void:
 	_tree.set_column_custom_minimum_width(Column.NOTE, 74)
 	_tree.item_selected.connect(_on_row_selected)
 	_tree.item_edited.connect(_on_row_ticked)
-	add_child(_tree)
+	_list.add_child(_tree)
 
 
-func _build_playback() -> void:
-	var row: HBoxContainer = HBoxContainer.new()
-	add_child(row)
-	_play = _add_button(row, "Play", "Play or stop the selected animation.", _toggle_play)
-	_repeat = CheckBox.new()
-	_repeat.text = "Repeat"
-	_repeat.button_pressed = true
-	_repeat.toggled.connect(_on_repeat_toggled)
-	row.add_child(_repeat)
-	_play_all = _add_button(
-		row, "Play all", "Show every animation that is on, one after the other.", _toggle_show
-	)
-	var speed: HSlider = _make_slider(0.1, 1.0, 0.05)
-	speed.value = 1.0
-	speed.tooltip_text = "Slow motion, for the preview only."
-	row.add_child(speed)
-	var percent: Label = Label.new()
-	percent.text = "100%"
-	percent.custom_minimum_size.x = 44.0
-	percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(percent)
-	speed.value_changed.connect(
-		func(value: float) -> void:
-			preview.playback_speed = value
-			percent.text = "%d%%" % roundi(value * 100.0)
-	)
+## Makes the settings shown for walking and the other animations that are always on.
+func _build_basics() -> void:
+	_basics = LabeledPanel.new("Always on")
+	add_child(_basics)
+	_pace_row = HBoxContainer.new()
+	_basics.content.add_child(_pace_row)
+	var label: Label = Label.new()
+	label.text = "Pace"
+	_pace_row.add_child(label)
+	var pace: HSlider = _make_slider(0.1, 1.5, 0.05)
+	pace.value = 1.0
+	pace.tooltip_text = "How fast the character walks or runs here. The game is not changed."
+	pace.value_changed.connect(func(value: float) -> void: preview.puppet.speed_scale = value)
+	_pace_row.add_child(pace)
+	var hint: Label = Label.new()
+	hint.text = "The Layers tab shapes how the character stands, walks, runs and jumps."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.modulate.a = 0.75
+	_basics.content.add_child(hint)
 
 
 func _build_details() -> void:
-	_details = VBoxContainer.new()
+	_details = LabeledPanel.new("Tune the animation")
 	add_child(_details)
 	_title = Label.new()
 	_title.theme_type_variation = &"HeaderSmall"
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_details.add_child(_title)
+	_details.content.add_child(_title)
 	_timeline = ClipTimeline.new()
 	_timeline.scrubbed.connect(_on_scrubbed)
-	_details.add_child(_timeline)
+	_details.content.add_child(_timeline)
 	for setting: Array in SETTINGS:
 		_add_setting(setting[0], setting[1], setting[2])
 	var row: HBoxContainer = HBoxContainer.new()
-	_details.add_child(row)
-	_reset = _add_button(
+	_details.content.add_child(row)
+	_reset = LabeledPanel.add_button(
 		row, "Reset", "Go back to the version that every character shares.", reset_selected
 	)
-	_add_button(
+	LabeledPanel.add_button(
 		row,
 		"Edit poses in Inspector",
 		"Gives this character its own version and opens its keys, one per pose.",
@@ -294,7 +333,7 @@ func _build_details() -> void:
 
 func _add_setting(setting: StringName, text: String, tooltip: String) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
-	_details.add_child(row)
+	_details.content.add_child(row)
 	var label: Label = Label.new()
 	label.text = text
 	label.tooltip_text = tooltip
@@ -322,15 +361,6 @@ func _make_slider(low: float, high: float, step: float) -> HSlider:
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return slider
-
-
-func _add_button(parent: Control, text: String, tooltip: String, action: Callable) -> Button:
-	var button: Button = Button.new()
-	button.text = text
-	button.tooltip_text = tooltip
-	button.pressed.connect(action)
-	parent.add_child(button)
-	return button
 
 
 ## Brings the list up to date. The rows are only made anew when there are other animations.
@@ -479,9 +509,10 @@ func _on_row_selected() -> void:
 		if shown != _selected or preview.get_clip() != shown:
 			show_clip(shown)
 	elif shown != null:
-		_stop()
+		stop()
 		_select(null)
-		state_chosen.emit(shown)
+		preview.show_state(shown)
+		_show_settings()
 
 
 func _on_row_ticked() -> void:
@@ -520,16 +551,20 @@ func _reselect() -> void:
 	var found: int = _clips.find_custom(func(clip: ActionClip) -> bool: return clip.id == id)
 	_select(_clips[found] if found >= 0 else null)
 	if was_shown and _selected == null:
-		_stop()
+		stop()
 	elif was_shown:
 		_replay_wait = REPLAY_WAIT
 
 
 func _show_settings() -> void:
 	_details.visible = _selected != null
-	_play.disabled = _selected == null
+	_basics.visible = _selected == null
 	_timeline.clip = _selected
 	if _selected == null:
+		_pace_row.visible = (
+			preview != null
+			and preview.puppet.state in [PuppetDriver.State.WALK, PuppetDriver.State.RUN]
+		)
 		return
 	_title.text = _selected.display_name
 	_reset.disabled = not _definition.own_actions.has(_selected)
@@ -591,37 +626,6 @@ func _edit_poses() -> void:
 		resource_selected.emit(_own_version(_selected))
 
 
-func _play_selected() -> void:
-	if _selected == null:
-		return
-	if preview.edit_mode:
-		edit_mode_left.emit()
-	_replay_wait = 0.0
-	preview.play_clip(_selected, _repeat.button_pressed and not _is_showing_all)
-
-
-func _toggle_play() -> void:
-	if preview.get_clip() != null and not preview.paused:
-		_stop()
-	elif preview.get_clip() == _selected:
-		preview.paused = false
-	else:
-		_end_show()
-		_play_selected()
-
-
-func _stop() -> void:
-	_end_show()
-	_replay_wait = 0.0
-	if preview != null:
-		preview.stop_clip()
-
-
-func _on_repeat_toggled(_on: bool) -> void:
-	if preview.get_clip() != null and not preview.paused and not _is_showing_all:
-		_play_selected()
-
-
 ## Shows a changed setting: from the start, or at the same moment when paused.
 func _show_change() -> void:
 	if _selected == null or _is_showing_all:
@@ -629,24 +633,15 @@ func _show_change() -> void:
 	if preview.paused and preview.get_clip() != null:
 		_wanted_time = preview.get_character().get_action_time()
 	else:
-		_play_selected()
+		play_selected()
 
 
 func _on_scrubbed(time: float) -> void:
 	_end_show()
 	if preview.edit_mode:
-		edit_mode_left.emit()
+		preview.edit_mode = false
 	# The very end of a clip is no longer part of it.
 	_wanted_time = minf(time, _selected.length - 0.03)
-
-
-func _toggle_show() -> void:
-	if _is_showing_all:
-		_stop()
-		return
-	_show_queue = _definition.get_actions()
-	_is_showing_all = not _show_queue.is_empty()
-	_show_next()
 
 
 func _show_next() -> void:
@@ -654,7 +649,7 @@ func _show_next() -> void:
 		_end_show()
 		return
 	_select(_show_queue.pop_front())
-	_play_selected()
+	play_selected()
 
 
 func _end_show() -> void:
@@ -673,8 +668,6 @@ func _show_progress() -> void:
 	var character: ProceduralCharacter2D = preview.get_character()
 	var is_playing: bool = clip != null and character.get_action() == clip
 	_timeline.time = character.get_action_time() if is_playing and clip == _selected else -1.0
-	_play.text = "Stop" if clip != null and not preview.paused else "Play"
-	_play_all.text = "Stop all" if _is_showing_all else "Play all"
 	var row: TreeItem = _rows.get(clip.id) if clip != null else null
 	if row == _playing_row:
 		return
