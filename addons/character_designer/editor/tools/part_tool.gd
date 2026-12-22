@@ -2,6 +2,7 @@
 extends RefCounted
 ## Makes new parts for a character: drawn by hand, copied, or mirrored to the other side.
 
+const ColorRamp: GDScript = preload("res://addons/character_designer/editor/tools/color_ramp.gd")
 const PartSurface: GDScript = preload(
 	"res://addons/character_designer/editor/tools/part_surface.gd"
 )
@@ -39,6 +40,25 @@ static func new_shape(
 		if part != null and part.bone_name == bone_name:
 			shape.z_index = maxi(shape.z_index, PartSurface.front_z_of(part) + 1)
 	return shape
+
+
+## Returns the changes, for [EditHistory], that give [param part] the painted
+## [param details], and the palette any colors they need.
+static func detail_changes(
+	definition: CharacterDefinition, part: FilledPart, details: Array[PartDetail]
+) -> Array[Array]:
+	var changes: Array[Array] = [[part, &"details", details]]
+	if definition.palette != null:
+		var slots: Array[StringName] = []
+		for detail: PartDetail in details:
+			if detail != null:
+				slots.append(detail.color_slot)
+		var colors: Dictionary[StringName, Color] = ColorRamp.with_slots(
+			definition.palette.colors, slots
+		)
+		if colors != definition.palette.colors:
+			changes.push_front([definition.palette, &"colors", colors])
+	return changes
 
 
 static func copy_of(part: BodyPart) -> BodyPart:

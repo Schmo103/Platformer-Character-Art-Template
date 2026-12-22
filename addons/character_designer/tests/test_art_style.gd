@@ -17,7 +17,7 @@ func _stack(style: ArtStyle, z_indexes: Array[int], flush: Array[bool]) -> Array
 		var item: Node2D = Node2D.new()
 		items.append(item)
 		layers.add(item, z_indexes[index], flush[index])
-	layers.finish()
+	layers.finish(Rect2())
 	return items
 
 

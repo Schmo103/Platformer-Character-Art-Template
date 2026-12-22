@@ -74,6 +74,8 @@ extends Resource
 func shows_detail(detail: PartDetail) -> bool:
 	if detail.line_width > 0.0:
 		return detail.line_width >= smallest_detail
+	if detail.points.is_empty():
+		return true
 	var bounds: Rect2 = Rect2(detail.points[0], Vector2.ZERO)
 	for point: Vector2 in detail.points:
 		bounds = bounds.expand(point)

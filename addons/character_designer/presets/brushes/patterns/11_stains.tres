@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PaintBrush" format=3]
+
+[ext_resource type="Script" path="res://addons/character_designer/data/parts/paint_brush.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/character_designer/presets/brushes/textures/stains.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+resource_name = "Stains"
+hint = "Blotches of dirt, blood or rust."
+texture = ExtResource("2")
+is_pattern = true
+tone = 1
+pattern_size = 36.0

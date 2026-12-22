@@ -2,6 +2,9 @@
 extends HFlowContainer
 ## Preview controls under the preview: mode, state, speed, facing, pause, frame step and bones.
 
+## Emitted when edit mode is turned on or off.
+signal edit_mode_changed(on: bool)
+
 const PuppetDriver: GDScript = preload(
 	"res://addons/character_designer/editor/preview/puppet_driver.gd"
 )
@@ -90,12 +93,6 @@ func set_edit_mode(on: bool) -> void:
 	_on_edit_toggled(on)
 
 
-## Shows the ink marks' handles in edit mode, or the bones' and shapes'.
-func set_inking(on: bool) -> void:
-	preview.inking = on
-	_sync()
-
-
 func _sync() -> void:
 	if preview == null or _mode == null:
 		return
@@ -106,17 +103,8 @@ func _sync() -> void:
 	_face_left.disabled = playground
 	_pause.text = "Play" if preview.paused else "Pause"
 	_step.disabled = not preview.paused
-	if preview.edit_mode and preview.inking:
-		_hint.text = (
-			"Click a part, then draw on it with a brush. Without a brush, click a mark and"
-			+ " drag it or its points. Ctrl+click adds a point, Shift+click removes one"
-		)
-	elif preview.edit_mode:
-		_hint.text = (
-			"Drag circles to move bones, squares to move tips, blue points to reshape."
-			+ " Ctrl+click adds a point, Shift+click removes one."
-			+ " On cloth, purple dots move the pinned edge and the square sets the hang"
-		)
+	if preview.edit_mode:
+		_hint.text = "Untick Edit to see the character move"
 	elif playground:
 		_hint.text = "Click the preview, then arrows to move, Shift to run, Space to jump"
 	else:
@@ -126,6 +114,7 @@ func _sync() -> void:
 func _on_edit_toggled(on: bool) -> void:
 	preview.edit_mode = on
 	_sync()
+	edit_mode_changed.emit(on)
 
 
 func _on_mode_selected(index: int) -> void:

@@ -4,8 +4,9 @@ extends SubViewportContainer
 ## a bone overlay, puppet mode and keyboard-driven playground mode.
 ##
 ## Scroll to zoom, drag with the middle or right mouse button to pan.
-## In edit mode the character holds its rest pose and its bones and shapes can be dragged,
-## or its ink marks while [member inking], or drawn on with the pen.
+## In edit mode the character holds its rest pose and is worked on with the [member tool]:
+## dragging its bones, shapes or ink marks, pushing its shapes around, painting and erasing.
+## The pen draws lines for whoever asks for them, whatever the tool.
 ## In playground mode click the preview, then use the arrow keys, Shift to run and Space to jump.
 ## Alt+drag a reference picture to move it. Drop image files from the FileSystem dock to
 ## add them as references.
@@ -21,7 +22,14 @@ signal color_picked(color: Color, at: Vector2)
 ## Emitted when image files are dropped on the preview.
 signal images_dropped(paths: PackedStringArray)
 
+## Emitted when the brush should get wider or narrower.
+signal brush_resized(factor: float)
+## Emitted when the key of a tool is pressed in edit mode.
+signal tool_key_pressed(key: Key)
+
 enum Mode { PUPPET, PLAYGROUND }
+## What the mouse does in edit mode.
+enum Tool { SELECT, MARKS, PUSH, PAINT, ERASE }
 
 const PuppetDriver: GDScript = preload(
 	"res://addons/character_designer/editor/preview/puppet_driver.gd"
@@ -38,6 +46,13 @@ const EditGizmos: GDScript = preload(
 const MarkHandles: GDScript = preload(
 	"res://addons/character_designer/editor/preview/mark_handles.gd"
 )
+const BrushLayer: GDScript = preload(
+	"res://addons/character_designer/editor/preview/brush_layer.gd"
+)
+const PushLayer: GDScript = preload("res://addons/character_designer/editor/preview/push_layer.gd")
+const PartSurface: GDScript = preload(
+	"res://addons/character_designer/editor/tools/part_surface.gd"
+)
 const PenLayer: GDScript = preload("res://addons/character_designer/editor/preview/pen_layer.gd")
 const BoneOverlay: GDScript = preload(
 	"res://addons/character_designer/editor/preview/bone_overlay.gd"
@@ -47,7 +62,10 @@ const ReferenceLayer: GDScript = preload(
 )
 const IMAGE_EXTENSIONS: PackedStringArray = ["png", "jpg", "jpeg", "webp", "svg", "bmp", "tga"]
 const MIN_ZOOM: float = 0.5
-const MAX_ZOOM: float = 12.0
+const MAX_ZOOM: float = 40.0
+## How much of the preview a framed part fills.
+const FRAME_SHARE: float = 0.7
+const BRUSH_STEP: float = 1.15
 const FRAME_TIME: float = 1.0 / 60.0
 
 ## Which way the character is driven.
@@ -68,10 +86,17 @@ var edit_mode: bool = false:
 	set(value):
 		edit_mode = value
 		_apply_mode()
-## In edit mode, shows handles for ink marks instead of bones and shapes.
-var inking: bool = false:
+## What the mouse does in edit mode.
+var tool: Tool = Tool.SELECT:
 	set(value):
-		inking = value
+		tool = value
+		if _brush != null:
+			_brush.cancel()
+		_apply_mode()
+## Hides every part but the selected one in edit mode.
+var show_alone: bool = false:
+	set(value):
+		show_alone = value
 		_apply_mode()
 ## The next click on a reference picture picks its color instead of editing.
 var pick_mode: bool = false:
@@ -85,6 +110,7 @@ var undo_redo: EditorUndoRedoManager:
 		if _gizmos != null:
 			_gizmos.undo_redo = value
 			_mark_handles.undo_redo = value
+			_push.undo_redo = value
 ## Drives puppet mode. Set its state, speed and facing from outside.
 var puppet: RefCounted = PuppetDriver.new()
 
@@ -95,7 +121,10 @@ var _character: ProceduralCharacter2D
 var _overlay: Node2D
 var _gizmos: Node2D
 var _mark_handles: Node2D
+var _push: Node2D
+var _brush: Node2D
 var _pen: Node2D
+var _selected_part: BodyPart
 var _references_behind: Node2D
 var _references_in_front: Node2D
 var _dragged_reference: ReferenceImage
@@ -145,6 +174,15 @@ func _ready() -> void:
 	_mark_handles.part_clicked.connect(part_clicked.emit)
 	_mark_handles.mark_clicked.connect(mark_clicked.emit)
 	_viewport.add_child(_mark_handles)
+	_push = PushLayer.new()
+	_push.character = _character
+	_push.undo_redo = undo_redo
+	_push.z_index = 101
+	_push.part_clicked.connect(part_clicked.emit)
+	_viewport.add_child(_push)
+	_brush = BrushLayer.new()
+	_brush.z_index = 101
+	_viewport.add_child(_brush)
 	_pen = PenLayer.new()
 	_pen.z_index = 102
 	_pen.put_away.connect(_on_pen_put_away)
@@ -169,11 +207,41 @@ func set_selected(resource: Resource) -> void:
 	_gizmos.selected_shape = resource as ShapePart
 	_gizmos.selected_cloth = resource as ClothPart
 	_mark_handles.part = resource as FilledPart
+	_push.part = resource as FilledPart
+	_selected_part = resource as BodyPart
+	_apply_solo()
 
 
 ## Shows the points of [param mark], a detail of the selected part, or of none for null.
 func select_mark(mark: PartDetail) -> void:
 	_mark_handles.mark = mark
+
+
+## Returns the brush used by [constant Tool.PAINT] and [constant Tool.ERASE], a node with
+## preview/brush_layer.gd.
+func get_brush() -> Node2D:
+	return _brush
+
+
+## Returns the brush used by [constant Tool.PUSH], a node with preview/push_layer.gd.
+func get_push() -> Node2D:
+	return _push
+
+
+## Fills the view with [param part], or with the whole character for null.
+func frame(part: BodyPart) -> void:
+	var points: PackedVector2Array = []
+	for shown: BodyPart in _character.definition.parts:
+		if shown != null and (part == null or shown == part):
+			points.append_array(
+				PartSurface.transform_of(_character, shown) * PartSurface.outline_of(shown)
+			)
+	var bounds: Rect2 = PartSurface.bounds_of(points)
+	if not bounds.has_area():
+		return
+	var fit: Vector2 = size * FRAME_SHARE / bounds.size
+	_zoom = clampf(minf(fit.x, fit.y), MIN_ZOOM, MAX_ZOOM)
+	_pan = bounds.get_center()
 
 
 ## Returns the character shown.
@@ -187,6 +255,10 @@ func get_character() -> ProceduralCharacter2D:
 func pick_pen_up(on_drawn: Callable, closed: bool) -> void:
 	_pen.pick_up(on_drawn, closed)
 	mouse_default_cursor_shape = CURSOR_CROSS
+
+
+func is_pen_held() -> bool:
+	return _pen.is_held()
 
 
 func put_pen_down() -> void:
@@ -246,8 +318,11 @@ func _update_playground(delta: float, motion_set: MotionSet) -> void:
 func _apply_mode() -> void:
 	if _terrain == null:
 		return
-	_gizmos.visible = edit_mode and not inking
-	_mark_handles.visible = edit_mode and inking
+	_gizmos.visible = edit_mode and tool == Tool.SELECT
+	_mark_handles.visible = edit_mode and tool == Tool.MARKS
+	_push.visible = edit_mode and tool == Tool.PUSH
+	_brush.visible = edit_mode and tool in [Tool.PAINT, Tool.ERASE]
+	_apply_solo()
 	if not edit_mode:
 		put_pen_down()
 	_overlay.visible = show_bones and not edit_mode
@@ -258,6 +333,22 @@ func _apply_mode() -> void:
 		_terrain.points = PlaygroundTerrain.PLAYGROUND
 		_playground.reset(-450.0, _terrain)
 		_camera.position = _playground.position + _pan
+
+
+func _apply_solo() -> void:
+	_character.only_part = _selected_part if show_alone and edit_mode else null
+
+
+## Returns the node that handles the mouse for the [member tool].
+func _tool_node() -> Node2D:
+	match tool:
+		Tool.MARKS:
+			return _mark_handles
+		Tool.PUSH:
+			return _push
+		Tool.PAINT, Tool.ERASE:
+			return _brush
+	return _gizmos
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
@@ -284,8 +375,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if edit_mode and event is InputEventMouse:
 		var world: Vector2 = _to_world((event as InputEventMouse).position)
-		var handles: Node2D = _mark_handles if inking else _gizmos
-		if _pen.handle_mouse(event, world) or handles.handle_mouse(event, world):
+		if _pen.handle_mouse(event, world) or _tool_node().handle_mouse(event, world):
 			grab_focus()
 			accept_event()
 			return
@@ -296,10 +386,21 @@ func _gui_input(event: InputEvent) -> void:
 		if motion.button_mask & (MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT):
 			_pan -= motion.relative / _zoom
 			accept_event()
-	elif event is InputEventKey and mode == Mode.PLAYGROUND:
+	elif event is InputEventKey and mode == Mode.PLAYGROUND and not edit_mode:
 		var key: InputEventKey = event as InputEventKey
 		_keys[key.physical_keycode] = key.pressed
 		accept_event()
+	elif event is InputEventKey and edit_mode and event.is_pressed():
+		var pressed: InputEventKey = event as InputEventKey
+		if pressed.get_modifiers_mask() != 0:
+			return
+		if pressed.keycode == KEY_BRACKETLEFT or pressed.keycode == KEY_BRACKETRIGHT:
+			brush_resized.emit(
+				BRUSH_STEP if pressed.keycode == KEY_BRACKETRIGHT else 1.0 / BRUSH_STEP
+			)
+			accept_event()
+		elif not pressed.echo:
+			tool_key_pressed.emit(pressed.keycode)
 
 
 ## Picks colors in pick mode and moves pictures with Alt+drag. Returns true if used.
@@ -348,9 +449,19 @@ func _handle_mouse_button(button: InputEventMouseButton) -> void:
 		grab_focus()
 	if not button.pressed:
 		return
+	var steps: int = 0
 	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
-		_zoom = clampf(_zoom * 1.1, MIN_ZOOM, MAX_ZOOM)
-		accept_event()
+		steps = 1
 	elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		_zoom = clampf(_zoom / 1.1, MIN_ZOOM, MAX_ZOOM)
-		accept_event()
+		steps = -1
+	if steps == 0:
+		return
+	accept_event()
+	if edit_mode and button.shift_pressed:
+		brush_resized.emit(pow(BRUSH_STEP, steps))
+		return
+	var before: float = _zoom
+	_zoom = clampf(_zoom * pow(1.1, steps), MIN_ZOOM, MAX_ZOOM)
+	if edit_mode:
+		# Keeps what is under the mouse in place, so that details are easy to zoom in on.
+		_pan += (button.position - size * 0.5) * (1.0 / before - 1.0 / _zoom)

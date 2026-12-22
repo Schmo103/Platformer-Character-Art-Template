@@ -3,6 +3,9 @@ extends RefCounted
 ## Paints a [FilledPart]: fill, soft shade, shadow and light bands, details and outline.
 ## Shared by the shape, bend and cloth renderers so every part looks alike.
 
+## Size of the pieces a pattern is cut into, so that it bends with the part.
+const PATTERN_CELL: float = 7.0
+
 ## Colors of one [FilledPart], read from a [Palette].
 var fill: Color = Color.WHITE
 var shade: Color = Color.WHITE
@@ -183,12 +186,20 @@ func _paint_details(
 ) -> void:
 	for index: int in _part.details.size():
 		var detail: PartDetail = _part.details[index]
-		if detail == null or detail.points.size() < 2:
+		if detail == null or not detail.is_drawable():
 			continue
-		if _style == null or _style.shows_detail(detail):
-			_paint_detail(
-				mesh, detail, place.call(detail.points), area, _detail_colors[index], feather
-			)
+		if _style != null and not _style.shows_detail(detail):
+			continue
+		var corners: PackedVector2Array = place.call(detail.points)
+		var first: int = mesh.triangles.size()
+		mesh.use_texture(detail.texture)
+		if detail.texture != null:
+			_paint_texture(mesh, detail, corners, area, _detail_colors[index])
+		else:
+			_paint_detail(mesh, detail, corners, area, _detail_colors[index], feather)
+		for hole: PackedVector2Array in detail.erased:
+			mesh.cut_out(first, place.call(hole))
+	mesh.use_texture(null)
 
 
 ## Paints the edge of [param points] that faces along [param reach], as deep as it is long:
@@ -226,6 +237,37 @@ func _paint_detail(
 			stroke, detail.line_width, detail.taper_start, detail.taper_end
 		)
 		SoftBrush.stroke(mesh, stroke, widths, color, feather)
+
+
+## Paints a brush stroke or a pattern, kept inside [param area].
+func _paint_texture(
+	mesh: PaintMesh,
+	detail: PartDetail,
+	corners: PackedVector2Array,
+	area: PackedVector2Array,
+	color: Color
+) -> void:
+	if detail.line_width <= 0.0:
+		var patches: Array[PackedVector2Array] = [area]
+		if not corners.is_empty():
+			patches = Geometry2D.intersect_polygons(
+				ShapeSmoothing.smooth_closed(corners, detail.smoothing), area
+			)
+		for patch: PackedVector2Array in patches:
+			SoftBrush.pattern(
+				mesh, patch, color, detail.texture_size, detail.texture_angle, PATTERN_CELL
+			)
+		return
+	var first: int = mesh.triangles.size()
+	var line: PackedVector2Array = ShapeSmoothing.smooth_open(corners, detail.smoothing)
+	var widths: PackedFloat32Array = SoftBrush.tapered_widths(
+		line, detail.line_width, detail.taper_start, detail.taper_end
+	)
+	var pressures: PackedFloat32Array = detail.pressures_along(line.size())
+	for index: int in widths.size():
+		widths[index] *= lerpf(1.0, pressures[index], detail.pressure_on_width)
+	SoftBrush.ribbon(mesh, line, widths, pressures, color, detail.texture_size)
+	mesh.keep_inside(first, area)
 
 
 static func _color(palette: Palette, slot: StringName, fallback: Color) -> Color:

@@ -17,9 +17,11 @@ const EditHistory: GDScript = preload(
 )
 const InkBrushes: GDScript = preload("res://addons/character_designer/editor/tools/ink_brushes.gd")
 const InkStamps: GDScript = preload("res://addons/character_designer/editor/tools/ink_stamps.gd")
+const PaintTool: GDScript = preload("res://addons/character_designer/editor/tools/paint_tool.gd")
 const PartSurface: GDScript = preload(
 	"res://addons/character_designer/editor/tools/part_surface.gd"
 )
+const PartTool: GDScript = preload("res://addons/character_designer/editor/tools/part_tool.gd")
 const INK_STYLE: String = "res://addons/character_designer/presets/styles/heavy_ink.tres"
 const OWN_COLOR: String = "Brush's own color"
 
@@ -89,7 +91,7 @@ func select_mark(mark: PartDetail) -> void:
 	_refresh_marks()
 	_marks.deselect_all()
 	for row: int in _marks.item_count:
-		if mark != null and _marks.get_item_metadata(row) == mark:
+		if mark != null and _marks_in(row).has(mark):
 			_marks.select(row)
 			_marks.ensure_current_is_visible()
 			resource_selected.emit(mark)
@@ -131,17 +133,9 @@ func draw_mark(line: PackedVector2Array, brush: StringName) -> void:
 
 
 func _set_details(action: String, details: Array[PartDetail]) -> void:
-	var changes: Array[Array] = [[_part, &"details", details]]
-	if _definition.palette != null:
-		var slots: Array[StringName] = []
-		for detail: PartDetail in details:
-			slots.append(detail.color_slot)
-		var colors: Dictionary[StringName, Color] = ColorRamp.with_slots(
-			_definition.palette.colors, slots
-		)
-		if colors != _definition.palette.colors:
-			changes.push_front([_definition.palette, &"colors", colors])
-	EditHistory.commit(undo_redo, action, _definition, changes)
+	EditHistory.commit(
+		undo_redo, action, _definition, PartTool.detail_changes(_definition, _part, details)
+	)
 
 
 func _change_part(property: StringName, value: Variant) -> void:
@@ -289,14 +283,32 @@ func _refresh() -> void:
 func _refresh_marks() -> void:
 	var selected: Array[PartDetail] = _selected_marks()
 	_marks.clear()
-	# The top mark first, like layers in a drawing program.
-	for index: int in range(_part.details.size() - 1, -1, -1):
-		var detail: PartDetail = _part.details[index]
-		var title: String = _name_of(detail) if detail != null else "(empty)"
+	# The top mark first, like layers in a drawing program. Strokes of paint that follow each
+	# other share a row, as there can be hundreds.
+	var index: int = _part.details.size() - 1
+	while index >= 0:
+		var marks: Array[PartDetail] = [_part.details[index]]
+		var title: String = _name_of(marks[0]) if marks[0] != null else "(empty)"
+		while index > 0 and PaintTool.is_paint(marks[0]) and _is_same_paint(index):
+			index -= 1
+			marks.append(_part.details[index])
+		if marks.size() > 1:
+			title += " (%d strokes)" % marks.size()
 		var row: int = _marks.add_item(title)
-		_marks.set_item_metadata(row, detail)
-		if detail != null and selected.has(detail):
+		_marks.set_item_metadata(row, marks)
+		if marks[0] != null and selected.has(marks[0]):
 			_marks.select(row, false)
+		index -= 1
+
+
+## Whether the details at [param index] and just below it are paint of the same brush.
+func _is_same_paint(index: int) -> bool:
+	var below: PartDetail = _part.details[index - 1]
+	return below != null and below.resource_name == _part.details[index].resource_name
+
+
+func _marks_in(row: int) -> Array[PartDetail]:
+	return _marks.get_item_metadata(row)
 
 
 func _name_of(resource: Resource) -> String:
@@ -368,13 +380,13 @@ func release_brushes() -> void:
 func _selected_marks() -> Array[PartDetail]:
 	var marks: Array[PartDetail] = []
 	for row: int in _marks.get_selected_items():
-		marks.append(_marks.get_item_metadata(row))
+		marks.append_array(_marks_in(row))
 	return marks
 
 
 func _on_mark_row_selected(row: int, selected: bool) -> void:
 	if selected:
-		var mark: PartDetail = _marks.get_item_metadata(row)
+		var mark: PartDetail = _marks_in(row)[0]
 		preview.select_mark(mark)
 		resource_selected.emit(mark)
 

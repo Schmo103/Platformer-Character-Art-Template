@@ -46,6 +46,14 @@ signal rebuilt
 ## [member MotionContext.ground_probe]. The designer uses it for its playground.
 var ground_probe_override: Callable
 
+## Draws only this part, or every part for null. The designer uses it to paint on parts that
+## are behind others.
+var only_part: BodyPart:
+	set(value):
+		if value != only_part:
+			only_part = value
+			_queue_rebuild()
+
 ## What the character is doing. Filled from [member body] every physics frame when there is one.
 var motion: MotionInput:
 	get:
@@ -250,7 +258,7 @@ func _build_parts(built: CharacterDefinition) -> void:
 	var style: ArtStyle = style_override if style_override != null else built.style
 	_layers = PartLayers.new(style)
 	for part: BodyPart in built.parts:
-		if part == null:
+		if part == null or (only_part != null and part != only_part):
 			continue
 		var bone: Node2D = get_bone(part.bone_name)
 		if bone == null:
@@ -266,8 +274,17 @@ func _build_parts(built: CharacterDefinition) -> void:
 		var renderer: Node2D = _create_renderer(part, built.palette, style)
 		if renderer != null:
 			_layers.add(renderer, part.z_index, part.flush, bone)
-	_layers.finish()
+	_layers.finish(_reach_of(rest))
 	_rig_root.add_child(_layers.node)
+
+
+## Returns about where a character with its bones at [param rest] is: around all of them, with
+## room for its movements.
+func _reach_of(rest: Dictionary[StringName, Transform2D]) -> Rect2:
+	var reach: Rect2 = Rect2()
+	for place: Transform2D in rest.values():
+		reach = reach.expand(place.origin)
+	return reach.grow(maxf(reach.size.x, reach.size.y) * 0.25)
 
 
 ## Returns a renderer for parts that are drawn in rig space, or null for other parts.

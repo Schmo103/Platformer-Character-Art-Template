@@ -33,9 +33,10 @@ A new character starts from the **Hero** preset: realistic proportions, drawn in
 1. **Build tab:** click pictures of kits to change head, hair, beard, shoulders, torso, arms, legs, belt, cape and weapon. Kits belong to a body: only those drawn for the character's body (`RigDefinition.body`) are offered.
 2. **Colors:** pick a **Scheme** to recolor clothes, leather and metal together, or click a material's first swatch. Its light and shade are worked out for you.
 3. **Ink tab:** click a part, then add folds, creases, wraps, strands, chain mail, wear or a patch in one click; click again for another variation. Or pick a brush and draw on the part. Without a brush, click a mark to drag it or its points. **Sink into shadow** hides parts that are hard to draw, like hands. **Lies flat** joins small things like buckles to the part below.
-4. **New shapes:** select a bone or part on the left, press **Draw part** and draw its outline. **Other side** copies it to the other arm or leg, behind the body and in shadow.
-5. **Ink the whole character** gives every part without marks the ones that suit its material. Use it on characters you drew from scratch, or on the simple Humanoid.
-6. **Style tab:** choose another look, or tune this one with its sliders. The character gets its own copy of the style; **Save style** makes it available to others.
+4. **Paint tab:** pick a brush and paint on any part. See "Paint and reshape by hand" below.
+5. **New shapes:** select a bone or part on the left, press **Draw part** and draw its outline. **Other side** copies it to the other arm or leg, behind the body and in shadow.
+6. **Ink the whole character** gives every part without marks the ones that suit its material. Use it on characters you drew from scratch, or on the simple Humanoid.
+7. **Style tab:** choose another look, or tune this one with its sliders. The character gets its own copy of the style; **Save style** makes it available to others.
 
 `characters/sellsword.tres` was made this way. Your own color schemes are `Palette` files in `res://characters/schemes/`.
 
@@ -56,6 +57,29 @@ A new character starts from the **Hero** preset: realistic proportions, drawn in
 - Kits to start from: **Back** (cape, cloak), **Waist** (skirt, long coat), **Arms** (long sleeves) and **Legs** (trousers, shorts).
 
 Make your own kits with **Save as kit**: it saves the character's parts in the chosen group to `res://characters/kits/<group>/`, and they show up next to the built-in kits.
+
+## Paint and reshape by hand
+
+The toolbar above the character has every tool for changing its art. Each has a key, which works after clicking the preview.
+
+| Tool | Key | What it does |
+| --- | --- | --- |
+| Select | V | Click a part, drag its points, or drag bones |
+| Push | G | Drag the edge of a part to push it around like clay, cloth too |
+| New outline | R | Draw a loop that becomes the part's new shape. Its marks stay |
+| Add, Cut | A, X | Draw a loop over the edge of the part to add to it or cut from it. Not for cloth |
+| Paint | B | Paint with the brush from the Paint tab |
+| Erase | E | Rub out paint, patterns and ink on the selected part |
+| Show alone | H | Hide the other parts, to reach one behind them |
+| Zoom to part, Whole character | F, C | Move the view |
+
+Shift+scroll, or `[` and `]`, changes the size of Paint, Erase and Push. A drawing tablet's pressure is used.
+
+In the **Paint tab**, brushes such as Dry brush, Hatching, Fur and Rope are painted on by dragging. Patterns such as Chain mail, Scales and Wood grain cover the selected part in one click, and come off with another; tick **Only inside a loop I draw** to fill an area. **Auto** lets each brush pick ink, shade or light to suit the part. Paint uses the palette, so it changes color with the character, and it bends and swings with the part.
+
+**New brush from a picture** turns any image into a brush (wide images) or a pattern. Your own are `PaintBrush` files in `res://characters/brushes/`.
+
+A stroke is a `PartDetail` with a `texture`, so everything painted can also be found and changed in the part's `details`. What the eraser took is in `erased`, and what was pushed on cloth is in `ClothPart.reshape`.
 
 ## Making a part look painted
 
@@ -156,5 +180,5 @@ It shows up in the designer's **Add** menu under Motion layers. Anything that ch
 - `data/`: the Resources above. No editor code.
 - `runtime/`: `ProceduralCharacter2D`, poses, solvers and renderers. Used by games; never touches editor code.
 - `editor/`: the Character tab. Only loaded in the editor.
-- `presets/`: starter characters (`hero/`, `humanoid/`, `critter/`), part kits (`kits/`), art styles (`styles/`) and color schemes (`schemes/`).
+- `presets/`: starter characters (`hero/`, `humanoid/`, `critter/`), part kits (`kits/`), art styles (`styles/`), paint brushes (`brushes/`) and color schemes (`schemes/`).
 - `tests/`: GUT unit tests for the animation math.

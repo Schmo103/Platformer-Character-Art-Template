@@ -85,19 +85,34 @@ static func spot(part: FilledPart, share: Vector2) -> Vector2:
 	var bounds: Rect2 = bounds_of(outline)
 	# The very top and bottom may be a single point, which has no width.
 	var y: float = bounds.position.y + bounds.size.y * clampf(share.y, 0.02, 0.98)
-	var front: float = -INF
-	var back: float = INF
+	var span: Vector2 = span_at(outline, y)
+	return Vector2(lerpf(span.y, span.x, share.x), y)
+
+
+## Returns how far [param outline] reaches at the height [param y]: x is its least and y its
+## greatest x there. Both are in its middle if it isn't that high.
+static func span_at(outline: PackedVector2Array, y: float) -> Vector2:
+	var least: float = INF
+	var greatest: float = -INF
 	for index: int in outline.size():
 		var a: Vector2 = outline[index]
 		var b: Vector2 = outline[(index + 1) % outline.size()]
 		if (a.y <= y) == (b.y <= y):
 			continue
 		var x: float = lerpf(a.x, b.x, (y - a.y) / (b.y - a.y))
-		front = maxf(front, x)
-		back = minf(back, x)
-	if front < back:
-		return bounds.get_center()
-	return Vector2(lerpf(front, back, share.x), y)
+		least = minf(least, x)
+		greatest = maxf(greatest, x)
+	if least > greatest:
+		return Vector2.ONE * bounds_of(outline).get_center().x
+	return Vector2(least, greatest)
+
+
+## Returns the size of the area inside [param outline].
+static func area_of(outline: PackedVector2Array) -> float:
+	var twice: float = 0.0
+	for index: int in outline.size():
+		twice += outline[index - 1].cross(outline[index])
+	return absf(twice) * 0.5
 
 
 ## Returns [param line] with only the corners needed to stay within [param tolerance] of it
@@ -120,3 +135,18 @@ static func simplified(line: PackedVector2Array, tolerance: float) -> PackedVect
 	var start: PackedVector2Array = simplified(line.slice(0, farthest + 1), tolerance)
 	start.remove_at(start.size() - 1)
 	return start + simplified(line.slice(farthest), tolerance)
+
+
+## Like [method simplified], for a closed [param loop].
+static func simplified_loop(loop: PackedVector2Array, tolerance: float) -> PackedVector2Array:
+	# A loop starts and ends in the same place, so it is simplified in two halves.
+	var half: int = loop.size() / 2
+	if half < 2:
+		return loop
+	var first: PackedVector2Array = simplified(loop.slice(0, half + 1), tolerance)
+	var second: PackedVector2Array = simplified(loop.slice(half), tolerance)
+	second.remove_at(0)
+	var corners: PackedVector2Array = first + second
+	if corners.size() > 3 and corners[0].distance_to(corners[-1]) < tolerance * 3.0:
+		corners.remove_at(corners.size() - 1)
+	return corners

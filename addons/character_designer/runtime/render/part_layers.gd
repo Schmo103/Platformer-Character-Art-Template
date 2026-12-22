@@ -53,6 +53,10 @@ func _init(style: ArtStyle) -> void:
 ## Adds [param item], drawn over everything added before it with the same or a lower
 ## [param z_index]. It is carried by [param bone] if there is one.
 func add(item: Node2D, z_index: int, flush: bool = false, bone: Node2D = null) -> void:
+	if not item is Sprite2D:
+		# For the textures painted on parts.
+		item.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		item.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var layer: Layer = Layer.new()
 	layer.item = item
 	layer.z_index = z_index
@@ -73,8 +77,9 @@ func _center_of(item: Node2D) -> Vector2:
 	return Vector2.ZERO
 
 
-## Puts the added items in the node. Call it once, after adding all of them.
-func finish() -> void:
+## Puts the added items in the node. Call it once, after adding all of them. [param reach]
+## is about where the character is, in rig space.
+func finish(reach: Rect2) -> void:
 	var depths: PackedInt32Array = _depths()
 	for index: int in _layers.size():
 		var item: Node2D = _layers[index].item
@@ -82,7 +87,7 @@ func finish() -> void:
 			item.material = _surface_at(depths[index])
 		node.add_child(item)
 	if node is CanvasGroup:
-		node.add_child(_create_blending_reset())
+		node.add_child(_create_blending_reset(reach))
 
 
 func _surface_at(depth: int) -> ShaderMaterial:
@@ -113,13 +118,15 @@ func _depths() -> PackedInt32Array:
 
 ## Godot's Compatibility renderer (4.7) leaves blending off when the last thing it drew in a
 ## [CanvasGroup] was solid, which would cut a box out of the background around the
-## character. Something see-through drawn last turns it back on.
-func _create_blending_reset() -> Node2D:
+## character. Something see-through drawn last turns it back on. Godot skips it when
+## [param reach] is out of view, so that has to cover the character.
+func _create_blending_reset(reach: Rect2) -> Node2D:
 	var reset: Node2D = Node2D.new()
 	reset.name = &"BlendingReset"
 	reset.draw.connect(
 		func() -> void: reset.draw_rect(Rect2(0.0, 0.0, 0.1, 0.1), Color(0.0, 0.0, 0.0, 0.0))
 	)
+	RenderingServer.canvas_item_set_custom_rect(reset.get_canvas_item(), true, reach)
 	return reset
 
 

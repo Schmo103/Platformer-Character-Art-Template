@@ -13,6 +13,9 @@ extends FilledPart
 ## With [member front_share] above 0 the cloth wraps around the body: the part nearest
 ## [member pin_start] is drawn over the body and the rest behind it.
 
+## Spots across and down the sheet that [member reshape] moves.
+const RESHAPE_GRID: Vector2i = Vector2i(5, 8)
+
 @export_group("Shape")
 ## One end of the pinned edge, in the bone's space.
 @export var pin_start: Vector2 = Vector2(-4, -20):
@@ -78,6 +81,14 @@ extends FilledPart
 @export var hem_cut: PackedVector2Array = []:
 	set(value):
 		hem_cut = value
+		emit_changed()
+
+## How far spots of the cloth are pushed from where the settings above put them, in pixels:
+## [constant RESHAPE_GRID] spots spread over the sheet, row by row from the pinned edge.
+## The designer's Push and New outline tools set it. Empty leaves the cloth as it is.
+@export var reshape: PackedVector2Array = []:
+	set(value):
+		reshape = value
 		emit_changed()
 
 ## Draws soft fold lines down the cloth.
@@ -178,6 +189,11 @@ func get_rest_grid() -> PackedVector2Array:
 ## Returns where the [param share] of the sheet is with the cloth at rest, in the bone's
 ## space: the opposite of [method share_at].
 func point_at(share: Vector2) -> Vector2:
+	return straight_point_at(share) + _pushed_at(share)
+
+
+## Like [method point_at], but without [member reshape].
+func straight_point_at(share: Vector2) -> Vector2:
 	var middle: Vector2 = (pin_start + pin_end) * 0.5
 	var top: Vector2 = pin_start.lerp(pin_end, share.x)
 	return middle + (top - middle) * _width_at(share.y) + _get_down() * length * share.y
@@ -186,6 +202,15 @@ func point_at(share: Vector2) -> Vector2:
 ## Returns the share of the sheet at [param point], in the bone's space, with the cloth at
 ## rest: the opposite of looking a share up on the sheet. See [member PartDetail.points].
 func share_at(point: Vector2) -> Vector2:
+	var share: Vector2 = _straight_share_at(point)
+	if reshape.size() == RESHAPE_GRID.x * RESHAPE_GRID.y:
+		# Every round takes the push at the last guess away, which closes in on the spot.
+		for step: int in 12:
+			share = _straight_share_at(point - _pushed_at(share)).lerp(share, 0.3)
+	return share
+
+
+func _straight_share_at(point: Vector2) -> Vector2:
 	var pinned: Vector2 = pin_end - pin_start
 	var down: Vector2 = _get_down() * length
 	var from_middle: Vector2 = point - (pin_start + pin_end) * 0.5
@@ -195,6 +220,20 @@ func share_at(point: Vector2) -> Vector2:
 	var along: float = from_middle.cross(pinned) / -area
 	var across: float = from_middle.cross(down) / area
 	return Vector2(0.5 + across / _width_at(clampf(along, 0.0, 1.0)), along)
+
+
+## Returns how far [member reshape] pushes the [param share] of the sheet.
+func _pushed_at(share: Vector2) -> Vector2:
+	if reshape.size() != RESHAPE_GRID.x * RESHAPE_GRID.y:
+		return Vector2.ZERO
+	var last: Vector2i = RESHAPE_GRID - Vector2i.ONE
+	var at: Vector2 = share.clampf(0.0, 1.0) * Vector2(last)
+	var corner: Vector2i = Vector2i(at).min(last - Vector2i.ONE)
+	var part: Vector2 = at - Vector2(corner)
+	var index: int = corner.y * RESHAPE_GRID.x + corner.x
+	var below: int = index + RESHAPE_GRID.x
+	var upper: Vector2 = reshape[index].lerp(reshape[index + 1], part.x)
+	return upper.lerp(reshape[below].lerp(reshape[below + 1], part.x), part.y)
 
 
 func _get_down() -> Vector2:

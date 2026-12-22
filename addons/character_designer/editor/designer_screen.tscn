@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://addons/character_designer/editor/designer_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/rig_tree_panel.gd" id="2_rig"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/reference_panel.gd" id="8_reference"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/style_panel.gd" id="9_style"]
 [ext_resource type="Script" path="res://addons/character_designer/editor/panels/ink_panel.gd" id="10_ink"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/paint_panel.gd" id="11_paint"]
+[ext_resource type="Script" path="res://addons/character_designer/editor/panels/design_tools.gd" id="12_tools"]
 
 [node name="DesignerScreen" type="Control"]
 layout_mode = 3
@@ -83,6 +85,11 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="DesignTools" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("12_tools")
+
 [node name="Preview" type="SubViewportContainer" parent="Layout/MainSplit/RightSplit/Center"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -100,18 +107,16 @@ custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 current_tab = 0
 
-[node name="MotionStackPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="BuildPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
 unique_name_in_owner = true
 layout_mode = 2
-script = ExtResource("5_stack")
-metadata/_tab_index = 0
+script = ExtResource("7_build")
 
-[node name="BuildPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+[node name="PaintPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-script = ExtResource("7_build")
-metadata/_tab_index = 1
+script = ExtResource("11_paint")
 
 [node name="InkPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
 unique_name_in_owner = true
@@ -125,9 +130,14 @@ visible = false
 layout_mode = 2
 script = ExtResource("9_style")
 
+[node name="MotionStackPanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("5_stack")
+
 [node name="ReferencePanel" type="VBoxContainer" parent="Layout/MainSplit/RightSplit/SideTabs"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("8_reference")
-metadata/_tab_index = 2

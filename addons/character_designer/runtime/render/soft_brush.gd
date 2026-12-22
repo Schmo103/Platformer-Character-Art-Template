@@ -86,6 +86,71 @@ static func stroke(
 		)
 
 
+## Adds a textured stroke along [param line], [param widths] wide at each point. The top of
+## [param mesh]'s texture runs along one side of the stroke and the bottom along the other,
+## and it repeats every [param repeat] pixels. [param pressures], from 0 to 1, says how much
+## of the texture shows at each point.
+static func ribbon(
+	mesh: PaintMesh,
+	line: PackedVector2Array,
+	widths: PackedFloat32Array,
+	pressures: PackedFloat32Array,
+	color: Color,
+	repeat: float
+) -> void:
+	var count: int = line.size()
+	if count < 2:
+		return
+	var normals: PackedVector2Array = line_normals(line, false)
+	var first: int = mesh.points.size()
+	# Strokes start at different places on the texture, so that no two look the same.
+	var along: float = fposmod(line[0].x * 0.731 + line[0].y * 0.417, 1.0)
+	for index: int in count:
+		if index > 0:
+			along += line[index].distance_to(line[index - 1]) / maxf(repeat, 0.01)
+		var side: Vector2 = normals[index] * widths[index] * 0.5
+		var ink: Color = Color(color, color.a * pressures[index])
+		mesh.points.append_array([line[index] - side, line[index] + side])
+		mesh.tints.append_array([ink, ink])
+		mesh.uvs.append_array([Vector2(along, 0.0), Vector2(along, 1.0)])
+	for a: int in range(first, first + (count - 1) * 2, 2):
+		mesh.triangles.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
+
+
+## Fills [param area] with [param mesh]'s texture, repeated every [param repeat] pixels and
+## turned by [param angle]. The area is cut into cells [param cell] pixels wide, so that the
+## texture bends evenly when the part does.
+static func pattern(
+	mesh: PaintMesh,
+	area: PackedVector2Array,
+	color: Color,
+	repeat: float,
+	angle: float,
+	cell: float
+) -> void:
+	var bounds: Rect2 = Rect2(area[0], Vector2.ZERO)
+	for point: Vector2 in area:
+		bounds = bounds.expand(point)
+	var cells: Vector2i = Vector2i((bounds.size / cell).ceil()).max(Vector2i.ONE)
+	var step: Vector2 = bounds.size / Vector2(cells)
+	var to_texture: Transform2D = Transform2D(-angle, Vector2.ZERO).scaled(
+		Vector2.ONE / maxf(repeat, 0.01)
+	)
+	for index: int in cells.x * cells.y:
+		var corner: Vector2 = bounds.position + step * Vector2(index % cells.x, index / cells.x)
+		var square: PackedVector2Array = [
+			corner, corner + Vector2(step.x, 0.0), corner + step, corner + Vector2(0.0, step.y)
+		]
+		for piece: PackedVector2Array in Geometry2D.intersect_polygons(area, square):
+			var first: int = mesh.points.size()
+			for triangle: int in Geometry2D.triangulate_polygon(piece):
+				mesh.triangles.append(first + triangle)
+			mesh.points.append_array(piece)
+			mesh.uvs.append_array(to_texture * piece)
+			for point: int in piece.size():
+				mesh.tints.append(color)
+
+
 ## Returns how far edges fade out in the space of [param canvas], so that they look equally
 ## sharp on a small and a large character.
 static func feather_on(canvas: CanvasItem) -> float:

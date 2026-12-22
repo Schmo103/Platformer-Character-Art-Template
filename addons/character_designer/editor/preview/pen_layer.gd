@@ -77,15 +77,7 @@ func _finish_line() -> void:
 func _simplified(drawn: PackedVector2Array, tolerance: float) -> PackedVector2Array:
 	if not _closed:
 		return PartSurface.simplified(drawn, tolerance)
-	# A loop starts and ends in the same place, so it is simplified in two halves.
-	var half: int = drawn.size() / 2
-	var first: PackedVector2Array = PartSurface.simplified(drawn.slice(0, half + 1), tolerance)
-	var second: PackedVector2Array = PartSurface.simplified(drawn.slice(half), tolerance)
-	second.remove_at(0)
-	var loop: PackedVector2Array = first + second
-	if loop.size() > 3 and loop[0].distance_to(loop[loop.size() - 1]) < tolerance * 3.0:
-		loop.remove_at(loop.size() - 1)
-	return loop
+	return PartSurface.simplified_loop(drawn, tolerance)
 
 
 func _draw() -> void:

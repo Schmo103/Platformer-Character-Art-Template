@@ -2,17 +2,21 @@
 extends Control
 ## The Character Designer workspace shown in its own main-screen tab.
 ##
-## Left: the rig and parts tree. Center: the live preview and its controls.
-## Right: tabs for the motion layer stack, proportions and part kits, ink marks, art
-## styles, and reference pictures. Selecting anything opens it in Godot's Inspector, where
-## every setting can be changed while the character keeps moving.
+## Left: the rig and parts tree, and the colors. Center: the live preview and its controls,
+## with the tools for changing the art by hand above it. Right: tabs for proportions and
+## part kits, paint, ink marks, art styles, the motion layer stack, and reference pictures.
+## Selecting anything opens it in Godot's Inspector, where every setting can be changed
+## while the character keeps moving.
 
 const PRESET_FOLDER: String = "res://addons/character_designer/presets/"
 const STARTING_PRESET: String = PRESET_FOLDER + "hero/hero.tres"
 ## Where new characters are saved by default. The demo level lists characters found here.
 const SAVE_FOLDER: String = "res://characters"
 ## Titles of the tabs on the right, in order.
-const SIDE_TAB_TITLES: PackedStringArray = ["Motion", "Build", "Ink", "Style", "Reference"]
+const SIDE_TAB_TITLES: PackedStringArray = ["Build", "Paint", "Ink", "Style", "Motion", "Reference"]
+const PreviewPanel: GDScript = preload(
+	"res://addons/character_designer/editor/preview/preview_panel.gd"
+)
 
 ## Undo history for changes made in the designer's own panels.
 var undo_redo: EditorUndoRedoManager:
@@ -24,6 +28,8 @@ var undo_redo: EditorUndoRedoManager:
 			_preview.undo_redo = value
 			_palette_panel.undo_redo = value
 			_build_panel.undo_redo = value
+			_design_tools.undo_redo = value
+			_paint_panel.undo_redo = value
 			_ink_panel.undo_redo = value
 			_style_panel.undo_redo = value
 			_reference_panel.undo_redo = value
@@ -42,6 +48,8 @@ var _presets: Dictionary[String, String] = {}
 @onready var _palette_panel: VBoxContainer = %PalettePanel
 @onready var _side_tabs: TabContainer = %SideTabs
 @onready var _build_panel: VBoxContainer = %BuildPanel
+@onready var _design_tools: VBoxContainer = %DesignTools
+@onready var _paint_panel: VBoxContainer = %PaintPanel
 @onready var _ink_panel: VBoxContainer = %InkPanel
 @onready var _style_panel: VBoxContainer = %StylePanel
 @onready var _reference_panel: VBoxContainer = %ReferencePanel
@@ -57,7 +65,17 @@ func _ready() -> void:
 	_ink_panel.preview = _preview
 	_ink_panel.resource_selected.connect(_inspect)
 	_ink_panel.pen_requested.connect(_motion_bar.set_edit_mode.bind(true))
-	_ink_panel.visibility_changed.connect(_on_ink_tab_toggled)
+	_design_tools.undo_redo = undo_redo
+	_design_tools.preview = _preview
+	_design_tools.edit_requested.connect(_motion_bar.set_edit_mode.bind(true))
+	_design_tools.tool_chosen.connect(_on_tool_chosen)
+	_motion_bar.edit_mode_changed.connect(func(_on: bool) -> void: _design_tools.update_buttons())
+	_paint_panel.undo_redo = undo_redo
+	_paint_panel.preview = _preview
+	_paint_panel.paint_requested.connect(_design_tools.choose.bind(PreviewPanel.Tool.PAINT))
+	_paint_panel.pen_requested.connect(_motion_bar.set_edit_mode.bind(true))
+	_paint_panel.part_chosen.connect(_on_part_clicked)
+	_side_tabs.tab_changed.connect(_on_tab_changed)
 	_preview.mark_clicked.connect(_ink_panel.select_mark)
 	_preview.pen_put_down.connect(_ink_panel.release_brushes)
 	_preview.pen_put_down.connect(_rig_tree.release_pen)
@@ -95,6 +113,8 @@ func open_definition(definition: CharacterDefinition) -> void:
 	_motion_stack.set_motion_set(definition.motion_set)
 	_palette_panel.set_palette(definition.palette)
 	_build_panel.set_definition(definition)
+	_design_tools.set_definition(definition)
+	_paint_panel.set_definition(definition)
 	_ink_panel.set_definition(definition)
 	_style_panel.set_definition(definition)
 	_reference_panel.set_definition(definition)
@@ -141,6 +161,8 @@ func _update_name() -> void:
 
 func _on_resource_selected(resource: Resource) -> void:
 	_preview.set_selected(resource)
+	_design_tools.set_part(resource as FilledPart)
+	_paint_panel.set_part(resource as FilledPart)
 	_ink_panel.set_part(resource as FilledPart)
 	if (resource is ShapePart or resource is ClothPart) and not _preview.edit_mode:
 		_motion_bar.set_edit_mode(true)
@@ -152,13 +174,25 @@ func _inspect(resource: Resource) -> void:
 		EditorInterface.inspect_object(resource, "", true)
 
 
-func _on_ink_tab_toggled() -> void:
-	var on: bool = _ink_panel.visible
-	_motion_bar.set_inking(on)
-	if on:
-		_motion_bar.set_edit_mode(true)
-	else:
+## Opens the tab that goes with a tool.
+func _on_tool_chosen(tool: int) -> void:
+	if tool == PreviewPanel.Tool.PAINT or tool == PreviewPanel.Tool.ERASE:
+		_side_tabs.current_tab = _paint_panel.get_index()
+	_paint_panel.update_tool()
+
+
+## Changes to the tool that goes with a tab.
+func _on_tab_changed(tab: int) -> void:
+	var is_painting: bool = _preview.tool in [PreviewPanel.Tool.PAINT, PreviewPanel.Tool.ERASE]
+	if tab == _paint_panel.get_index():
+		if not is_painting:
+			_design_tools.choose(PreviewPanel.Tool.PAINT)
+	elif tab == _ink_panel.get_index():
+		_design_tools.choose(PreviewPanel.Tool.MARKS)
+	elif is_painting or _preview.tool == PreviewPanel.Tool.MARKS:
 		_preview.put_pen_down()
+		_preview.tool = PreviewPanel.Tool.SELECT
+		_design_tools.update_buttons()
 
 
 func _on_part_clicked(part: BodyPart) -> void:
