@@ -35,6 +35,8 @@ var _bones: Array[StringName] = []
 var _paint: PaintMesh
 var _paint_points: TiedPoints
 var _transforms: Array[Transform2D] = []
+## Extra movement of the whole part while the character turns around.
+var _shift: Vector2 = Vector2.ZERO
 var _painter: PartPainter = PartPainter.new()
 
 
@@ -107,9 +109,20 @@ func show_rest(bones: Dictionary[StringName, Node2D]) -> void:
 	_follow(bones)
 
 
+func show_turn(bones: Dictionary[StringName, Node2D], view: TurnView) -> void:
+	_follow(bones)
+	var center: Vector2 = (
+		Transform2D(_part.rotation, _part.offset) * TurnView.center_of(_part.points)
+	)
+	var bone: StringName = _part.bone_name
+	if view.views.has(bone):
+		_shift = bone_transform(bones[bone]).basis_xform(view.views[bone].shift_of(center))
+
+
 func _follow(bones: Dictionary[StringName, Node2D]) -> void:
 	if _bones.is_empty():
 		return
+	_shift = Vector2.ZERO
 	_transforms.clear()
 	for bone_name: StringName in _bones:
 		_transforms.append(bone_transform(bones[bone_name]))
@@ -125,4 +138,4 @@ func _draw() -> void:
 		)
 		_paint = _painter.paint(outline, SoftBrush.feather_on(self))
 		_paint_points = _tie(_paint.points)
-	_paint.draw(self, _paint_points.placed(_transforms))
+	_paint.draw(self, Transform2D(0.0, _shift) * _paint_points.placed(_transforms))

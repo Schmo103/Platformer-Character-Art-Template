@@ -59,6 +59,7 @@ var _layers: PartLayers
 var _layer_states: Dictionary[MotionLayer, RefCounted] = {}
 var _context: MotionContext = MotionContext.new()
 var _pose: Pose = Pose.new()
+var _turn_view: TurnView = TurnView.new()
 var _rebuild_queued: bool = false
 
 
@@ -99,8 +100,8 @@ func animate(delta: float) -> void:
 		_rig_root.reset_physics_interpolation()
 	for part: PosedPartRenderer in _posed_parts:
 		part.update_pose(_bones, _context)
-	# Only the drawing narrows during a turn. Cloth and other physics never feel it.
-	_rig_root.scale.x *= _context.turn_width
+	if _context.is_turning():
+		_show_turn()
 
 
 ## Returns the node for the bone called [param bone_name], or null.
@@ -168,7 +169,26 @@ func _apply_pose() -> void:
 		node.rotation = bone.rest_rotation + _pose.get_rotation(bone.name)
 		node.position = bone.rest_position + _pose.get_offset(bone.name)
 		node.scale = _pose.get_scale(bone.name)
+		node.skew = 0.0
 	_layers.follow_bones(_rig_root)
+
+
+## Draws the finished pose partway through a turn. Only the drawing changes: cloth and other
+## physics have already moved with the pose as it was.
+func _show_turn() -> void:
+	_turn_view.look(
+		_context.bones_parent_first,
+		_pose,
+		_context.body_turn,
+		_context.head_turn,
+		definition.motion_set.turn_leaders
+	)
+	for part: PosedPartRenderer in _posed_parts:
+		part.before_turn(_bones)
+	_turn_view.apply_to(_bones, _context.bones_parent_first, _pose)
+	_layers.follow_bones(_rig_root, _turn_view)
+	for part: PosedPartRenderer in _posed_parts:
+		part.show_turn(_bones, _turn_view)
 
 
 func _queue_rebuild() -> void:

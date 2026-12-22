@@ -24,6 +24,8 @@ var _front: Node2D
 ## The simulated points in this node's space, row by row.
 var _local_points: PackedVector2Array = []
 var _turn: float = 0.0
+## How far each point is from its place at rest, while the character turns around.
+var _swings: PackedVector2Array = []
 ## The outline of each piece at rest, by its columns.
 var _painted_outlines: Dictionary[Vector2i, PackedVector2Array] = {}
 ## The details painted on each piece, by its columns, made the first time it is drawn.
@@ -203,7 +205,7 @@ func show_rest(bones: Dictionary[StringName, Node2D]) -> void:
 
 
 func _target_in_world(anchor: Node2D) -> PackedVector2Array:
-	return (anchor.global_transform * Transform2D(_part.rotation, _part.offset)) * _rest_grid
+	return (anchor.global_transform * _on_bone()) * _rest_grid
 
 
 func _capsules(
@@ -236,6 +238,45 @@ func _redraw_from_world(anchor: Node2D) -> void:
 	queue_redraw()
 	if _front != null:
 		_front.queue_redraw()
+
+
+## Remembers how far each point hangs from its place at rest, before the bones move.
+func before_turn(bones: Dictionary[StringName, Node2D]) -> void:
+	var anchor: Node2D = bones.get(_part.bone_name)
+	if anchor == null or _local_points.size() != _rest_grid.size():
+		return
+	var at_rest: PackedVector2Array = (bone_transform(anchor) * _on_bone()) * _rest_grid
+	_swings = _local_points.duplicate()
+	for index: int in _swings.size():
+		_swings[index] -= at_rest[index]
+
+
+## The cloth keeps its width around the body, while everything that hangs or trails to one
+## side swings around with the turn.
+func show_turn(bones: Dictionary[StringName, Node2D], view: TurnView) -> void:
+	var anchor: Node2D = bones.get(_part.bone_name)
+	if anchor == null or _swings.size() != _rest_grid.size():
+		return
+	var place: Transform2D = bone_transform(anchor)
+	var seen: TurnView.View = view.views[_part.bone_name]
+	var columns: int = _part.columns
+	var on_bone: PackedVector2Array = _on_bone() * _rest_grid
+	for row: int in on_bone.size() / columns:
+		var start: int = row * columns
+		var middle: Vector2 = (on_bone[start] + on_bone[start + columns - 1]) / 2.0
+		var shift: Vector2 = seen.shift_of(middle)
+		for index: int in range(start, start + columns):
+			var swing: Vector2 = _swings[index] * Vector2(seen.turn, 1.0)
+			_local_points[index] = place * (on_bone[index] + shift) + swing
+	_turn = place.get_rotation()
+	queue_redraw()
+	if _front != null:
+		_front.queue_redraw()
+
+
+## Returns where the cloth is on its bone.
+func _on_bone() -> Transform2D:
+	return Transform2D(_part.rotation, _part.offset)
 
 
 func _draw() -> void:

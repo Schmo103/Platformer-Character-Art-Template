@@ -22,10 +22,16 @@ extends Resource
 		turn_threshold = value
 		emit_changed()
 
-## Time to turn around. The character narrows, flips and widens again; 0 flips at once.
-@export_range(0.0, 0.6, 0.01, "suffix:s") var turn_time: float = 0.16:
+## Time to turn around. The body swings around in depth; 0 flips at once.
+@export_range(0.0, 0.6, 0.01, "suffix:s") var turn_time: float = 0.2:
 	set(value):
 		turn_time = value
+		emit_changed()
+
+## Bones that turn ahead of the body, along with everything on them.
+@export var turn_leaders: Array[StringName] = [&"head"]:
+	set(value):
+		turn_leaders = value
 		emit_changed()
 
 ## How quickly walk and run blend in and out. Higher is snappier.

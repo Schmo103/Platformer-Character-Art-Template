@@ -18,5 +18,10 @@ func setup(part: ShapePart, palette: Palette, style: ArtStyle = null) -> void:
 	queue_redraw()
 
 
+## Returns the middle of the shape.
+func get_center() -> Vector2:
+	return TurnView.center_of(_outline)
+
+
 func _draw() -> void:
 	_painter.paint(_outline, SoftBrush.feather_on(self)).draw(self)

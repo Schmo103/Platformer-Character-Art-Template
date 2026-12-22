@@ -59,7 +59,7 @@ func test_arms_and_weapon_never_jump_between_frames() -> void:
 	for frame: int in 320:
 		var facing: int = _character.get_facing()
 		_advance(frame)
-		# The lean is mirrored on the frame the character flips, while it is narrow.
+		# The lean is mirrored on the frame the character flips, while it is side-on.
 		var flipped: bool = _character.get_facing() != facing
 		for bone: StringName in bones:
 			var angle: float = _angle_on_body(bone)
@@ -80,18 +80,35 @@ func test_hands_stay_below_the_head_in_a_jump() -> void:
 	assert_gt(highest, 0.0, "no hand rises above the neck")
 
 
-func test_turning_narrows_and_flips_once() -> void:
+func test_the_head_stays_nearly_level_in_a_jump() -> void:
+	var farthest_back: float = 0.0
+	for frame: int in 110:
+		_advance(frame)
+		farthest_back = minf(farthest_back, _angle_on_body(&"head"))
+	assert_gt(rad_to_deg(farthest_back), -8.0, "degrees the head tilts back")
+
+
+func test_a_turn_swings_the_shoulders_across_the_body() -> void:
 	var flips: int = 0
 	var facing: int = 1
-	var widths: Array[float] = []
-	for frame: int in 160:
+	var last: float = 0.0
+	var widest_step: float = 0.0
+	var narrowest: float = 1.0
+	for frame: int in 145:
 		_advance(frame)
-		widths.append(absf(_character.get_rig_root().scale.x))
 		if _character.get_facing() != facing:
 			facing = _character.get_facing()
 			flips += 1
+		var shoulder: Vector2 = _character.get_bone(&"upper_arm_front").global_position
+		var across: float = shoulder.x - _character.get_bone(&"spine").global_position.x
+		if frame > 115:
+			widest_step = maxf(widest_step, absf(across - last))
+			narrowest = minf(narrowest, _character.get_bone(&"spine").global_scale.abs().x)
+		last = across
 	assert_eq(flips, 1)
-	assert_lt(widths.slice(115, 140).min(), 0.7, "it is narrow while it flips")
+	assert_gt(last, 3.0, "the shoulder ends on the other side of the body")
+	assert_lt(widest_step, 7.0, "it swings across instead of jumping")
+	assert_gt(narrowest, 0.7, "the body is never squashed flat")
 
 
 func test_a_planted_foot_moves_with_the_ground() -> void:

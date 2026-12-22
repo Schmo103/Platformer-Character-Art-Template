@@ -6,8 +6,8 @@ extends RefCounted
 ## +x is the facing direction and +y is down. The owning [ProceduralCharacter2D] keeps
 ## this object between frames so smoothed values carry over.
 
-## Width of the character at the middle of a turn.
-const NARROWEST_TURN: float = 0.45
+## How much sooner than the body the head finishes a turn.
+const HEAD_LEAD: float = 1.7
 
 ## Raw body state for this frame.
 var input: MotionInput = MotionInput.new()
@@ -21,8 +21,10 @@ var delta: float = 0.0
 var facing: int = 1
 ## True only on the frame the character flipped to face the other way.
 var just_turned: bool = false
-## How wide the character is drawn while turning around: 1 normally, narrowest at the flip.
-var turn_width: float = 1.0
+## How far the body faces [member facing]: 1 normally, 0 side-on at the middle of a turn.
+var body_turn: float = 1.0
+## The same for the head, which turns first. Negative while it already looks the other way.
+var head_turn: float = 1.0
 ## Velocity in rig space (facing-relative, in character pixels per second).
 var rig_velocity: Vector2 = Vector2.ZERO
 ## Smoothed 0 to 1: 0 standing still, 1 at walk speed or faster. In the air it follows the
@@ -43,6 +45,7 @@ var ground_probe: Callable
 var _rig_scale: float = 1.0
 ## Goes from -1 (facing left) to 1 (facing right) during a turn.
 var _turn: float = 1.0
+var _head_turn: float = 1.0
 var _move: SecondOrderFloat = SecondOrderFloat.new(1.0, 1.0, 0.0)
 var _run: SecondOrderFloat = SecondOrderFloat.new(1.0, 1.0, 0.0)
 var _air: SecondOrderFloat = SecondOrderFloat.new(1.0, 1.0, 0.0)
@@ -67,20 +70,28 @@ func update(
 	air_amount = _ease(_air, 0.0 if input.on_floor else 1.0, motion_set.air_smoothing)
 
 
-## Turns toward the way the body moves. The flip happens halfway through the turn, when
-## the character is drawn at its narrowest, so it reads as turning and not as a jump cut.
+## Turns toward the way the body moves. The rig flips halfway through the turn, when the
+## body is seen side-on. See [TurnView] for how the turn is drawn.
 func _update_facing(motion_set: MotionSet, rig_scale: float) -> void:
 	var wanted: float = signf(_turn)
 	if absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
 		wanted = signf(input.velocity.x)
 	if motion_set.turn_time > 0.0:
 		_turn = move_toward(_turn, wanted, 2.0 * delta / motion_set.turn_time)
+		_head_turn = move_toward(_head_turn, wanted, 2.0 * HEAD_LEAD * delta / motion_set.turn_time)
 	else:
 		_turn = wanted
+		_head_turn = wanted
 	var new_facing: int = facing if is_zero_approx(_turn) else int(signf(_turn))
 	just_turned = new_facing != facing
 	facing = new_facing
-	turn_width = lerpf(NARROWEST_TURN, 1.0, sin(absf(_turn) * PI / 2.0))
+	body_turn = sin(_turn * facing * PI / 2.0)
+	head_turn = sin(_head_turn * facing * PI / 2.0)
+
+
+## Returns true while the character is partway through turning around.
+func is_turning() -> bool:
+	return absf(_turn) < 1.0 or absf(_head_turn) < 1.0
 
 
 ## Moves [param follower] toward [param target], starting and stopping gently.

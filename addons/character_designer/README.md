@@ -20,6 +20,7 @@ Design procedurally animated 2D platformer characters in the Godot editor and pl
 | `PartDetail` | Something painted on a shape, bend or cloth part: a fold, seam, patch, strand of hair or highlight. It moves with the part. |
 | `Palette` | Named colors. Parts use color names, so a recolor is just a new palette file. |
 | `MotionSet` | Walk and run speeds plus an ordered list of motion layers. |
+| `TurnView` | Draws a turn as a body rotating in depth. `MotionSet.turn_time` sets how long it takes. |
 | `MotionLayer` | One animation behavior (see below). |
 | `KeyPose` | A hand-made pose (bone angles in degrees, foot offsets) that layers blend toward. |
 | `PartKit` | A swappable set of parts, like a hairstyle or a head. Parts with the same `group` are swapped together. |

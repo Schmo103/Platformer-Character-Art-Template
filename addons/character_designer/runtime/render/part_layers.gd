@@ -22,6 +22,8 @@ class Layer:
 	var bone: Node2D
 	## Where the item is on its bone.
 	var on_bone: Transform2D
+	## The middle of the item, in the bone's space.
+	var center: Vector2 = Vector2.ZERO
 
 
 ## The node that holds the items. Add it to the rig root.
@@ -57,10 +59,18 @@ func add(item: Node2D, z_index: int, flush: bool = false, bone: Node2D = null) -
 	layer.flush = flush
 	layer.bone = bone
 	layer.on_bone = item.transform
+	layer.center = item.transform * _center_of(item)
 	var place: int = _layers.size()
 	while place > 0 and _layers[place - 1].z_index > z_index:
 		place -= 1
 	_layers.insert(place, layer)
+
+
+## Returns the middle of [param item] in its own space.
+func _center_of(item: Node2D) -> Vector2:
+	if item is ShapePartRenderer:
+		return (item as ShapePartRenderer).get_center()
+	return Vector2.ZERO
 
 
 ## Puts the added items in the node. Call it once, after adding all of them.
@@ -114,8 +124,8 @@ func _create_blending_reset() -> Node2D:
 
 
 ## Moves the items that are fixed to a bone along with it, and keeps up with changes to the
-## character's color.
-func follow_bones(rig_root: Node2D) -> void:
+## character's color. [param view] is given partway through a turn.
+func follow_bones(rig_root: Node2D, view: TurnView = null) -> void:
 	if not _surfaces.is_empty():
 		var color: Color = _inherited_modulate()
 		if color != _shown_modulate:
@@ -125,6 +135,9 @@ func follow_bones(rig_root: Node2D) -> void:
 	for layer: Layer in _layers:
 		if layer.bone != null:
 			var place: Transform2D = layer.on_bone
+			if view != null:
+				var shift: Vector2 = view.views[layer.bone.name].shift_of(layer.center)
+				place = place.translated(shift)
 			var step: Node = layer.bone
 			while step != rig_root:
 				place = (step as Node2D).transform * place

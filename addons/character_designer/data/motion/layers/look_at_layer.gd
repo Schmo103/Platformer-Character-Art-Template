@@ -41,7 +41,7 @@ class State:
 		emit_changed()
 
 ## With no look target, how many seconds ahead along its path the character looks.
-@export_range(0.0, 2.0, 0.01, "suffix:s") var look_ahead_time: float = 0.15:
+@export_range(0.0, 2.0, 0.01, "suffix:s") var look_ahead_time: float = 0.03:
 	set(value):
 		look_ahead_time = value
 		emit_changed()

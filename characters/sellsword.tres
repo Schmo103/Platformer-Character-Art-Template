@@ -45,7 +45,7 @@ script = ExtResource("5_7hg4a")
 bone_rotations = Dictionary[StringName, float]({
 &"forearm_back": -45.0,
 &"forearm_front": -40.0,
-&"head": 6.0,
+&"head": 3.0,
 &"spine": -3.0,
 &"upper_arm_back": -30.0,
 &"upper_arm_front": 12.0
@@ -65,7 +65,7 @@ script = ExtResource("5_7hg4a")
 bone_rotations = Dictionary[StringName, float]({
 &"forearm_back": -70.0,
 &"forearm_front": -45.0,
-&"head": -6.0,
+&"head": 2.0,
 &"spine": 4.0,
 &"upper_arm_back": -40.0,
 &"upper_arm_front": 32.0
