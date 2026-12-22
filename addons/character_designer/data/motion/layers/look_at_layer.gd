@@ -2,7 +2,8 @@
 class_name LookAtLayer
 extends MotionLayer
 ## Tilts the head up or down toward a look target, or toward where the character is heading.
-## The torso helps a little. Set [member MotionInput.look_target] and [member MotionInput.has_look_target] to aim it.
+## The torso helps a little. Set [member MotionInput.look_target] and
+## [member MotionInput.has_look_target] to aim it.
 
 
 class State:

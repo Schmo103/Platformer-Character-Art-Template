@@ -35,8 +35,8 @@ const STICK_IN_USE: float = 0.3
 ## empty, a child is used.
 @export var character: ProceduralCharacter2D
 
-## Face the mouse pointer, aim blows and guards at it and walk backward away from it. While a gamepad is used, the
-## character faces the way it goes.
+## Face the mouse pointer, aim blows and guards at it and walk backward away from it.
+## While a gamepad is used, the character faces the way it goes.
 @export var faces_pointer: bool = false
 
 @export_group("Input actions")

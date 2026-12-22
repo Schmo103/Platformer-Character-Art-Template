@@ -76,7 +76,6 @@ class State:
 		item_bone = value
 		emit_changed()
 
-
 @export_group("Aim")
 ## Furthest a blow or a guard is turned up toward the look target.
 @export_range(0.0, 90.0, 0.5, "radians_as_degrees") var max_aim_up: float = deg_to_rad(38.0):
@@ -212,12 +211,7 @@ func _parent_of(context: MotionContext, bone_name: StringName) -> StringName:
 
 
 func _move_foot(
-	pose: Pose,
-	context: MotionContext,
-	foot: StringName,
-	channel: int,
-	amount: float,
-	aim: float
+	pose: Pose, context: MotionContext, foot: StringName, channel: int, amount: float, aim: float
 ) -> void:
 	if not pose.foot_targets.has(foot) or not pose.standing_feet.has(foot):
 		return
