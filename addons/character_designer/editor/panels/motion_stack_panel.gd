@@ -13,6 +13,7 @@ var _tree: Tree
 var _add_menu: MenuButton
 var _motion_set: MotionSet
 var _layer_scripts: Dictionary[String, String] = {}
+var _refresh_queued: bool = false
 
 
 func _ready() -> void:
@@ -40,11 +41,11 @@ func _ready() -> void:
 
 ## Shows the layers of [param motion_set].
 func set_motion_set(motion_set: MotionSet) -> void:
-	if _motion_set != null and _motion_set.changed.is_connected(_refresh):
-		_motion_set.changed.disconnect(_refresh)
+	if _motion_set != null and _motion_set.changed.is_connected(_queue_refresh):
+		_motion_set.changed.disconnect(_queue_refresh)
 	_motion_set = motion_set
 	if _motion_set != null:
-		_motion_set.changed.connect(_refresh)
+		_motion_set.changed.connect(_queue_refresh)
 	_refresh()
 
 
@@ -55,7 +56,17 @@ func _add_button(parent: Control, label: String, action: Callable) -> void:
 	parent.add_child(button)
 
 
+## Refreshes at the end of the frame. A tree cannot be filled while it handles a click, and
+## ticking a layer changes the motion set in the middle of one.
+func _queue_refresh() -> void:
+	if _refresh_queued:
+		return
+	_refresh_queued = true
+	_refresh.call_deferred()
+
+
 func _refresh() -> void:
+	_refresh_queued = false
 	var selected_index: int = _selected_layer_index()
 	_tree.clear()
 	var root: TreeItem = _tree.create_item()
@@ -75,7 +86,10 @@ func _refresh() -> void:
 		row.set_text(0, _layer_label(layer))
 		row.set_metadata(0, layer)
 		if index == selected_index:
+			# Nothing new was picked, so what is open in the Inspector stays.
+			_tree.set_block_signals(true)
 			row.select(0)
+			_tree.set_block_signals(false)
 
 
 func _layer_label(layer: MotionLayer) -> String:
