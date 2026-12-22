@@ -108,8 +108,8 @@ func clip_step() -> Vector2:
 	return Vector2(rig_velocity.x * facing * side, rig_velocity.y) * delta
 
 
-## Turns toward the aim, or else the way the body moves. The rig flips halfway through the turn, when the
-## body is seen side-on. See [TurnView] for how the turn is drawn.
+## Turns toward the aim, or else the way the body moves. The rig flips halfway through
+## the turn, when the body is seen side-on. See [TurnView] for how the turn is drawn.
 func _update_facing(motion_set: MotionSet, rig_scale: float) -> void:
 	var wanted: float = signf(_turn)
 	if action.is_holding_side():

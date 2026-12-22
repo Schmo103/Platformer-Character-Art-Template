@@ -21,6 +21,9 @@ const ClipTimeline: GDScript = preload(
 const LabeledPanel: GDScript = preload(
 	"res://addons/character_designer/editor/panels/labeled_panel.gd"
 )
+const PanelRefresh: GDScript = preload(
+	"res://addons/character_designer/editor/panels/panel_refresh.gd"
+)
 const WEAPON_FOLDER: String = "res://addons/character_designer/presets/weapons"
 const KIND_NAMES: Dictionary[ActionClip.Kind, String] = {
 	ActionClip.Kind.ATTACK: "Attacks",
@@ -76,6 +79,8 @@ var repeat: bool = true:
 			play_selected()
 
 var _definition: CharacterDefinition
+## Updates this panel after the character has changed.
+var _on_change: PanelRefresh = PanelRefresh.new(self, _refresh)
 ## The clips in the list, turned on or not.
 var _clips: Array[ActionClip] = []
 var _rows: Dictionary[StringName, TreeItem] = {}
@@ -117,13 +122,13 @@ func _ready() -> void:
 ## Lists the animations of [param definition].
 func set_definition(definition: CharacterDefinition) -> void:
 	if _definition != null:
-		_definition.changed.disconnect(_refresh)
+		_definition.changed.disconnect(_on_change.queue)
 		_definition.actions_changed.disconnect(_refresh)
 	_definition = definition
 	stop()
 	_select(null)
 	if _definition != null:
-		_definition.changed.connect(_refresh)
+		_definition.changed.connect(_on_change.queue)
 		_definition.actions_changed.connect(_refresh)
 	_refresh()
 

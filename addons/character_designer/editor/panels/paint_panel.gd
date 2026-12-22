@@ -21,6 +21,9 @@ const EditHistory: GDScript = preload(
 const LabeledPanel: GDScript = preload(
 	"res://addons/character_designer/editor/panels/labeled_panel.gd"
 )
+const PanelRefresh: GDScript = preload(
+	"res://addons/character_designer/editor/panels/panel_refresh.gd"
+)
 const PaintTool: GDScript = preload("res://addons/character_designer/editor/tools/paint_tool.gd")
 const PartSurface: GDScript = preload(
 	"res://addons/character_designer/editor/tools/part_surface.gd"
@@ -45,11 +48,12 @@ var preview: SubViewportContainer:
 		_equip()
 
 var _definition: CharacterDefinition
+## Updates this panel after the character has changed.
+var _on_change: PanelRefresh = PanelRefresh.new(self, _refresh)
 var _part: FilledPart
 var _brush: PaintBrush
 ## The color picked, or empty for the brush's own.
 var _slot: StringName = &""
-var _refresh_queued: bool = false
 var _part_label: Label
 var _paint_button: Button
 var _erase_button: Button
@@ -153,10 +157,10 @@ func _add_patterns(group: BoxContainer) -> void:
 
 ## Shows [param definition], with no part selected.
 func set_definition(definition: CharacterDefinition) -> void:
-	if _definition != null and _definition.changed.is_connected(_queue_refresh):
-		_definition.changed.disconnect(_queue_refresh)
+	if _definition != null and _definition.changed.is_connected(_on_change.queue):
+		_definition.changed.disconnect(_on_change.queue)
 	_definition = definition
-	_definition.changed.connect(_queue_refresh)
+	_definition.changed.connect(_on_change.queue)
 	set_part(null)
 
 
@@ -391,14 +395,7 @@ func _add_picture_button(grid: Control, brush: PaintBrush) -> Button:
 	return button
 
 
-func _queue_refresh() -> void:
-	if not _refresh_queued:
-		_refresh_queued = true
-		_refresh.call_deferred()
-
-
 func _refresh() -> void:
-	_refresh_queued = false
 	if not is_node_ready() or _definition == null:
 		return
 	if _part != null and not _definition.parts.has(_part):
