@@ -237,7 +237,9 @@ func guide_action_flight(seconds: float) -> void:
 ## walk or jump meanwhile.
 func is_action_using_legs() -> bool:
 	var player: ActionPlayer = _context.action
-	return player.clip != null and player.clip.needs_ground() and player.time < player.clip.lead_out()
+	return (
+		player.clip != null and player.clip.needs_ground() and player.time < player.clip.lead_out()
+	)
 
 
 ## Returns the speed, in world pixels per second, at which the clip moves the body during the
@@ -349,8 +351,12 @@ func _stack_near_arm() -> void:
 	var depth: int = _layers.get_raised(limb)
 	if raised > OVERHEAD_ANGLE or (raised > BESIDE_HEAD_ANGLE and depth == RAISED_ARM_DEPTH):
 		_layers.raise(limb, RAISED_ARM_DEPTH)
-	elif _covered_limbs.has(limb) and (
-		raised > LIMB_OUT_ANGLE or (raised > LIMB_UNDER_ANGLE and depth != PartLayers.NOT_RAISED)
+	elif (
+		_covered_limbs.has(limb)
+		and (
+			raised > LIMB_OUT_ANGLE
+			or (raised > LIMB_UNDER_ANGLE and depth != PartLayers.NOT_RAISED)
+		)
 	):
 		_layers.raise(limb, _covered_limbs[limb])
 	else:

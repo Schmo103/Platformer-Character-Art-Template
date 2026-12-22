@@ -125,7 +125,9 @@ func _drawn_end(definition: CharacterDefinition, bone_name: StringName, tip: Vec
 	var length: float = tip.length()
 	for part: BodyPart in definition.parts:
 		if part is ShapePart and part.bone_name == bone_name:
-			for point: Vector2 in Transform2D(part.rotation, part.offset) * (part as ShapePart).points:
+			for point: Vector2 in (
+				Transform2D(part.rotation, part.offset) * (part as ShapePart).points
+			):
 				length = maxf(length, point.dot(way))
 	return way * length
 
@@ -152,7 +154,7 @@ func _create_limb(
 ## Returns half the usual thickness of what is drawn along [param bone].
 func _measure_radius(
 	definition: CharacterDefinition,
-	rest: Dictionary[StringName, Transform2D],
+	_rest: Dictionary[StringName, Transform2D],
 	bone: BoneDefinition,
 	end: Vector2
 ) -> float:
@@ -267,16 +269,18 @@ func _keep_out_of_walls(pose: Pose, context: MotionContext, tipped: float) -> vo
 			_mask
 		)
 		if not hit.is_empty() and absf((hit["normal"] as Vector2).x) > WALL_NORMAL:
-			shift += (context.rig_to_world.affine_inverse() * (hit["position"] as Vector2)).x - reach
+			shift += (
+				(context.rig_to_world.affine_inverse() * (hit["position"] as Vector2)).x - reach
+			)
 	pose.move(context.bones_parent_first, Vector2(shift * tipped, 0.0))
 
 
 ## Works out how thick the weapon is on the side that is turned to the ground.
 func _face_item_down(pose: Pose, context: MotionContext) -> void:
 	var bone_name: StringName = _item.bones[0]
-	var item: Transform2D = RigKinematics.global_transforms(context.bones_parent_first, pose)[
-		bone_name
-	]
+	var item: Transform2D = (
+		RigKinematics.global_transforms(context.bones_parent_first, pose)[bone_name]
+	)
 	var across: Vector2 = item.basis_xform(_across_item() * pose.get_scale(bone_name))
 	var below: float = _item_sides.y if across.y > 0.0 else _item_sides.x
 	_item.radii[0] = below * across.length()
@@ -286,9 +290,9 @@ func _face_item_down(pose: Pose, context: MotionContext) -> void:
 ## the viewer instead, so that it is seen shorter.
 func _shorten_item(pose: Pose, context: MotionContext) -> void:
 	var bone_name: StringName = _item.bones[0]
-	var item: Transform2D = RigKinematics.global_transforms(context.bones_parent_first, pose)[
-		bone_name
-	]
+	var item: Transform2D = (
+		RigKinematics.global_transforms(context.bones_parent_first, pose)[bone_name]
+	)
 	var drawn_end: Vector2 = _item.ends[0] * pose.get_scale(bone_name)
 	var arm: Vector2 = item.basis_xform(drawn_end)
 	var steepness: float = smoothstep(STEEP, STEEPEST, arm.y / maxf(arm.length(), 0.01))
@@ -358,9 +362,7 @@ func _choose_side(limb: Limb, index: int, direction: Vector2) -> void:
 
 ## Returns [param arm] turned as little as needed for its end, which is [param radius] thick,
 ## to be [param room] above the ground.
-func _turn_out(
-	joint: Vector2, arm: Vector2, radius: float, side: float, room: float
-) -> Vector2:
+func _turn_out(joint: Vector2, arm: Vector2, radius: float, side: float, room: float) -> Vector2:
 	if _depth(joint, arm, radius) + room <= TOLERANCE:
 		return arm
 	# Up over the side it leans to, at most until it points straight up.

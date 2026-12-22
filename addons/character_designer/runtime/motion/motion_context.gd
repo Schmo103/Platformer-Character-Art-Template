@@ -86,7 +86,9 @@ func update(
 func _update_facing(motion_set: MotionSet, rig_scale: float) -> void:
 	var wanted: float = signf(_turn)
 	# A body that is rolled or stepping back by a clip keeps facing the same way.
-	var led: bool = action.is_moving_character() or (action.clip != null and action.clip.leaves_ground())
+	var led: bool = (
+		action.is_moving_character() or (action.clip != null and action.clip.leaves_ground())
+	)
 	if not led and absf(input.velocity.x) > motion_set.turn_threshold * rig_scale:
 		wanted = signf(input.velocity.x)
 	if motion_set.turn_time > 0.0:
