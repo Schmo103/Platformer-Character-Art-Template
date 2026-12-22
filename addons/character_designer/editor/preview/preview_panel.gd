@@ -218,6 +218,8 @@ func _ready() -> void:
 	_pen.put_away.connect(_on_pen_put_away)
 	_viewport.add_child(_pen)
 	_camera = Camera2D.new()
+	# The character moves on physics frames. Godot warns if the camera does not match.
+	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	_viewport.add_child(_camera)
 	_camera.make_current()
 	_apply_mode()
