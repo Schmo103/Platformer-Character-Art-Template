@@ -41,13 +41,10 @@ func _advance(frame: int) -> void:
 
 
 ## Returns the bone's angle in rig space: its own turn plus that of every bone above it.
+## This is the pose itself, without the perspective of a turn.
 func _angle_on_body(bone: StringName) -> float:
-	var angle: float = 0.0
-	var node: Node2D = _character.get_bone(bone)
-	while node != null and node != _character.get_rig_root():
-		angle += node.rotation
-		node = node.get_parent() as Node2D
-	return angle
+	var bones: Array[BoneDefinition] = _character.definition.rig.bones_parent_first()
+	return RigKinematics.global_transforms(bones, _character.get_pose())[bone].get_rotation()
 
 
 func test_arms_and_weapon_never_jump_between_frames() -> void:
@@ -78,6 +75,16 @@ func test_hands_stay_below_the_head_in_a_jump() -> void:
 			var hand: Vector2 = _character.get_bone(arm).global_transform * Vector2(0.0, 13.0)
 			highest = minf(highest, hand.y - neck.y)
 	assert_gt(highest, 0.0, "no hand rises above the neck")
+
+
+func test_a_weapon_points_up_in_a_steady_run() -> void:
+	var lowest: float = INF
+	for frame: int in 70:
+		_advance(frame)
+		if frame > 50:
+			# The item's bone points down at 0 and straight ahead at -90 degrees.
+			lowest = minf(lowest, -rad_to_deg(_angle_on_body(&"held_item")))
+	assert_gt(lowest, 115.0, "degrees from straight down; 90 would point straight out")
 
 
 func test_the_head_stays_nearly_level_in_a_jump() -> void:

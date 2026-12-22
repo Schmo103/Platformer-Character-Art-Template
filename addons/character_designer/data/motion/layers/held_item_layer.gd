@@ -37,21 +37,28 @@ class State:
 		emit_changed()
 
 ## Carry angle when walking.
-@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var walk_angle: float = deg_to_rad(50.0):
+@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var walk_angle: float = deg_to_rad(36.0):
 	set(value):
 		walk_angle = value
 		emit_changed()
 
-## Carry angle when running. Negative trails the item behind.
-@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var run_angle: float = deg_to_rad(40.0):
+## Carry angle when running. Above 90 the tip points up, below 0 it trails behind.
+@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var run_angle: float = deg_to_rad(108.0):
 	set(value):
 		run_angle = value
 		emit_changed()
 
 ## Carry angle in the air.
-@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var air_angle: float = deg_to_rad(65.0):
+@export_range(-180.0, 180.0, 0.5, "radians_as_degrees") var air_angle: float = deg_to_rad(115.0):
 	set(value):
 		air_angle = value
+		emit_changed()
+
+## How much less the holding arm swings while running, from 0 (swings like the other arm)
+## to 1 (held still). A loaded arm stays close to the body.
+@export_range(0.0, 1.0, 0.01) var steady_arm: float = 0.6:
+	set(value):
+		steady_arm = value
 		emit_changed()
 
 ## Share of the arm's swing the item turns with, from 0 (keeps its angle like a held
@@ -116,6 +123,7 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var item: BoneDefinition = context.rig.find_bone(bone)
 	if item == null or item.tip.length() < 0.001:
 		return
+	_hold_arm_steady(pose, context, item.parent_name)
 	var transforms: Dictionary[StringName, Transform2D] = RigKinematics.global_transforms(
 		context.bones_parent_first, pose
 	)
@@ -141,6 +149,15 @@ func apply(pose: Pose, context: MotionContext, state: RefCounted) -> void:
 	var angle: float = memory.swing.update(context.delta, carry)
 	var direction: Vector2 = keep_off_ground(direction_at(angle), grip, length, ground_clearance)
 	RigKinematics.aim_bone(context.bones_parent_first, pose, bone, item.tip, direction, PI, weight)
+
+
+## Calms the swing of the arm whose forearm is [param forearm].
+func _hold_arm_steady(pose: Pose, context: MotionContext, forearm: StringName) -> void:
+	var hand: BoneDefinition = context.rig.find_bone(forearm)
+	if hand == null or hand.is_root():
+		return
+	var calm: float = steady_arm * context.run_amount * (1.0 - context.air_amount) * weight
+	pose.add_rotation(hand.parent_name, -pose.get_rotation(hand.parent_name) * calm)
 
 
 ## Returns the turning speed the item gets from the body's change of speed this frame:
